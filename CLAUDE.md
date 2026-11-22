@@ -59,8 +59,8 @@ src/
   pages/Gallery.tsx      galéria (1)
   pages/Viewer.tsx       képnézet (2–4)
   pages/Help.tsx         Súgó (/sugo, nyilvános; szöveg: hu.json help)
-  pages/teacher/         pedagógus oldal: Login (6), RequestAccess (Hozzáférés kérése, /hozzaferes), ForgotPassword (6b), NewPassword (6c), AccountSetup (7), MyProjects (8), Editor (11, 11b, 11c, 13; a /minta csak megtekintés), Profile (14), GalleryAdmin (Galéria kezelése, csak adminnak; terv nélkül)
-  components/            SiteHeader (Logo, ButtonLink, SiteFooter), AuthLayout, AuthFields, TeacherLayout, NewProjectModal (10), Icon
+  pages/teacher/         pedagógus oldal: Login (6), RequestAccess (Hozzáférés kérése, /hozzaferes), ForgotPassword (6b), NewPassword (6c), AccountSetup (7), MyProjects (8), Editor (11, 11b, 11c, 13; a /minta csak megtekintés), Profile (14), Admin (Fiókok fül, csak adminnak), GalleryAdmin (az Admin Galéria füle)
+  components/            SiteHeader (Logo, ButtonLink, DocLink, SiteFooter), AuthLayout, AuthFields, TeacherLayout, NewProjectModal (10), Icon
   components/editor/     OnboardingPanel (Első lépések), DrawingCanvas (ecset, radír, pontok, csippentés), SoundsPanel (Hangok fül), ProjectPanel (Projekt fül), SharePanel (Megosztás fül), SoundPicker (12), LibraryTab, SoundCard, VoiceRecorder (leíró hang)
   lib/                   data, supabase, teacher, admin (galéria kezelése), onboarding, history (visszavonás), editor (betöltés, automatikus mentés, hangfeltöltés), contour (maszk ↔ sokszög), geometry, i18n, audio, device
   content/hu.json        felületi szövegek
@@ -75,26 +75,25 @@ docs/atadas.md           átadási lista (fiókok, kulcsok, mit kell átállíta
 docs/design/             a képernyők tervei
 ```
 
-## Állapot (2026-09-30 este)
+## Állapot (2026-11-22, átadás előtt)
 
-- Kész: gyerek oldal (galéria + képnézet) Supabase-ből; belépés (6, 6b, 6c, 7); Projektjeim (8), Új projekt (10); Szerkesztő Hangok füle (11, 11b): ecset, radír, nagyítás, visszavonás (Cmd/Ctrl+Z), lefúrós panel rögzített fülsorral, a cím maga a szerkeszthető név; hangválasztó (12): Freesound CC0 automatikus fordítással és továbbtöltéssel, saját feltöltés; leíró hang felvétele; lágy szél. Build rendben, axe 0 hiba (a react-aria saját bejelentő elemén kívül).
-- Élő teszt: https://benjamin-rigo.github.io/csanyi-2.0/ (minden main pushra frissül, de csak ha a GitHubon a lint és a nyilvános tesztek zöldek; a pedagógus tesztek csak helyben futnak, teszt-fiókkal). Élesben lefutott mind az öt migráció, a `freesound` függvény telepítve, a `FREESOUND_API_KEY` titok beállítva (ellenőrizve: „macska” → cat, 7530 találat).
-- Supabase MCP (`.mcp.json`) bekötve: migráció (`apply_migration`), SQL, függvénytelepítés és biztonsági ellenőrzés (`get_advisors`) innen megy, élesben írni csak jóváhagyással. Új migrációt előbb PGlite-tal helyben kipróbálunk (a GitHub-integráció nem futtatja); a Vaultot és pg_cront használó `…storage_cleanup_schedule` PGlite-ban nem fut, azt ki kell hagyni. Ha az MCP írása „declined”-ot ad megerősítő kérdés nélkül, kézzel a SQL Editorban.
-- Biztonsági ellenőrző (2026-10-13): a `gallery()` és `shared_project()` szándékosan nyilvános; a kiszivárgott jelszavak szűrése csak fizetős csomagban van, kihagyva.
-- A hangmező alakja `multipolygon` (több rész, lyukak, páros-páratlan kitöltés); a régi `polygon` is érvényes.
-- Lágy szél: `fields.edge_softness`; a képnézet `edgeGain` szerint több hangmezőt szólaltat egyszerre (`SceneAudio.setFields`).
-- Freesound: `supabase/functions/freesound` (Edge Function, titok: `FREESOUND_API_KEY`); csak CC0, a keresőszót MyMemory fordítja angolra, a kiválasztott hang a saját tárhelyre másolódik.
-- Kísérlet folyamatban: töltelék az üres részen (`?mod=kitoltes`, `kitoltes2`, `kitoltes3`); iPaden a „kép” szó eltűnt-e még nem derült ki a szerep-változatokkal.
-- Meghívás: a Profilból bármelyik pedagógus (teacher-account függvény, napi 10), vagy Supabase → Authentication → Users → Invite user. **Levélküldés (SMTP) még nincs beállítva**: a beépített küldő csak a projekt tagjainak kézbesít; az átvevő állítja be az átadáskor (`docs/atadas.md`).
-- A HeroUI stílusaiból csak a használt komponenseké töltődik be (`src/index.css` eleje): **új HeroUI komponens használatakor a CSS-ét is fel kell venni oda**, különben stílus nélkül jelenik meg. A pedagógus oldal külön töltődik be (`React.lazy`, `src/main.tsx`).
+- **Minden képernyő kész:** galéria, képnézet, Súgó, belépés és fiók (6–7, Hozzáférés kérése), Projektjeim, Új projekt, Első lépések (minta + gyakorló projekt), Szerkesztő (Hangok, Projekt, Megosztás fül; hangválasztó Freesound CC0-val és saját feltöltéssel; leíró hang), Profil, Admin (Fiókok és Galéria fül).
+- **Ellenőrzés (2026-11-22):** build és lint rendben, `npm audit` 0, mind a 22 e2e teszt zöld (asztali Chrome és iPad WebKit, axe, billentyűzet, négy szélesség).
+- **Élő teszt:** https://benjamin-rigo.github.io/csanyi-2.0/ (minden main pushra frissül, ha a GitHubon a lint és a nyilvános tesztek zöldek; a pedagógus és admin tesztek csak helyben futnak, teszt-fiókkal).
+- **Migrációk élesben:** a felhasználó futtatja a SQL Editorban (a Supabase MCP nincs bejelentkezve). Új migrációt előbb PGlite-tal helyben kipróbálunk; a Vaultot, pg_cront és pg_net-et használó `…storage_cleanup_schedule`, `…secret_fix`, `…pg_net_schema` PGlite-ban nem fut, ki kell hagyni.
+- **Biztonság:** a `gallery()`, `shared_project()` és `request_access()` szándékosan nyilvános; minden admin függvény `is_admin()`-nal ellenőriz; a kiszivárgott jelszavak szűrése csak fizetős csomagban van, kihagyva.
+- **Galéria szabályai:** a feltételeket a kliens (`projectMissing`) és az adatbázis (`project_missing()`) is ellenőrzi, a kettőt együtt kell módosítani. Levett kép = linkkel elérhető projekt levételi okkal; a pedagógus javítás után maga is visszateheti.
+- **Hang:** a hangmező alakja `multipolygon`; hangrétegek (`sound_layers`, `background_layers`); lágy szél (`fields.edge_softness`, `SceneAudio.setFields`).
+- **Kísérlet:** töltelék az üres részen (`?mod=kitoltes`, `kitoltes2`, `kitoltes3`, `src/pages/Viewer.tsx`); az iPades felolvasós teszt után dönteni, marad-e.
+- **HeroUI stílusok:** csak a használt komponenseké töltődik be (`src/index.css` eleje); **új HeroUI komponens használatakor a CSS-ét is fel kell venni oda**. A pedagógus oldal külön töltődik be (`React.lazy`, `src/main.tsx`).
+- **Jogi linkek:** amíg a `config.json`-ban `#`, letiltva látszanak „(hamarosan)” felirattal (`DocLink`).
 
-## Következő lépések
+## Hátra van (átadás előtt és után)
 
-1. A `freesound` függvény csak bejelentkezett pedagógust enged: kész és telepítve (2026-10-01), élesben ellenőrizve (token nélkül és nyilvános kulccsal 401).
-2. Projekt fül (11c) és Megosztás (13): kész (2026-10-01). A galériába kerülés feltételeit a kliens (`projectMissing`) és az adatbázis (`project_missing()`) is ellenőrzi; a kettőt együtt kell módosítani.
-3. Profil (14) és Első lépések (9a, 9b) kész (2026-10-02). Az onboarding: `/minta` a mintaprojekt csak megtekintésre (`config.json` onboarding.sampleProjectId), a „Most te jössz” gyakorló projektet hoz létre (`projects.is_practice`, `profiles.practice_project_id`); a lépések a gyakorló projekt állapotából teljesülnek (`practiceSteps`), az Előnézet zárja le (`profiles.onboarding_step = 6`). Az Új projekt onboarding nélkül is elérhető (2026-10-13). A meghívott pedagógus a fiók beállítása után a mintára kerül.
-4. Tesztelni iPaden: lágy szél felolvasó nélkül, leíró hang (gépen felvett m4a lejátszása), töltelék szerep-változatai felolvasóval.
-5. Kész (2026-10-13): Pontok rajzeszköz (WCAG 2.5.7), kéttónusú hangmezőhatár (1.4.11), visszavonás a festésen túl (`src/lib/history.ts`), csippentéses nagyítás, a pedagógus oldal külön töltődik be (`React.lazy`). A HeroUI stílusok komponensenként töltődnek be (képernyőképekkel ellenőrizve, pixelre egyezik). Hátra: SMTP az átadáskor.
+1. Az alapítvány adja: Akadálymentességi nyilatkozat, Adatvédelmi tájékoztató, ÁSZF (`config.json` links).
+2. A Reich-kép jogai, vagy csere (`docs/atadas.md` 5.).
+3. iPades kézi teszt felolvasóval (napló, nyitott témák 0–1), utána döntés a töltelékről.
+4. Az átvevő: SMTP, Supabase és GitHub átruházás, Freesound kulcs, adminok (`docs/atadas.md`).
 - A nyitott témák listája a napló végén.
 
 ## Parancsok

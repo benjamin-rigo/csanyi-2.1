@@ -78,6 +78,16 @@ export function SiteHeader({ config }: { config: Config }) {
   );
 }
 
+/** Jogi dokumentum linkje. Amíg nincs címe (config.json: üres vagy „#”), letiltva látszik, mellette az ok. */
+export function DocLink({ href, children }: { href: string; children: ReactNode }) {
+  if (href && href !== '#') return <Link href={href}>{children}</Link>;
+  return (
+    <Link isDisabled>
+      {children} {t('footer.soon')}
+    </Link>
+  );
+}
+
 export function SiteFooter({ config }: { config: Config }) {
   return (
     <footer className="site-footer">
@@ -89,9 +99,9 @@ export function SiteFooter({ config }: { config: Config }) {
       </div>
       <nav aria-label={t('footer.legalLabel')} className="legal">
         <Link href={config.links.help}>{t('nav.help')}</Link>
-        <Link href={config.links.accessibility}>{t('footer.accessibility')}</Link>
-        <Link href={config.links.privacy}>{t('footer.privacy')}</Link>
-        <Link href={config.links.terms}>{t('footer.terms')}</Link>
+        <DocLink href={config.links.accessibility}>{t('footer.accessibility')}</DocLink>
+        <DocLink href={config.links.privacy}>{t('footer.privacy')}</DocLink>
+        <DocLink href={config.links.terms}>{t('footer.terms')}</DocLink>
       </nav>
     </footer>
   );

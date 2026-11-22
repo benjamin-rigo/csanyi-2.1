@@ -38,10 +38,6 @@ export async function unlock(): Promise<void> {
   }
 }
 
-export function isRunning(): boolean {
-  return ctx?.state === 'running';
-}
-
 function buffer(src: string): Promise<AudioBuffer> {
   if (!buffers.has(src)) {
     buffers.set(

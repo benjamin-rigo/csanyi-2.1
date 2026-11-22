@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
-import { Button, Checkbox, Description, FieldError, Form, Input, Label, Link, TextField } from '@heroui/react';
+import { Button, Checkbox, Description, FieldError, Form, Input, Label, TextField } from '@heroui/react';
 import { AuthLayout } from '../../components/AuthLayout';
+import { DocLink } from '../../components/SiteHeader';
 import { authErrorMessage, EmailField, FormError, PasswordField, focusFirstInvalid } from '../../components/AuthFields';
 import type { Config } from '../../lib/data';
 import { t } from '../../lib/i18n';
@@ -80,9 +81,9 @@ export function AccountSetup({ config }: { config: Config }) {
               </Checkbox.Control>
               <span>
                 {t('auth.setup.termsBefore')}
-                <Link href={config.links.terms}>{t('auth.setup.terms')}</Link>
+                <DocLink href={config.links.terms}>{t('auth.setup.terms')}</DocLink>
                 {t('auth.setup.termsMiddle')}
-                <Link href={config.links.privacy}>{t('auth.setup.privacy')}</Link>
+                <DocLink href={config.links.privacy}>{t('auth.setup.privacy')}</DocLink>
                 {t('auth.setup.termsAfter')}
               </span>
             </Checkbox.Content>
