@@ -116,6 +116,33 @@ test('admin: levétel okkal, a pedagógus látja, visszatétel, kategóriák', a
   expect(data).toEqual({ visibility: 'gallery', moderation_note: null });
 });
 
+test('admin: jóváhagyásra váró kép jóváhagyása és visszaküldése okkal', async ({ page }) => {
+  await db.from('projects').update({ visibility: 'review' }).eq('id', projectId);
+  await login(page);
+  await page.goto('/admin?ful=galeria');
+  await expect(page.getByRole('heading', { name: /Jóváhagyásra vár \(/ })).toBeVisible();
+  const card = page.locator('.project-card', { hasText: TITLE });
+  await expectNoAxeViolations(page);
+  await card.getByRole('button', { name: 'Jóváhagyás' }).click();
+  await expect(page.locator('.project-card', { hasText: TITLE }).getByRole('button', { name: 'Levétel' })).toBeVisible();
+  expect((await db.from('projects').select('visibility').eq('id', projectId).single()).data).toEqual({ visibility: 'gallery' });
+
+  // Visszaküldés okkal: linkkel elérhető marad, a pedagógus látja az okot.
+  await db.from('projects').update({ visibility: 'review' }).eq('id', projectId);
+  await page.reload();
+  await page.locator('.project-card', { hasText: TITLE }).getByRole('button', { name: 'Visszaküldés' }).click();
+  const dialog = page.getByRole('alertdialog');
+  await dialog.getByLabel('Az ok').fill('Kérlek, adj leírást.');
+  await dialog.getByRole('button', { name: 'Visszaküldés' }).click();
+  await expect(dialog).toBeHidden();
+  expect((await db.from('projects').select('visibility, moderation_note').eq('id', projectId).single()).data).toEqual({
+    visibility: 'link',
+    moderation_note: 'Kérlek, adj leírást.',
+  });
+  // A következő tesztek galériás projekttel indulnak.
+  await db.from('projects').update({ visibility: 'gallery' }).eq('id', projectId);
+});
+
 test('admin: levett kép végleges törlése, csak indokkal', async ({ page }) => {
   await login(page);
   await page.goto('/admin?ful=galeria');
