@@ -107,10 +107,10 @@ test('admin: levétel okkal, a pedagógus látja, visszatétel, kategóriák', a
   await expect(page.locator('.project-card', { hasText: TITLE }).getByRole('button', { name: 'Levétel' })).toBeVisible();
   await page.locator('.project-card', { hasText: TITLE }).getByRole('button', { name: 'Kategóriák' }).click();
   const cats = page.getByRole('dialog');
-  await cats.getByRole('row', { name: 'Gyerekrajzok' }).or(cats.getByText('Gyerekrajzok')).first().click();
+  await cats.getByRole('row', { name: 'Gyermekrajzok' }).or(cats.getByText('Gyermekrajzok')).first().click();
   await cats.getByRole('button', { name: 'Mentés' }).click();
   await expect(cats).toBeHidden();
-  await expect(page.locator('.project-card', { hasText: TITLE })).toContainText('Gyerekrajzok');
+  await expect(page.locator('.project-card', { hasText: TITLE })).toContainText('Gyermekrajzok');
 
   const { data } = await db.from('projects').select('visibility, moderation_note').eq('id', projectId).single();
   expect(data).toEqual({ visibility: 'gallery', moderation_note: null });

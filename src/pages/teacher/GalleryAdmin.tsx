@@ -3,7 +3,9 @@ import { Alert, Button, Card, Chip, Description, EmptyState, Label, Link, Modal,
 import { Icon } from '../../components/Icon';
 import { Thumb } from '../../components/Thumb';
 import {
+  approveGallery,
   deleteProjectAsAdmin,
+  rejectGallery,
   moderationReason,
   removeFromGallery,
   restoreToGallery,
@@ -15,7 +17,7 @@ import { assetUrl, useConfig } from '../../lib/data';
 import { loadCategories, type CategoryOption } from '../../lib/editor';
 import { t } from '../../lib/i18n';
 
-type DialogKind = 'remove' | 'delete' | 'categories';
+type DialogKind = 'remove' | 'reject' | 'delete' | 'categories';
 type Dialog = { kind: DialogKind; project: AdminProject } | null;
 
 /** Admin, Galéria fül: a galéria képei és a levett képek; levétel okkal, visszatétel, végleges törlés, kategóriák javítása. */
@@ -65,8 +67,9 @@ export function GalleryAdminPanel() {
   }
 
   const list = projects.status === 'ready' ? projects.data : [];
+  const review = list.filter((p) => p.visibility === 'review');
   const live = list.filter((p) => p.visibility === 'gallery');
-  const removed = list.filter((p) => p.visibility !== 'gallery');
+  const removed = list.filter((p) => p.visibility === 'link');
 
   return (
     <>
@@ -75,6 +78,36 @@ export function GalleryAdminPanel() {
 
       {projects.status === 'ready' && (
         <>
+          <section className="admin-section" aria-labelledby="admin-review">
+            <h2 id="admin-review">{t('admin.reviewTitle', { count: review.length })}</h2>
+            {review.length === 0 ? (
+              <EmptyState>
+                <p>{t('admin.reviewEmpty')}</p>
+              </EmptyState>
+            ) : (
+              <ul className="project-grid">
+                {review.map((p) => (
+                  <AdminTile key={p.id} project={p} title={title(p)} label={label}>
+                    <Button
+                      onPress={() =>
+                        void run(
+                          () => approveGallery(p.id),
+                          t('admin.approved', { title: title(p) }),
+                          t('admin.restoreError', { title: title(p) }),
+                        )
+                      }
+                    >
+                      {t('admin.approve')}
+                    </Button>
+                    <Button variant="danger-soft" onPress={() => open('reject', p)}>
+                      {t('admin.reject')}
+                    </Button>
+                  </AdminTile>
+                ))}
+              </ul>
+            )}
+          </section>
+
           <section className="admin-section" aria-labelledby="admin-live">
             <h2 id="admin-live">{t('admin.liveTitle', { count: live.length })}</h2>
             {live.length === 0 ? (
@@ -178,6 +211,42 @@ export function GalleryAdminPanel() {
                       }
                     >
                       {t('admin.removeConfirm')}
+                    </Button>
+                  </Modal.Footer>
+                </>
+              )}
+              {dialog?.kind === 'reject' && (
+                <>
+                  <Modal.Header>
+                    <div className="modal-heading">
+                      <Modal.Heading>{t('admin.rejectTitle', { title: title(dialog.project) })}</Modal.Heading>
+                      <p>{t('admin.rejectText')}</p>
+                    </div>
+                  </Modal.Header>
+                  <Modal.Body>
+                    <TextField value={reason} onChange={setReason} fullWidth>
+                      <Label>{t('admin.reason')}</Label>
+                      <TextArea rows={3} />
+                      <Description>{t('admin.reasonHelp')}</Description>
+                    </TextField>
+                    {error && <ErrorAlert message={error} />}
+                  </Modal.Body>
+                  <Modal.Footer>
+                    <Button variant="outline" slot="close">
+                      {t('admin.cancel')}
+                    </Button>
+                    <Button
+                      variant="danger"
+                      isPending={pending}
+                      onPress={() =>
+                        void run(
+                          () => rejectGallery(dialog.project.id, reason),
+                          t('admin.rejected', { title: title(dialog.project) }),
+                          t('admin.actionError'),
+                        )
+                      }
+                    >
+                      {t('admin.rejectConfirm')}
                     </Button>
                   </Modal.Footer>
                 </>

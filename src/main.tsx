@@ -6,9 +6,9 @@ import './index.css';
 import { useConfig, useData } from './lib/data';
 import { t } from './lib/i18n';
 import { authLinkType, useSession } from './lib/supabase';
-import { Gallery } from './pages/Gallery';
 import { Help } from './pages/Help';
-import { Viewer } from './pages/Viewer';
+import { Home } from './pages/Home';
+import { Player } from './pages/Player';
 
 // A pedagógus oldal külön töltődik be, így a galéria és a képnézet gyorsabban nyílik.
 const AccountSetup = lazy(() => import('./pages/teacher/AccountSetup').then((m) => ({ default: m.AccountSetup })));
@@ -33,15 +33,16 @@ function StatusPage({ error }: { error?: boolean }) {
   );
 }
 
-/** Gyerek oldal: galéria és kép nézet. */
+/** Gyerek oldal: főoldal a témákkal, a téma képei egyenként (lapozó), megosztott kép. */
 function KidApp() {
   const state = useData();
   if (state.status !== 'ready') return <StatusPage error={state.status === 'error'} />;
   const { gallery, config } = state.data;
   return (
     <Routes>
-      <Route path="/kep/:id" element={<Viewer gallery={gallery} config={config} />} />
-      <Route path="*" element={<Gallery gallery={gallery} config={config} />} />
+      <Route path="/tema/:topic/:n" element={<Player gallery={gallery} config={config} />} />
+      <Route path="/kep/:id" element={<Player gallery={gallery} config={config} />} />
+      <Route path="*" element={<Home gallery={gallery} config={config} />} />
     </Routes>
   );
 }

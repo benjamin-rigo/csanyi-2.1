@@ -108,10 +108,12 @@ export class SceneAudio {
   /** A háttér rétegei, a rétegek sorrendjében. */
   private bg: Voice[] = [];
   /** A szóló hangok (hangmezőnként rétegenként egy): erősség (0–1) és a hang saját hangereje. */
-  private fields = new Map<string, { voice: Promise<Voice>; gain: number }>();
+  private fields = new Map<string, { voice: Promise<Voice>; gain: number; volume: number }>();
   private speech: { id: string; voice: Promise<Voice>; ended: boolean } | null = null;
   private started = false;
   private disposed = false;
+  /** Beszéd (leírás) közben a hangmezők ekkora arányban szólnak; utána 1. */
+  private fieldScale = 1;
   private opts: SceneAudioOptions;
 
   constructor(opts: SceneAudioOptions) {
@@ -163,15 +165,27 @@ export class SceneAudio {
       const existing = this.fields.get(id);
       if (existing) {
         existing.gain = gain;
-        void existing.voice.then((v) => this.fields.get(id) === existing && glide(v.gain.gain, sound.volume * existing.gain));
+        void existing.voice.then((v) => this.fields.get(id) === existing && glide(v.gain.gain, sound.volume * existing.gain * this.fieldScale));
         continue;
       }
       if (!this.started) void this.start();
-      const entry = { voice: play(sound, { loop: true, fadeMs, startGain: 0 }), gain };
-      void entry.voice.then((v) => glide(v.gain.gain, sound.volume * entry.gain));
+      const entry = { voice: play(sound, { loop: true, fadeMs, startGain: 0 }), gain, volume: sound.volume };
+      void entry.voice.then((v) => glide(v.gain.gain, sound.volume * entry.gain * this.fieldScale));
       this.fields.set(id, entry);
     }
     this.duck();
+  }
+
+  /** Leírás közben a hangmezők lehalkulnak (level), utána visszaerősödnek (1). */
+  duckForSpeech(level: number): void {
+    this.fieldScale = level;
+    for (const f of this.fields.values()) void f.voice.then((v) => ramp(v.gain.gain, f.volume * f.gain * level, 300));
+  }
+
+  /** Újrahallgatás: a hangmezők elölről indulnak. */
+  restartFields(active: { id: string; sound: Sound; gain: number }[]): void {
+    this.setFields([]);
+    this.setFields(active);
   }
 
   /** Egyetlen hangmező minden rétege teljes erővel (felolvasó, billentyűzet), vagy null: egyik sem. */
@@ -183,15 +197,22 @@ export class SceneAudio {
    * Hangmező felvett leírása. Végigszól akkor is, ha az ujj közben lecsúszik a hangmezőről;
    * másik hangmezőn az előző elhallgat, ugyanazon a hangmezőn nem indul újra, amíg szól.
    */
-  speak(id: string, sound: Sound): void {
-    if (this.disposed || (this.speech?.id === id && !this.speech.ended)) return;
+  speak(id: string, sound: Sound, again = false): void {
+    if (this.disposed || (!again && this.speech?.id === id && !this.speech.ended)) return;
     if (this.speech) {
       const fadeMs = this.opts.fieldFadeMs;
       void this.speech.voice.then((v) => stop(v, fadeMs));
     }
     if (!this.started) void this.start();
     const speech = { id, voice: play(sound, { loop: false, fadeMs: 10, startGain: sound.volume }), ended: false };
-    void speech.voice.then((v) => (v.src.onended = () => (speech.ended = true)));
+    this.duckForSpeech(this.opts.duckLevel);
+    void speech.voice.then(
+      (v) =>
+        (v.src.onended = () => {
+          speech.ended = true;
+          if (this.speech === speech) this.duckForSpeech(1);
+        }),
+    );
     this.speech = speech;
   }
 

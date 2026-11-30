@@ -29,7 +29,8 @@ export interface EditorField {
   descriptionSound: EditorSound | null;
 }
 
-export type Visibility = 'private' | 'link' | 'gallery';
+/** review: a pedagógus galériába tenné, az admin jóváhagyására vár (döntésnapló, 2026-11-30). */
+export type Visibility = 'private' | 'link' | 'review' | 'gallery';
 
 export interface EditorProject {
   id: string;

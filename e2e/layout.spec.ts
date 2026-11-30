@@ -13,7 +13,11 @@ async function eachWidth(page: Page, check: () => Promise<void> = async () => {}
 
 test('nyilvános oldalak', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.gcard-link').first().waitFor();
+  await page.locator('a.topic-card').first().waitFor();
+  await eachWidth(page);
+  await page.goto('/tema/all/1');
+  await page.getByRole('button', { name: 'Felfedezés indítása' }).click();
+  await page.locator('.player-stage').waitFor();
   await eachWidth(page);
   await page.goto('/belepes');
   await page.getByRole('heading', { name: 'Belépés' }).waitFor();

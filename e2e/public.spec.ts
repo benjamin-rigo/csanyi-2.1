@@ -2,34 +2,37 @@ import { expect, test } from '@playwright/test';
 import config from '../public/data/config.json' with { type: 'json' };
 import { expectNoAxeViolations } from './helpers';
 
-test('galéria: betölt, akadálymentes, billentyűzettel bejárható', async ({ page, isMobile }) => {
+test('főoldal: tájékoztató és témák, akadálymentes, billentyűzettel egy témába lép', async ({ page, isMobile }) => {
   await page.goto('/');
-  const cards = page.locator('.gcard-link');
-  await expect(cards.first()).toBeVisible();
+  const topics = page.locator('a.topic-card');
+  await expect(topics.first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Hogyan működik?' })).toBeVisible();
   await expectNoAxeViolations(page);
   if (!isMobile) {
-    await cards.first().focus();
+    await topics.first().focus();
     await page.keyboard.press('Enter');
-    await expect(page).toHaveURL(/\/kep\//);
+    await expect(page).toHaveURL(/\/tema\/all\/1/);
   }
 });
 
-test('képnézet: megnyílik a galériából, akadálymentes, Escape-pel vissza', async ({ page, isMobile }) => {
+test('lapozó: kép infó, indítás, billentyűs felfedezés, Esc-cel vissza a témákhoz', async ({ page, isMobile }) => {
   await page.goto('/');
-  const first = page.locator('.gcard-link').first();
+  const first = page.locator('a.topic-card').first();
   if (isMobile) await first.tap();
   else await first.click();
-  await expect(page).toHaveURL(/\/kep\//);
-  const fields = page.locator('path.field[role="img"]');
-  await expect(fields.first()).toBeAttached();
+  await expect(page).toHaveURL(/\/tema\//);
+  const start = page.getByRole('button', { name: 'Felfedezés indítása' });
+  await expect(start).toBeVisible();
+  await expectNoAxeViolations(page, '[role="dialog"]');
+  if (isMobile) await start.tap();
+  else await start.click();
+  await expect(page.locator('.player-stage')).toBeFocused();
   await expectNoAxeViolations(page);
   if (!isMobile) {
-    // Billentyűzettel a hangmezők sorra fókuszba kerülnek (a megnyitás utáni rövid ideig a fókusz az üdvözlésen marad).
-    await page.waitForTimeout(config.viewer.welcomeSettleMs);
-    for (let i = 0; i < 6 && !(await fields.first().evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press('Tab');
-    await expect(fields.first()).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('.player-field.is-active')).toHaveCount(1);
     await page.keyboard.press('Escape');
-    await expect(page.locator('.gcard-link').first()).toBeVisible();
+    await expect(page.locator('a.topic-card').first()).toBeFocused();
   }
 });
 
@@ -63,6 +66,8 @@ test('súgó: a fejlécből nyílik, akadálymentes', async ({ page, isMobile })
   await expect(page.getByRole('heading', { level: 1, name: 'Súgó' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Kép felfedezése', 'Kép készítése']);
   if (!isMobile) await expect(page.getByRole('navigation', { name: 'Fő navigáció' }).getByRole('link', { name: 'Súgó' })).toHaveAttribute('aria-current', 'page');
+  // A kattintás után az egér a Súgó oldal fejlécgombján maradna (rámutatás közbeni átmenet).
+  if (!isMobile) await page.mouse.move(0, 0);
   await expectNoAxeViolations(page);
 });
 

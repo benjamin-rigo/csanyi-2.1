@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase, useSession } from './supabase';
 
-export type Visibility = 'private' | 'link' | 'gallery';
+export type Visibility = 'private' | 'link' | 'review' | 'gallery';
 
 export interface ProjectSummary {
   id: string;

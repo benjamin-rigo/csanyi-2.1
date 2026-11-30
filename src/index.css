@@ -41,6 +41,7 @@
 @import "@heroui/styles/components/surface.css" layer(components);
 @import "@heroui/styles/components/avatar.css" layer(components);
 @import "@heroui/styles/components/modal.css" layer(components);
+@import "@heroui/styles/components/switch.css" layer(components);
 @import "@heroui/styles/components/popover.css" layer(components);
 @import "@heroui/styles/themes/default" layer(theme);
 @import "@heroui/styles/utilities";
@@ -2312,5 +2313,394 @@ div.onboarding-current {
   * {
     transition: none !important;
     animation: none !important;
+  }
+}
+
+/* ---------- Főoldal (2026-11-30): tájékoztató, témák, pedagógusok ---------- */
+
+.home-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.home-intro h1 {
+  margin: 0 0 var(--space-4);
+  font-size: var(--type-display);
+  font-weight: 700;
+}
+
+.home-lead {
+  margin: 0;
+  max-width: 40ch;
+  font-size: var(--text-xl);
+}
+
+.home-main h2 {
+  margin: 0 0 var(--space-6);
+  font-size: var(--type-title);
+  font-weight: 700;
+}
+
+.how-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  display: grid;
+  /* 4, 2 vagy 1 oszlop: a négy lépésből nem marad árva sor */
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-6);
+}
+
+@media (max-width: 1179px) {
+  .how-steps {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 599px) {
+  .how-steps {
+    grid-template-columns: 1fr;
+  }
+}
+
+.how-steps li {
+  counter-increment: step;
+  display: flex;
+  gap: var(--space-4);
+  align-items: flex-start;
+  font-size: var(--text-lg);
+}
+
+.how-steps li::before {
+  content: counter(step);
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: var(--space-10);
+  height: var(--space-10);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--accent-foreground);
+  font-weight: 700;
+}
+
+.home-note {
+  margin: var(--space-6) 0 0;
+  max-width: 60ch;
+  color: var(--hs-muted);
+}
+
+.topic-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--card-min-w), 1fr));
+  gap: var(--space-6);
+}
+
+.topic-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: var(--radius-content);
+  background: var(--hs-surface);
+  color: var(--hs-fg);
+  text-decoration: none;
+  overflow: hidden;
+  outline: none;
+}
+
+a.topic-card:hover .topic-text {
+  background: var(--accent-soft);
+}
+
+a.topic-card[data-focus-visible] {
+  outline: var(--space-1) solid var(--focus);
+  outline-offset: var(--space-1);
+}
+
+.topic-card.is-disabled {
+  color: var(--hs-muted);
+}
+
+.topic-cover {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--hs-default);
+}
+
+.topic-cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.topic-card.is-disabled .topic-cover {
+  opacity: 0.5;
+}
+
+.topic-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-6) var(--space-6);
+}
+
+.topic-name {
+  font-size: var(--text-xl);
+  font-weight: 700;
+}
+
+.topic-count {
+  font-size: var(--text-base);
+  color: var(--hs-muted);
+}
+
+.home-teachers {
+  padding: var(--space-8);
+  border-radius: var(--radius-content);
+  background: var(--hs-surface);
+}
+
+.home-teachers h2 {
+  margin-bottom: var(--space-2);
+}
+
+.home-teachers p {
+  margin: 0 0 var(--space-6);
+}
+
+.home-teachers-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+/* ---------- Lapozó (2026-11-30): egy téma képei egyenként, teljes képernyőn ---------- */
+
+.player {
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-6) var(--space-6);
+  box-sizing: border-box;
+  background: var(--hs-viewer-bg);
+  color: var(--hs-viewer-fg);
+  --background: var(--hs-viewer-bg);
+  --focus: var(--hs-viewer-accent);
+}
+
+.player-missing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.player-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.player-where {
+  flex: 1;
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.player-pos {
+  margin-inline-start: var(--space-2);
+  color: var(--hs-viewer-muted);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.player-switch,
+.player-switch [data-slot="label"] {
+  color: var(--hs-viewer-fg);
+  font-size: var(--text-lg);
+}
+
+.player-dialog-switch [data-slot="label"] {
+  font-size: var(--text-lg);
+}
+
+.player-info h1 {
+  margin: 0;
+  font-weight: 700;
+  font-size: var(--type-title);
+  line-height: 1.15;
+}
+
+.player-info p {
+  margin: var(--space-1) 0 0;
+  color: var(--hs-viewer-muted);
+}
+
+.player-stage {
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  border-radius: var(--radius-content);
+  outline: none;
+}
+
+.player-stage:focus-visible {
+  outline: var(--space-1) solid var(--hs-viewer-accent);
+  outline-offset: var(--space-1);
+}
+
+.player-frame {
+  position: relative;
+  width: min(100cqw, calc(100cqh * var(--ratio)));
+  aspect-ratio: var(--ratio);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: crosshair;
+}
+
+.player-frame img,
+.player-frame svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.player-frame img {
+  border-radius: var(--radius-content);
+}
+
+.player-field {
+  fill: transparent;
+}
+
+/* A megtalált hang területe: kétszínű határ, hogy minden képen látsszon (WCAG 1.4.11) */
+.player-field.is-active {
+  fill: color-mix(in oklab, var(--hs-viewer-fg) 25%, transparent);
+  stroke: var(--hs-viewer-fg);
+  stroke-width: var(--field-focus-stroke);
+  paint-order: stroke;
+  vector-effect: non-scaling-stroke;
+}
+
+.player-finger-outer,
+.player-finger-inner {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.player-finger-outer {
+  stroke: var(--hs-viewer-bg);
+  stroke-width: var(--space-3);
+}
+
+.player-finger-inner {
+  stroke: var(--hs-viewer-accent);
+  stroke-width: var(--space-1);
+}
+
+/* Fix magasság: amikor a felirat megjelenik, a kép nem ugrik */
+.player-caption {
+  height: var(--space-16);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding-inline: var(--space-6);
+  border-radius: var(--radius-content);
+  background: var(--hs-viewer-surface);
+  font-size: var(--text-lg);
+  overflow: hidden;
+}
+
+.player-caption strong {
+  flex-shrink: 0;
+}
+
+.player-caption-text {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--hs-viewer-muted);
+}
+
+.player-caption-hint {
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  color: var(--hs-viewer-muted);
+  font-size: var(--text-base);
+}
+
+.player-dock {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-4);
+}
+
+.player-dialog-title {
+  font-size: var(--type-title);
+  font-weight: 700;
+}
+
+.player-dialog-where {
+  margin: 0 0 var(--space-1);
+  color: var(--hs-muted);
+}
+
+.player-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  font-size: var(--text-lg);
+}
+
+.player-dialog-body p {
+  margin: 0;
+}
+
+.player-dialog-author {
+  color: var(--hs-muted);
+}
+
+.player-dialog-how {
+  padding: var(--space-4);
+  border-radius: var(--radius-content);
+  background: var(--hs-default);
+}
+
+@media (max-width: 719px) {
+  .player {
+    padding: var(--space-3) var(--space-4) var(--space-4);
+    gap: var(--space-3);
+  }
+  .player-top {
+    flex-wrap: wrap;
+  }
+  .player-caption-hint {
+    display: none;
+  }
+  .player-dock > * {
+    flex: 1;
+  }
+  .home-main {
+    gap: var(--space-12);
   }
 }

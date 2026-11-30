@@ -54,7 +54,7 @@ export function SharePanel({
 
   return (
     <fieldset disabled={readOnly} className="plain-fieldset panel-sections">
-      <RadioGroup value={project.visibility} onChange={(v) => onVisibility(v as Visibility)} className="share-options">
+      <RadioGroup value={project.visibility === 'review' ? 'gallery' : project.visibility} onChange={(v) => onVisibility(v as Visibility)} className="share-options">
         <Label>{t('teacher.editor.share.title')}</Label>
         {OPTIONS.map(({ value, icon }) => (
           // A galéria letiltva látszik, amíg valami hiányzik (döntésnapló); a hiányzó tételek alatta.
@@ -76,7 +76,17 @@ export function SharePanel({
         ))}
       </RadioGroup>
 
-      {project.moderationNote && project.visibility !== 'gallery' && (
+      {project.visibility === 'review' && (
+        <Alert status="accent">
+          <Alert.Indicator />
+          <Alert.Content>
+            <Alert.Title>{t('teacher.editor.share.reviewTitle')}</Alert.Title>
+            <Alert.Description>{t('teacher.editor.share.reviewText')}</Alert.Description>
+          </Alert.Content>
+        </Alert>
+      )}
+
+      {project.moderationNote && project.visibility !== 'gallery' && project.visibility !== 'review' && (
         <Alert status="warning">
           <Alert.Indicator />
           <Alert.Content>
@@ -155,7 +165,7 @@ export function SharePanel({
           <Description>
             {project.visibility === 'private'
               ? t('teacher.editor.share.linkHelpPrivate')
-              : project.visibility === 'link'
+              : project.visibility === 'link' || project.visibility === 'review'
                 ? t('teacher.editor.share.linkHelpLink')
                 : t('teacher.editor.share.linkHelpGallery')}
           </Description>

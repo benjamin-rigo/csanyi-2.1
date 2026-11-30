@@ -73,6 +73,8 @@ async function call(fn: string, args: Record<string, unknown>) {
 
 export const removeFromGallery = (id: string, reason: string) => call('admin_remove_from_gallery', { p_id: id, reason });
 export const restoreToGallery = (id: string) => call('admin_restore_to_gallery', { p_id: id });
+export const approveGallery = (id: string) => call('admin_approve_gallery', { p_id: id });
+export const rejectGallery = (id: string, reason: string) => call('admin_reject_gallery', { p_id: id, reason });
 export const deleteProjectAsAdmin = (id: string, reason: string) => call('admin_delete_project', { p_id: id, p_reason: reason });
 export const setCategoriesAsAdmin = (id: string, ids: string[]) => call('admin_set_categories', { p_id: id, ids });
 

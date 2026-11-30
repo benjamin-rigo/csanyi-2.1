@@ -350,12 +350,15 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
     );
   }
 
-  function onVisibility(visibility: Visibility) {
+  function onVisibility(picked: Visibility) {
     if (!project) return;
     const previous = project.visibility;
+    // A galériába tétel az admin jóváhagyására vár; ami már a galériában van, ott marad.
+    const visibility: Visibility = picked === 'gallery' && previous !== 'gallery' ? 'review' : picked;
+    if (visibility === previous) return;
     setShareError(false);
     // Galériába tételkor az adatbázis törli az admin levételi megjegyzését.
-    setProject({ ...project, visibility, moderationNote: visibility === 'gallery' ? null : project.moderationNote });
+    setProject({ ...project, visibility, moderationNote: visibility === 'gallery' || visibility === 'review' ? null : project.moderationNote });
     // A galériához az adatbázis is ellenőrzi a feltételeket; ha elutasítja, visszaállunk.
     track(updateProject(project.id, { visibility })).catch(() => {
       setShareError(true);

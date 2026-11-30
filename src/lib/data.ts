@@ -79,7 +79,11 @@ export interface Config {
     edgeMaxFraction: number;
     /** E fölötti erősségnél számít „megtaláltnak” a hangmező: felirat, leíró hang. */
     descriptionThreshold: number;
+    /** Bekapcsolt leírásoknál ennyi idő után jön a leírás a hang után. */
+    descriptionDelayMs: number;
   };
+  /** A főoldalon mindig látszó témák (üresen letiltva). */
+  home: { featuredCategories: string[] };
 }
 
 /** Az „Összes kép” kategória azonosítója: ez nem szűr. */

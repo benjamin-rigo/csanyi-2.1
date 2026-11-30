@@ -1,5 +1,8 @@
 {
   "contactEmail": "info@csanyialapitvany.hu",
+  "home": {
+    "featuredCategories": ["famous", "contemporary", "drawings"]
+  },
   "links": {
     "help": "/sugo",
     "teachers": "/belepes",
@@ -21,7 +24,8 @@
     "reminderMax": 2,
     "welcomeSettleMs": 1500,
     "edgeMaxFraction": 0.08,
-    "descriptionThreshold": 0.5
+    "descriptionThreshold": 0.5,
+    "descriptionDelayMs": 1000
   },
   "auth": {
     "passwordMinLength": 8
