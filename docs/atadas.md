@@ -19,6 +19,8 @@ A felületen még helykitöltők vannak; ezeket az alapítvány adja meg (`publi
 - **Weboldal:** most GitHub Pages, `https://benjamin-rigo.github.io/csanyi-2.0/`, minden `main` pushra frissül (`.github/workflows/deploy.yml`). Átadáskor a repó átruházásával a cím is megváltozik.
 - **Domain:** most nincs. Átadáskor saját domain (pl. az alapítványé) beállítása a GitHub Pages-en (Settings → Pages → Custom domain), és a `BASE_PATH` módosítása a workflow-ban (domainen `/`).
 
+- **2.1-es felület (külön repó):** most `benjamin-rigo/csanyi-2.1`, `https://benjamin-rigo.github.io/csanyi-2.1/`, a `csanyi-2.0` repó `v2` ágából. Ugyanazt a Supabase-projektet használja, mint a 2.0. Átadáskor ugyanúgy átruházandó, mint a fő repó. A meghívó és az új jelszó levelei a Supabase Site URL-jére visznek (most a 2.0), ezt akkor kell átírni, amikor a 2.1 lesz az éles felület.
+
 ## 2. Supabase (adatbázis, belépés, tárhely, függvények)
 
 - **Projekt:** most `uoxnxdedsxnipirhcqin` (Frankfurt, ingyenes csomag), a fejlesztő szervezetében. Átadáskor: a projekt átvihető másik szervezetbe (Project Settings → General → Transfer project), vagy az alapítvány tagként bekerül a mostaniba, és tulajdonossá válik.
