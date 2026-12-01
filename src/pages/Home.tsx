@@ -81,16 +81,19 @@ export function Home({ gallery, config }: { gallery: Gallery; config: Config }) 
             </h1>
             {/* Egy oszlop: cím, leírás, alatta a gomb (a szem és a felolvasó ugyanebben a sorrendben halad). */}
             <p className={cn(textVariants({ role: 'body' }), 'mt-related max-w-2xl')}>{t('home.lead')}</p>
-            {/* A gomb sorában jobbra a festmény felirata és jogi megjegyzése, kicsiben; keskeny képernyőn a gomb alá törik. */}
-            <div className="mt-group flex flex-wrap items-end justify-between gap-related">
+            <div className="mt-group">
               <a href="#temak" className={buttonVariants({ size: 'lg' })}>
                 {t('home.ctaTopics')}
               </a>
-              <p className="text-sm text-muted-foreground">
-                {config.home.hero.caption} · {config.home.hero.credit}
-              </p>
             </div>
           </section>
+          {/* A sáv tükörszimmetrikus: alul a fejléccel azonos magasságú sor (a festmény felirata és jogi megjegyzése),
+              így a tartalom fölött és alatt ugyanannyi a szabad tér. */}
+          <div className={cn(page, 'py-related')}>
+            <p className="flex min-h-(--control-h) items-center text-sm text-muted-foreground md:justify-end">
+              {config.home.hero.caption} · {config.home.hero.credit}
+            </p>
+          </div>
         </div>
       </div>
 

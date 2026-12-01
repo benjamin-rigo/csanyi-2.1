@@ -89,10 +89,10 @@ spacing:
   "24": "96px"
   "32": "128px"
   tight: "8px"
-  related: "16px (md: 24px)"
-  group: "32px (md: 48px)"
-  section: "64px (md: 96px, lg: 128px)"
-  page: "16px (md: 24px, lg: 48px)"
+  related: "16px (tágas md: 24px)"
+  group: "32px (tágas md: 48px)"
+  section: "48px (tágas: 64px, md: 96px, lg: 128px)"
+  page: "16px (md: 24px, tágas lg: 48px)"
 components:
   button-primary:
     backgroundColor: "{colors.primary}"
@@ -207,11 +207,13 @@ A szerepek a témában vannak (`--text-*`), a `Text` / `textVariants` komponens 
 Egy oszlop régiónként: egy képernyő-régió minden blokkja ugyanahhoz a bal és jobb szélhez igazodik. Elrendezés csak flex/grid `gap`-pel; abszolút pozíció és beégetett méret nincs.
 
 - **Térközskála:** 4, 8, 16, 24, 32, 48, 64, 96, 128 px. Ez a nyers skála; oldalon nem ezt, hanem a szerepeket használjuk.
-- **Térköz-szerepek (2026-12-01):** az oldalakon csak ezek szerepelnek (`gap-related`, `mt-group`, `py-section`, `px-page`), nyers `mt-8` nem. Minden szint legalább kétszerese az előzőnek, így a közelség mutatja, mi tartozik össze (Law of Proximity).
+- **Térköz-szerepek (2026-12-01):** az oldalakon csak ezek szerepelnek (`gap-related`, `mt-group`, `py-section`, `px-page`), nyers `mt-8` nem. Minden szint legalább másfélszerese az előzőnek, így a közelség mutatja, mi tartozik össze (Law of Proximity).
+  - **Két sűrűség, ugyanazokkal a nevekkel:** alapból *tömör* (pedagógus és admin munkafelület: 8 / 16 / 32 / 48, nem nő a képernyővel, csak az oldalszél); a `[data-density="kid"]` oldalak (főoldal, lapozó, Súgó) *tágasak*, a szerepek a képernyővel nőnek.
   - `tight` 8: egy elemen belül (ikon és szöveg, cím és alcím, linkek sortávja).
   - `related` 16 / md 24: egy csoport tagjai (cím és a hozzá tartozó szöveg, kártyák egymás közt, bekezdések).
   - `group` 32 / md 48: csoportok egy szakaszon belül (szakaszcím és tartalma, szöveg és gombsor); a sáv széle, ahol a háttérszín vált.
-  - `section` 64 / md 96 / lg 128: szakaszok között azonos háttéren.
+  - `section` 48 tömör; tágas 64 / md 96 / lg 128: szakaszok között azonos háttéren.
+  - **Hero (képes sáv):** tükörszimmetrikus. Fent a fejléc sora, lent egy vele azonos magasságú sor (a kép felirata), köztük a tartalom `group` közzel; így a tartalom fölött és alatt egyenlő a szabad tér.
   - `page` 16 / md 24 / lg 48: az oldal bal és jobb széle.
   - Ellenőrzés: a mérőszkript jelzi a skálán kívüli értéket, és ha egy cím nincs közelebb a saját tartalmához, mint az előtte lévőhöz.
 - **Sűrűség:** `[data-density="kid"]` a főoldalon, a lapozóban és a Súgóban: 20 px-es szöveg, 56 px-es vezérlő, nagy kapcsoló. Alapból pedagógus: 17 px, 48 px.
