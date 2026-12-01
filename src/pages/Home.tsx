@@ -101,7 +101,7 @@ export function Home({ gallery, config }: { gallery: Gallery; config: Config }) 
       </div>
 
       <main className="pt-section">
-        <section id="temak" aria-labelledby="topics-title" className={cn(page, 'pb-section')}>
+        <section id="temak" aria-labelledby="topics-title" className={cn(page, 'scroll-mt-related pb-section')}>
           <h2 id="topics-title" className={cn(textVariants({ role: 'title' }), 'mb-group break-words')}>
             {t('home.topicsTitle')}
           </h2>
