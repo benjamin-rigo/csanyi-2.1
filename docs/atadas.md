@@ -19,11 +19,11 @@ A felületen még helykitöltők vannak; ezeket az alapítvány adja meg (`publi
 - **Weboldal:** most GitHub Pages, `https://benjamin-rigo.github.io/csanyi-2.0/`, minden `main` pushra frissül (`.github/workflows/deploy.yml`). Átadáskor a repó átruházásával a cím is megváltozik.
 - **Domain:** most nincs. Átadáskor saját domain (pl. az alapítványé) beállítása a GitHub Pages-en (Settings → Pages → Custom domain), és a `BASE_PATH` módosítása a workflow-ban (domainen `/`).
 
-- **2.1-es felület (külön repó):** most `benjamin-rigo/csanyi-2.1`, `https://benjamin-rigo.github.io/csanyi-2.1/`, a `csanyi-2.0` repó `v2` ágából. Ugyanazt a Supabase-projektet használja, mint a 2.0. Átadáskor ugyanúgy átruházandó, mint a fő repó. A meghívó és az új jelszó levelei a Supabase Site URL-jére visznek (most a 2.0), ezt akkor kell átírni, amikor a 2.1 lesz az éles felület.
+- **2.1-es felület (külön repó):** most `benjamin-rigo/csanyi-2.1`, `https://benjamin-rigo.github.io/csanyi-2.1/`, a `csanyi-2.0` repó `v2` ágából. Saját Supabase-projektje van (2026-12-01, lásd 2.), a 2.0 adataitól független. Átadáskor ugyanúgy átruházandó, mint a fő repó.
 
 ## 2. Supabase (adatbázis, belépés, tárhely, függvények)
 
-- **Projekt:** most `uoxnxdedsxnipirhcqin` (Frankfurt, ingyenes csomag), a fejlesztő szervezetében. Átadáskor: a projekt átvihető másik szervezetbe (Project Settings → General → Transfer project), vagy az alapítvány tagként bekerül a mostaniba, és tulajdonossá válik.
+- **Projekt:** a 2.1-é `jhwrcvvelwbxgzppufbe` (`csanyi-2.1`, Frankfurt, ingyenes csomag, 2026-12-01), a 2.0-é `uoxnxdedsxnipirhcqin` (`csanyi-2.0`, Írország, `eu-west-1`); mindkettő a fejlesztő szervezetében. A 2.1-es projekt a repó migrációival készült; az ütemezett takarítás `project_url` titka már az új címre mutat. Átadáskor: a projekt átvihető másik szervezetbe (Project Settings → General → Transfer project), vagy az alapítvány tagként bekerül a mostaniba, és tulajdonossá válik.
 - **Kulcsok:** a projekt címe és publikus kulcsa a repóban lévő `.env`-ben van (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`; nyilvános, a böngésző használja). A `service_role` kulcs csak a Supabase-ben van, a repóban soha. Új projektnél a `.env`-et kell átírni.
 - **Titkok az Edge Functions-ben** (Edge Functions → Secrets):
   - `FREESOUND_API_KEY`: a hangkönyvtárhoz (lásd 4.).
