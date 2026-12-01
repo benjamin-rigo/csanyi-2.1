@@ -38,14 +38,15 @@ export function OnboardingPanel({
 
   return (
     <aside className="onboarding" aria-labelledby="onboarding-title">
+      {/* A cím elöl, alatta szorosan a címke és a haladás: együtt egy fejléc, a lépések ettől távolabb. */}
       <div className="onboarding-head">
+        <h2 id="onboarding-title">{t('teacher.onboarding.title')}</h2>
         <div className="onboarding-head-row">
           <Badge variant="secondary">{t('teacher.onboarding.label')}</Badge>
           <span className="text-sm text-muted-foreground">
             {done ? t('teacher.onboarding.progress', { done, total: steps.length }) : t('teacher.onboarding.stepsCount', { total: steps.length })}
           </span>
         </div>
-        <h2 id="onboarding-title">{t('teacher.onboarding.title')}</h2>
         {/* Üres csík hibának hatna: a haladás az első kész lépéstől látszik. */}
         {done > 0 && (
           <Progress aria-label={t('teacher.onboarding.progressLabel')} value={(done / steps.length) * 100} />

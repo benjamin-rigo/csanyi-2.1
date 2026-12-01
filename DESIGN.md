@@ -88,6 +88,11 @@ spacing:
   "16": "64px"
   "24": "96px"
   "32": "128px"
+  tight: "8px"
+  related: "16px (md: 24px)"
+  group: "32px (md: 48px)"
+  section: "64px (md: 96px, lg: 128px)"
+  page: "16px (md: 24px, lg: 48px)"
 components:
   button-primary:
     backgroundColor: "{colors.primary}"
@@ -201,8 +206,14 @@ A szerepek a témában vannak (`--text-*`), a `Text` / `textVariants` komponens 
 
 Egy oszlop régiónként: egy képernyő-régió minden blokkja ugyanahhoz a bal és jobb szélhez igazodik. Elrendezés csak flex/grid `gap`-pel; abszolút pozíció és beégetett méret nincs.
 
-- **Térközskála:** 4, 8, 16, 24, 32, 48, 64, 96, 128 px. Vezérlőn belül 8; címke, mező és segítő szöveg között 8; mezők között 24; csoportok között 32; szakaszok között 48 (gyerek oldalon 64).
-- **Oldalmargó:** 16 px, `sm`-től 24, `lg`-től 48.
+- **Térközskála:** 4, 8, 16, 24, 32, 48, 64, 96, 128 px. Ez a nyers skála; oldalon nem ezt, hanem a szerepeket használjuk.
+- **Térköz-szerepek (2026-12-01):** az oldalakon csak ezek szerepelnek (`gap-related`, `mt-group`, `py-section`, `px-page`), nyers `mt-8` nem. Minden szint legalább kétszerese az előzőnek, így a közelség mutatja, mi tartozik össze (Law of Proximity).
+  - `tight` 8: egy elemen belül (ikon és szöveg, cím és alcím, linkek sortávja).
+  - `related` 16 / md 24: egy csoport tagjai (cím és a hozzá tartozó szöveg, kártyák egymás közt, bekezdések).
+  - `group` 32 / md 48: csoportok egy szakaszon belül (szakaszcím és tartalma, szöveg és gombsor); a sáv széle, ahol a háttérszín vált.
+  - `section` 64 / md 96 / lg 128: szakaszok között azonos háttéren.
+  - `page` 16 / md 24 / lg 48: az oldal bal és jobb széle.
+  - Ellenőrzés: a mérőszkript jelzi a skálán kívüli értéket, és ha egy cím nincs közelebb a saját tartalmához, mint az előtte lévőhöz.
 - **Sűrűség:** `[data-density="kid"]` a főoldalon, a lapozóban és a Súgóban: 20 px-es szöveg, 56 px-es vezérlő, nagy kapcsoló. Alapból pedagógus: 17 px, 48 px.
 - **Lapozó:** három soros rács (fejléc, kép, gombsor). Az érintőfelület a teljes képernyő; a fejléc és a gombsor a képernyőhöz igazodik (legfeljebb 48 rem széles oszlop), nem a képhez, így a gombok minden képnél ugyanott vannak. Telefonon a gombsor két sor.
 - **Szerkesztő:** fejléc (64 px), alatta rács: rajzterület és oldalpanel (344 / 384 px). A panel fülsora fent marad, a tartalom görget. 768 px alatt nem használható, üzenetet mutat.

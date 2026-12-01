@@ -55,6 +55,17 @@
   --space-12: 48px;
   --space-16: 64px;
   --space-24: 96px;
+  --space-32: 128px;
+
+  /* Térköz-szerepek (2026-12-01): az oldalakon csak ezek szerepelnek (gap-related, mt-group, py-section…).
+     Minden szint legalább kétszerese az előzőnek, így a közelség mutatja, mi tartozik össze.
+     tight: egy elemen belül · related: egy csoport tagjai · group: csoportok egy szakaszon belül, és a sáv széle, ahol a háttérszín vált · section: szakaszok között azonos háttéren. */
+  --space-tight: var(--space-2);
+  --space-related: var(--space-4);
+  --space-group: var(--space-8);
+  --space-section: var(--space-16);
+  /* Az oldal bal és jobb széle */
+  --space-page: var(--space-4);
 
   --field-radius: var(--radius-lg);
 
@@ -117,4 +128,21 @@
   --leading-body: 1.5;
   --leading-snug: 1.3;
   --leading-tight: 1.15;
+}
+
+/* A szerepek a képernyővel együtt nőnek (md: 768 px, lg: 1024 px). */
+@media (min-width: 48rem) {
+  :root {
+    --space-related: var(--space-6);
+    --space-group: var(--space-12);
+    --space-section: var(--space-24);
+    --space-page: var(--space-6);
+  }
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --space-section: var(--space-32);
+    --space-page: var(--space-12);
+  }
 }

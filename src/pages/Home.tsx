@@ -26,7 +26,7 @@ export function topicsOf(gallery: Gallery, featured: string[]): Topic[] {
 
 export const LAST_TOPIC_KEY = 'szinhang.lastTopic';
 
-const page = 'px-4 sm:px-6 lg:px-12';
+const page = 'px-page';
 
 /** Főoldal (2.1): tipográfiára épülő landing. Nyitás (mi ez), témák, pedagógusok és segítők. */
 export function Home({ gallery, config }: { gallery: Gallery; config: Config }) {
@@ -65,24 +65,24 @@ export function Home({ gallery, config }: { gallery: Gallery; config: Config }) 
         />
         <div aria-hidden="true" className="col-start-1 row-start-1 bg-linear-to-t from-background/90 via-background/35 to-background/55" />
         <div className="col-start-1 row-start-1 flex flex-col">
-          <header className={cn(page, 'flex items-center justify-between gap-6 py-6')}>
+          <header className={cn(page, 'flex items-center justify-between gap-related py-related')}>
             <AriaLink href="/" className="font-heading text-2xl font-extrabold tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-ring rounded-sm">
               {t('app.name')}
             </AriaLink>
-            <nav aria-label={t('nav.label')} className="flex items-center gap-2">
+            <nav aria-label={t('nav.label')} className="flex items-center gap-tight">
               <LinkButton href={config.links.help} variant="ghost">
                 {t('nav.help')}
               </LinkButton>
             </nav>
           </header>
-          <section aria-labelledby="home-title" className={cn(page, 'pt-8 pb-8 md:pt-12')}>
+          <section aria-labelledby="home-title" className={cn(page, 'pt-group pb-group')}>
             <h1 id="home-title" className={cn(textVariants({ role: 'display' }), 'max-w-[12ch] break-words')}>
               {t('home.title')}
             </h1>
             {/* Egy oszlop: cím, leírás, alatta a gomb (a szem és a felolvasó ugyanebben a sorrendben halad). */}
-            <p className={cn(textVariants({ role: 'body' }), 'mt-8 max-w-2xl')}>{t('home.lead')}</p>
+            <p className={cn(textVariants({ role: 'body' }), 'mt-related max-w-2xl')}>{t('home.lead')}</p>
             {/* A gomb sorában jobbra a festmény felirata és jogi megjegyzése, kicsiben; keskeny képernyőn a gomb alá törik. */}
-            <div className="mt-8 flex flex-wrap items-end justify-between gap-8">
+            <div className="mt-group flex flex-wrap items-end justify-between gap-related">
               <a href="#temak" className={buttonVariants({ size: 'lg' })}>
                 {t('home.ctaTopics')}
               </a>
@@ -94,15 +94,15 @@ export function Home({ gallery, config }: { gallery: Gallery; config: Config }) 
         </div>
       </div>
 
-      <main className="pt-12">
-        <section id="temak" aria-labelledby="topics-title" className={cn(page, 'pb-16 md:pb-24 lg:pb-32')}>
-          <h2 id="topics-title" className={cn(textVariants({ role: 'title' }), 'mb-8 break-words md:mb-12')}>
+      <main className="pt-group">
+        <section id="temak" aria-labelledby="topics-title" className={cn(page, 'pb-group')}>
+          <h2 id="topics-title" className={cn(textVariants({ role: 'title' }), 'mb-group break-words')}>
             {t('home.topicsTitle')}
           </h2>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-related sm:grid-cols-2 lg:grid-cols-3">
             {topics.map((topic) => {
               const count = topic.projects.length;
-              const tile = 'flex h-full min-h-64 flex-col justify-between gap-8 rounded-3xl p-6 md:p-8';
+              const tile = 'flex h-full min-h-64 flex-col justify-between gap-group rounded-3xl p-group';
               const name = cn(textVariants({ role: 'title' }), 'break-words');
               const i = topics.filter((x) => x.projects.length).indexOf(topic);
               // Három felület váltakozik: zöld, homok, fekete. Szövegszínük mérve (7,79 / 13,54 / 15,27:1).
@@ -121,7 +121,7 @@ export function Home({ gallery, config }: { gallery: Gallery; config: Config }) 
                       )}
                     >
                       <span className={name}>{topic.label}</span>
-                      <span className="flex items-center justify-between gap-4 text-body font-semibold">
+                      <span className="flex items-center justify-between gap-related text-body font-semibold">
                         {t('home.count', { count })}
                         <span className="grid size-14 place-items-center rounded-full bg-current transition-transform group-hover:translate-x-1">
                           {/* A kör a szöveg színe, a nyíl a csempéé: minden felületen ugyanúgy elválik. */}
@@ -148,15 +148,15 @@ export function Home({ gallery, config }: { gallery: Gallery; config: Config }) 
       </main>
 
       {/* A lábléc maga a pedagógus rész: a felolvasó a gyereknek szóló tartalom után, a végén hallja. */}
-      <footer aria-labelledby="teachers-title" className={cn(page, 'dark bg-background text-foreground pt-16 md:pt-24 lg:pt-32 pb-8')}>
+      <footer aria-labelledby="teachers-title" className={cn(page, 'dark bg-background text-foreground py-group')}>
         <div className="flex flex-col">
           <h2 id="teachers-title" className={cn(textVariants({ role: 'title' }), 'max-w-[16ch] break-words')}>
             {t('home.teachersTitle')}
           </h2>
         </div>
-        <div className="mt-8 md:mt-16 grid gap-8 md:grid-cols-12">
+        <div className="mt-group grid gap-group md:grid-cols-12">
           <p className={cn(textVariants({ role: 'body' }), 'md:col-span-6 lg:col-span-5')}>{t('home.teachersText')}</p>
-          <div className="flex flex-wrap items-start gap-4 md:col-span-6 md:col-start-7 md:justify-end lg:col-span-5 lg:col-start-8">
+          <div className="flex flex-wrap items-start gap-related md:col-span-6 md:col-start-7 md:justify-end lg:col-span-5 lg:col-start-8">
             {/* Bejelentkezve a munkájához visz; különben belépés és hozzáférés kérése. */}
             {session ? (
               <LinkButton href="/projektjeim" size="lg">
@@ -175,15 +175,15 @@ export function Home({ gallery, config }: { gallery: Gallery; config: Config }) 
           </div>
         </div>
         {/* A gyereknek segítő felnőttnek: hogyan halad a lapozó, és mit tegyen a felolvasóval. */}
-        <div className="mt-16 md:mt-24 flex max-w-2xl flex-col gap-4">
+        <div className="mt-section flex max-w-2xl flex-col gap-related">
           <h3 className={textVariants({ role: 'heading' })}>{t('home.helpTitle')}</h3>
           {tList<string>('home.helpText').map((p) => (
             <p key={p} className={textVariants({ role: 'body' })}>{p}</p>
           ))}
         </div>
-        <div className="mt-16 md:mt-24 lg:mt-32 flex flex-wrap items-center justify-between gap-6">
+        <div className="mt-section flex flex-wrap items-center justify-between gap-related">
           <span className="font-heading text-xl font-extrabold">{t('app.name')}</span>
-          <nav aria-label={t('footer.legalLabel')} className="flex flex-wrap gap-x-6 gap-y-2 text-body">
+          <nav aria-label={t('footer.legalLabel')} className="flex flex-wrap gap-x-related gap-y-tight text-body">
             <TextLink href={config.links.help}>
               {t('nav.help')}
             </TextLink>

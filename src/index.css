@@ -502,10 +502,10 @@ body {
   grid-row: 1;
   max-height: 40dvh;
   box-sizing: border-box;
-  padding: var(--space-4) var(--space-6);
+  padding: var(--space-related) var(--space-page);
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-related);
   background: var(--hs-surface);
   border-bottom: var(--border-thin) solid var(--hs-border);
   overflow-y: auto;
@@ -514,7 +514,7 @@ body {
 .onboarding-head {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-tight);
 }
 
 .onboarding-head-row {
@@ -791,6 +791,12 @@ div.onboarding-current {
 
 @theme inline {
   --font-heading: 'Bricolage Grotesque Variable', sans-serif;
+  /* Térköz-szerepek Tailwind-osztályként (gap-related, mt-group, py-section…); értékük a tokens.css-ben. */
+  --spacing-tight: var(--space-tight);
+  --spacing-related: var(--space-related);
+  --spacing-group: var(--space-group);
+  --spacing-section: var(--space-section);
+  --spacing-page: var(--space-page);
   /* Betűszerepek (impeccable, 2026-12-01): egyetlen skála, lépcsős töréspontokkal, clamp nélkül. A Text komponens (ui/typography) használja. */
   --text-display: 2.5rem;
   --text-display--line-height: 1;

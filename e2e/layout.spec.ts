@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expectSoundLayout, WIDTHS } from './helpers';
+import { expectSoundLayout, expectSpacingSystem, WIDTHS } from './helpers';
 
 // Elrendezés négy szélességben (döntésnapló): nincs vízszintes görgetés és egymásra csúszó elem.
 async function eachWidth(page: Page, check: () => Promise<void> = async () => {}) {
@@ -8,6 +8,7 @@ async function eachWidth(page: Page, check: () => Promise<void> = async () => {}
     await page.waitForTimeout(300);
     await check();
     await expectSoundLayout(page);
+    await expectSpacingSystem(page);
   }
 }
 

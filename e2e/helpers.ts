@@ -125,3 +125,35 @@ export async function expectSoundLayout(page: Page) {
   });
   expect(problems, `elrendezés (${page.viewportSize()?.width}px)`).toEqual([]);
 }
+
+/**
+ * Térköz-rendszer (DESIGN.md, Térköz-szerepek): minden margó, belső margó és köz a skálán van, és minden cím
+ * közelebb van a saját tartalmához, mint az előtte lévő blokkhoz. A gyári komponensek belseje és a pill-vezérlők
+ * kimaradnak (ott a pill-szabály számol).
+ */
+export async function expectSpacingSystem(page: Page) {
+  const problems = await page.evaluate(() => {
+    const out: string[] = [];
+    const scale = [0, 1, 2, 4, 8, 16, 24, 32, 48, 64, 96, 128];
+    const rect = (e: Element) => e.getBoundingClientRect();
+    for (const e of document.querySelectorAll('body *')) {
+      if (!e.getClientRects().length || e.closest('[data-slot], svg, .sr-only')) continue;
+      const c = getComputedStyle(e);
+      if (parseFloat(c.borderTopLeftRadius) >= rect(e).height / 2 - 1 && rect(e).height <= 64) continue;
+      for (const k of ['marginTop', 'marginBottom', 'paddingTop', 'paddingBottom', 'paddingLeft', 'paddingRight', 'rowGap', 'columnGap'] as const) {
+        const v = parseFloat(c[k]);
+        if (!isNaN(v) && v >= 0 && !scale.some((x) => Math.abs(x - v) < 0.6)) out.push(`skálán kívül: ${k} ${v} (${e.id || e.tagName.toLowerCase()})`);
+      }
+    }
+    for (const h of document.querySelectorAll('h1, h2, h3, h4')) {
+      const prev = h.previousElementSibling;
+      const next = h.nextElementSibling ?? h.parentElement?.nextElementSibling;
+      if (!h.getClientRects().length || !prev || !next) continue;
+      const above = rect(h).top - rect(prev).bottom;
+      const below = rect(next).top - rect(h).bottom;
+      if (below >= above) out.push(`a cím nincs közelebb a tartalmához: ${h.textContent?.trim().slice(0, 30)} (fölötte ${Math.round(above)}, alatta ${Math.round(below)})`);
+    }
+    return [...new Set(out)];
+  });
+  expect(problems, `${page.url()} ${page.viewportSize()?.width}px`).toEqual([]);
+}
