@@ -83,7 +83,7 @@ export function Home({ gallery, config }: { gallery: Gallery; config: Config }) 
               {t('home.title')}
             </h1>
             {/* Egy oszlop: cím, leírás, alatta a gomb (a szem és a felolvasó ugyanebben a sorrendben halad). */}
-            <p className={cn(textVariants({ role: 'body' }), 'mt-related max-w-2xl')}>{t('home.lead')}</p>
+            <p className={cn(textVariants({ role: 'body' }), 'mt-related max-w-2xl whitespace-pre-line')}>{t('home.lead')}</p>
             <div className="mt-group">
               <a href="#temak" className={buttonVariants({ size: 'lg' })}>
                 {t('home.ctaTopics')}
