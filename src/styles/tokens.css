@@ -57,6 +57,15 @@
   --space-24: 96px;
   --space-32: 128px;
 
+  /* Logó: a jel 1,65 nagybetű-magasságú, a köz 0,45 (docs/logo, Frontify-minta). A felirat betűméretével együtt nő. */
+  --logo-mark-h: 1.65cap;
+  --logo-gap: 0.45cap;
+  /* A Csányi Alapítvány logója a Színhang mellett: magassága a jel magasságával arányos. */
+  --logo-partner-h: 4.5cap;
+
+  /* Hero parallax: ennyit csúszik le a kép, amíg egy képernyőnyit görgetünk (a tartalom 100vh-t, a kép 85vh-t halad). */
+  --hero-parallax-shift: 15vh;
+
   /* Térköz-szerepek (2026-12-01): az oldalakon csak ezek szerepelnek (gap-related, mt-group, py-section, px-page).
      Minden szint legalább másfélszerese az előzőnek, így a közelség mutatja, mi tartozik össze.
      tight: egy elemen belül · related: egy csoport tagjai · group: csoportok egy szakaszon belül, és a sáv széle, ahol a háttérszín vált ·

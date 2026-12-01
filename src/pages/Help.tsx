@@ -1,4 +1,5 @@
 import { textVariants } from '@/components/ui/typography';
+import { Logo } from '../components/Logo';
 import { useEffect } from 'react';
 import { Link as AriaLink } from 'react-aria-components';
 import type { Config } from '@/lib/data';
@@ -22,7 +23,7 @@ export function Help({ config }: { config: Config }) {
     <div data-density="kid" className="min-h-dvh bg-background text-foreground">
       <header className={cn(page, 'flex items-center justify-between gap-6 py-6')}>
         <AriaLink href="/" className="rounded-sm font-heading text-2xl font-extrabold tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-ring">
-          {t('app.name')}
+          <Logo />
         </AriaLink>
         <nav aria-label={t('nav.label')}>
           <LinkButton href={config.links.help} aria-current="page">
@@ -71,7 +72,7 @@ export function Help({ config }: { config: Config }) {
       </main>
 
       <footer className={cn(page, 'dark flex flex-wrap items-center justify-between gap-6 bg-background py-8 text-foreground')}>
-        <span className="font-heading text-xl font-extrabold">{t('app.name')}</span>
+        <span className="font-heading text-xl font-extrabold"><Logo /></span>
         <nav aria-label={t('footer.legalLabel')} className="flex flex-wrap gap-x-6 gap-y-2 text-body">
           <DocLink href={config.links.accessibility}>{t('footer.accessibility')}</DocLink>
           <DocLink href={config.links.privacy}>{t('footer.privacy')}</DocLink>

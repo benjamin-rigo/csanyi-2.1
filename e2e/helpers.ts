@@ -7,9 +7,10 @@ import { expect, type Page } from '@playwright/test';
  */
 export async function expectNoAxeViolations(page: Page, within?: string) {
   // Beúszó ablak közben a szöveg még félig átlátszó: az animációk végét megvárjuk.
+  // A görgetéshez kötött animáció (hero parallax) mindig „fut”, az nem számít.
   // Lassú gépen (CI, WebKit) az animáció később indul: a React Aria be- és kiúszás jelzőjét is megvárjuk.
   await page.waitForFunction(
-    () => !document.querySelector('[data-entering], [data-exiting]') && document.getAnimations().every((a) => a.playState !== 'running'),
+    () => !document.querySelector('[data-entering], [data-exiting]') && document.getAnimations().every((a) => a.playState !== 'running' || !(a.timeline instanceof DocumentTimeline)),
   );
   const builder = new AxeBuilder({ page });
   if (within) builder.include(within);
@@ -152,6 +153,29 @@ export async function expectSpacingSystem(page: Page) {
       const above = rect(h).top - rect(prev).bottom;
       const below = rect(next).top - rect(h).bottom;
       if (below >= above) out.push(`a cím nincs közelebb a tartalmához: ${h.textContent?.trim().slice(0, 30)} (fölötte ${Math.round(above)}, alatta ${Math.round(below)})`);
+    }
+    // Szakaszok: a szakasz előtti és utáni köz legalább 1,5-szöröse a cím és a tartalma közötti köznek
+    // (a szerep-rendszer szintjei közt ennyi a lépés), különben a szakaszok összefolynak.
+    const inFlow = (e: Element | null) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).position !== 'absolute';
+    const sibling = (from: Element, dir: 'previousElementSibling' | 'nextElementSibling') => {
+      for (let el: Element | null = from; el; el = el.parentElement) {
+        for (let s = el[dir]; s; s = s[dir]) if (inFlow(s)) return s;
+      }
+      return null;
+    };
+    for (const region of document.querySelectorAll('section[aria-labelledby], footer[aria-labelledby]')) {
+      const h = document.getElementById(region.getAttribute('aria-labelledby') ?? '');
+      const content = h?.nextElementSibling ?? h?.parentElement?.nextElementSibling;
+      if (!h || !content || !inFlow(region)) continue;
+      const headGap = rect(content).top - rect(h).bottom;
+      const name = h.textContent?.trim().slice(0, 30);
+      const prev = sibling(region, 'previousElementSibling');
+      if (prev && rect(h).top - rect(prev).bottom < headGap * 1.5)
+        out.push(`kevés a köz a szakasz előtt: ${name} (előtte ${Math.round(rect(h).top - rect(prev).bottom)}, cím alatt ${Math.round(headGap)})`);
+      const next = sibling(region, 'nextElementSibling');
+      const last = region.lastElementChild;
+      if (next && last && rect(next).top - rect(last).bottom < headGap * 1.5)
+        out.push(`kevés a köz a szakasz után: ${name} (utána ${Math.round(rect(next).top - rect(last).bottom)}, cím alatt ${Math.round(headGap)})`);
     }
     return [...new Set(out)];
   });

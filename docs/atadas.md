@@ -49,7 +49,8 @@ A felületen még helykitöltők vannak; ezeket az alapítvány adja meg (`publi
 - **Mintakép:** Reich Károly, „A macskának négy a lába”. Jogvédett, átadás vagy nyilvános indulás előtt engedély kell, vagy csere (döntésnapló, nyitott témák). Cseréje: új mintaprojekt, és `public/data/config.json` → `onboarding.sampleProjectId`.
 - **Kezdő projektek** képei és hangjai: `public/media`, `public/sounds`.
 - **Híres festmények (kezdő projektek):** Pieter Bruegel, „Vadászok a hóban” (1565) és Vincent van Gogh, „Csillagos éj” (1889), közkincs, Wikimedia Commons (Google Art Project). Fájlok: `public/media/vadaszok-a-hoban.webp`, `csillagos-ej.webp`; adatbázis: `supabase/migrations/20261201160000_famous_paintings.sql`. A leíró hangok (`public/sounds/leiras/`) gépi felolvasású helykitöltők, élesítés előtt emberi hangra cserélendők.
-- **Főoldali nyitókép:** John Warwick Smith, „Near Glarus, Switzerland”, 1781. Közkincs (a festő 1831-ben halt meg). Fájl: `public/media/hero.webp`, `hero-1000.webp`; felirata és jogi megjegyzése: `config.json` → `home.hero`.
+- **Csányi Alapítvány logója:** `public/media/csanyi-alapitvany-logo.svg`, a https://csanyialapitvany.hu honlapról letöltve; a láblécben egyszínűen (maszkként) jelenik meg. Ha az alapítványnak van hivatalos egyszínű vagy negatív változata, azt kell betenni.
+- **Főoldali nyitókép:** Paul Klee, „Park”, 1920. Közkincs (a festő 1940-ben halt meg); forrás: National Gallery of Art, Washington, az Unsplashen: https://unsplash.com/photos/zF7E4YMMlXo. 2:1-re vágva. Fájl: `public/media/hero.webp`, `hero-1000.webp`; felirata és jogi megjegyzése: `config.json` → `home.hero`.
 
 ## 6. Beállítások
 

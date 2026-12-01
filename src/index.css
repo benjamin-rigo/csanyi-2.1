@@ -693,6 +693,22 @@ div.onboarding-current {
 
 /* Telefonon a szerkesztő helyett egy üzenet (döntésnapló). */
 
+/* Hero parallax: görgetésre a kép lassabban halad, mint a tartalom (a kártya levágja). Csak görgetéshez kötött
+   animációt ismerő böngészőben; csökkentett mozgásnál a lenti szabály kikapcsolja. */
+@supports (animation-timeline: scroll()) {
+  .hero-parallax {
+    animation: hero-parallax linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 100vh;
+  }
+}
+
+@keyframes hero-parallax {
+  to {
+    translate: 0 var(--hero-parallax-shift);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;

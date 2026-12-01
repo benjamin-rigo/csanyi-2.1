@@ -1,4 +1,5 @@
 import { useDarkMode } from '@/lib/theme';
+import { Logo } from './Logo';
 import { LinkButton } from '@/components/ui/button';
 import { textVariants } from '@/components/ui/typography';
 import { useEffect, type ReactNode } from 'react';
@@ -29,7 +30,7 @@ export function AuthLayout({
     <div className="flex min-h-dvh flex-col bg-background text-foreground">
       <header className="flex items-center justify-between gap-4 px-4 sm:px-8 lg:px-12 py-6">
         <AriaLink href="/" className="rounded-sm font-heading text-2xl font-extrabold tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-ring">
-          {t('app.name')}
+          <Logo />
         </AriaLink>
         <LinkButton href="/" variant="ghost">
           <ArrowLeft aria-hidden="true" data-icon="inline-start" />

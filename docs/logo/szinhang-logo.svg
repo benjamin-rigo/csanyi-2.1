@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="2 9 56 42" role="img" aria-label="Színhang">
+  <g fill="currentColor">
+    <path fill-rule="evenodd" d="M30,9 A28,21 0 0 0 30,51Z M30,19.5 A35,26.25 0 0 0 2,30 A35,26.25 0 0 0 30,40.5Z"/>
+    <path d="M30,19.5 A14,10.5 0 0 0 30,40.5Z"/>
+    <path d="M30,19.5 A14,10.5 0 0 1 30,40.5 A17.5,13.125 0 0 0 30,19.5Z"/>
+    <path d="M30,9 A28,21 0 0 1 30,51 A36.65,27.4875 0 0 0 30,9Z"/>
+  </g>
+</svg>

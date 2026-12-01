@@ -1,4 +1,5 @@
 import { TextLink } from '@/components/ui/text-link';
+import { Logo, PartnerLogo } from '../components/Logo';
 import { textVariants } from '@/components/ui/typography';
 import { useEffect, useLayoutEffect } from 'react';
 import { Link as AriaLink } from 'react-aria-components';
@@ -55,20 +56,21 @@ export function Home({ gallery, config }: { gallery: Gallery; config: Config }) 
       >
         {t('home.skipToTopics')}
       </a>
-      {/* Nyitókép: a festmény, rajta a fejléc és a cím. Rétegek egy rácscellában (nincs abszolút pozíció); a sötét fátyol adja a szöveg kontrasztját. */}
-      <div className="dark grid text-foreground">
+      {/* Nyitókép: a festmény, rajta a fejléc és a cím. Rétegek egy rácscellában (nincs abszolút pozíció); a sötét fátyol adja a szöveg kontrasztját.
+          A parallaxtól eltolt kép előre kerülne a rajzolásban, ezért a fátyol és a tartalom `relative` (eltolás nélkül), így marad a sorrend. */}
+      <div className="dark grid overflow-hidden text-foreground">
         <img
           src={assetUrl(config.home.hero.src)}
           srcSet={`${assetUrl(config.home.hero.srcSmall)} 1000w, ${assetUrl(config.home.hero.src)} 2000w`}
           sizes="100vw"
           alt=""
-          className="col-start-1 row-start-1 h-0 min-h-full w-full object-cover"
+          className="hero-parallax col-start-1 row-start-1 h-0 min-h-full w-full object-cover"
         />
-        <div aria-hidden="true" className="col-start-1 row-start-1 bg-linear-to-t from-background/90 via-background/35 to-background/55" />
-        <div className="col-start-1 row-start-1 flex flex-col">
+        <div aria-hidden="true" className="relative col-start-1 row-start-1 bg-linear-to-t from-background/90 via-background/65 to-background/65" />
+        <div className="relative col-start-1 row-start-1 flex flex-col">
           <header className={cn(page, 'flex items-center justify-between gap-related py-related')}>
             <AriaLink href="/" className="font-heading text-2xl font-extrabold tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-ring rounded-sm">
-              {t('app.name')}
+              <Logo />
             </AriaLink>
             <nav aria-label={t('nav.label')} className="flex items-center gap-tight">
               <LinkButton href={config.links.help} variant="ghost">
@@ -98,8 +100,8 @@ export function Home({ gallery, config }: { gallery: Gallery; config: Config }) 
         </div>
       </div>
 
-      <main className="pt-group">
-        <section id="temak" aria-labelledby="topics-title" className={cn(page, 'pb-group')}>
+      <main className="pt-section">
+        <section id="temak" aria-labelledby="topics-title" className={cn(page, 'pb-section')}>
           <h2 id="topics-title" className={cn(textVariants({ role: 'title' }), 'mb-group break-words')}>
             {t('home.topicsTitle')}
           </h2>
@@ -107,7 +109,7 @@ export function Home({ gallery, config }: { gallery: Gallery; config: Config }) 
             {topics.map((topic, i) => {
               const count = topic.projects.length;
               const image = config.home.topicImages[topic.id];
-              const content = 'col-start-1 row-start-1 flex flex-col justify-between gap-group p-group';
+              const content = 'col-start-1 row-start-1 flex flex-col justify-between gap-related p-related';
               // Kép nélkül három felület váltakozik: zöld, homok, fekete. Szövegszínük mérve (7,79 / 13,54 / 15,27:1).
               // Képpel a csempe sötét: a fátyol adja a szöveg kontrasztját, mint a nyitóképen.
               const surface = image ? 'dark bg-background text-foreground' : ['bg-brand text-brand-foreground', 'bg-sand text-foreground', 'dark bg-background text-foreground'][i % 3];
@@ -127,14 +129,14 @@ export function Home({ gallery, config }: { gallery: Gallery; config: Config }) 
                     {image && (
                       <>
                         <img src={assetUrl(image)} alt="" loading="lazy" className="col-start-1 row-start-1 h-0 min-h-full w-full object-cover" />
-                        <span aria-hidden="true" className="col-start-1 row-start-1 bg-linear-to-t from-background/90 via-background/40 to-background/80" />
+                        <span aria-hidden="true" className="col-start-1 row-start-1 bg-linear-to-t from-background/90 via-background/60 to-background/80" />
                       </>
                     )}
                     <span className={content}>
                       <span className={cn(textVariants({ role: 'title' }), 'break-words')}>{topic.label}</span>
                       <span className="flex items-center justify-between gap-related text-body font-semibold">
                         {t('home.count', { count })}
-                        <span className="grid size-14 place-items-center rounded-full bg-current transition-transform group-hover:translate-x-1">
+                        <span className="grid size-(--control-h) shrink-0 place-items-center rounded-full bg-current transition-transform group-hover:translate-x-1">
                           {/* A kör a szöveg színe, a nyíl a csempéé: minden felületen ugyanúgy elválik. */}
                           <ArrowRight aria-hidden="true" className={arrow} />
                         </span>
@@ -151,40 +153,45 @@ export function Home({ gallery, config }: { gallery: Gallery; config: Config }) 
 
       {/* A lábléc maga a pedagógus rész: a felolvasó a gyereknek szóló tartalom után, a végén hallja. */}
       <footer aria-labelledby="teachers-title" className={cn(page, 'dark bg-background text-foreground py-group')}>
-        <div className="flex flex-col">
-          <h2 id="teachers-title" className={cn(textVariants({ role: 'title' }), 'max-w-[16ch] break-words')}>
-            {t('home.teachersTitle')}
-          </h2>
-        </div>
-        <div className="mt-group grid gap-group md:grid-cols-12">
-          <p className={cn(textVariants({ role: 'body' }), 'md:col-span-6 lg:col-span-5')}>{t('home.teachersText')}</p>
-          <div className="flex flex-wrap items-start gap-related md:col-span-6 md:col-start-7 md:justify-end lg:col-span-5 lg:col-start-8">
-            {/* Bejelentkezve a munkájához visz; különben belépés és hozzáférés kérése. */}
-            {session ? (
-              <LinkButton href="/projektjeim" size="lg">
-                {t('teacher.nav.projects')}
-              </LinkButton>
-            ) : (
-              <>
-                <LinkButton href={config.links.teachers} size="lg">
-                  {t('home.login')}
+        {/* Két oszlop: balra a pedagógusoknak szóló cím, leírás és alatta a gombok (mint a nyitóképen),
+            jobbra a gyereknek segítő felnőttnek szóló tudnivalók. Telefonon egymás alatt, ugyanebben a sorrendben. */}
+        <div className="grid gap-x-group gap-y-section md:grid-cols-12">
+          <div className="md:col-span-6 lg:col-span-5">
+            <h2 id="teachers-title" className={cn(textVariants({ role: 'title' }), 'max-w-[16ch] break-words')}>
+              {t('home.teachersTitle')}
+            </h2>
+            <p className={cn(textVariants({ role: 'body' }), 'mt-related')}>{t('home.teachersText')}</p>
+            <div className="mt-group flex flex-wrap items-start gap-related">
+              {/* Bejelentkezve a munkájához visz; különben belépés és hozzáférés kérése. */}
+              {session ? (
+                <LinkButton href="/projektjeim" size="lg">
+                  {t('teacher.nav.projects')}
                 </LinkButton>
-                <LinkButton href={config.links.requestAccess} variant="outline" size="lg">
-                  {t('home.requestAccess')}
-                </LinkButton>
-              </>
-            )}
+              ) : (
+                <>
+                  <LinkButton href={config.links.teachers} size="lg">
+                    {t('home.login')}
+                  </LinkButton>
+                  <LinkButton href={config.links.requestAccess} variant="outline" size="lg">
+                    {t('home.requestAccess')}
+                  </LinkButton>
+                </>
+              )}
+            </div>
+          </div>
+          {/* A gyereknek segítő felnőttnek: hogyan halad a lapozó, és mit tegyen a felolvasóval. */}
+          <div className="flex flex-col gap-related md:col-span-6 md:col-start-7 lg:col-span-5 lg:col-start-8">
+            <h3 className={textVariants({ role: 'heading' })}>{t('home.helpTitle')}</h3>
+            {tList<string>('home.helpText').map((p) => (
+              <p key={p} className={textVariants({ role: 'body' })}>{p}</p>
+            ))}
           </div>
         </div>
-        {/* A gyereknek segítő felnőttnek: hogyan halad a lapozó, és mit tegyen a felolvasóval. */}
-        <div className="mt-section flex max-w-2xl flex-col gap-related">
-          <h3 className={textVariants({ role: 'heading' })}>{t('home.helpTitle')}</h3>
-          {tList<string>('home.helpText').map((p) => (
-            <p key={p} className={textVariants({ role: 'body' })}>{p}</p>
-          ))}
-        </div>
         <div className="mt-section flex flex-wrap items-center justify-between gap-related">
-          <span className="font-heading text-xl font-extrabold">{t('app.name')}</span>
+          <span className="flex items-center gap-group font-heading text-xl font-extrabold">
+            <Logo />
+            <PartnerLogo href={config.links.foundation} src={assetUrl('media/csanyi-alapitvany-logo.svg')} />
+          </span>
           <nav aria-label={t('footer.legalLabel')} className="flex flex-wrap gap-x-related gap-y-tight text-body">
             <TextLink href={config.links.help}>
               {t('nav.help')}

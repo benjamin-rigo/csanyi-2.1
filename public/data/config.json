@@ -9,7 +9,7 @@
     "hero": {
       "src": "media/hero.webp",
       "srcSmall": "media/hero-1000.webp",
-      "caption": "John Warwick Smith: Glarus közelében, Svájc, 1781",
+      "caption": "Paul Klee: Park, 1920",
       "credit": "Közkincs"
     },
     "topicImages": {
@@ -24,7 +24,8 @@
     "requestAccess": "/hozzaferes",
     "accessibility": "#",
     "privacy": "#",
-    "terms": "#"
+    "terms": "#",
+    "foundation": "https://csanyialapitvany.hu"
   },
   "viewer": {
     "backgroundFadeInMs": 2500,
