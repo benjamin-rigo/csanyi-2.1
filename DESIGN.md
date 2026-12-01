@@ -1,6 +1,6 @@
 ---
 name: Színhang 2.1
-description: Képek, amelyek megszólalnak. shadcn/ui (aria-nova, React Aria) krém–zöld témával; a téma és a komponensek cva-változatai az egyetlen forrás.
+description: Ahol a képek megszólalnak. shadcn/ui (aria-nova, React Aria) krém–zöld témával; a téma és a komponensek cva-változatai az egyetlen forrás.
 colors:
   background: "#ede6df"
   foreground: "#111111"
@@ -145,7 +145,7 @@ components:
 
 **Creative North Star: „A hallható kép”**
 
-A felület visszahúzódik: a főszereplő a kép és a hangja, minden más nyugodt keret körülötte. A főoldal szlogenje („Képek, amelyek megszólalnak.”) a rendszer mértéke: ami nem segíti a kép meghallgatását vagy elkészítését, az halk marad. Két közönségnek szól egy nyelven: vak, gyengénlátó és látó gyerekeknek (gyerek-sűrűség, nagy betű, nagy célterület, sötét lapozó), és pedagógusoknak (pedagógus-sűrűség, ugyanazok az elemek kisebb léptékben).
+A felület visszahúzódik: a főszereplő a kép és a hangja, minden más nyugodt keret körülötte. A főoldal szlogenje („Ahol a képek megszólalnak.”) a rendszer mértéke: ami nem segíti a kép meghallgatását vagy elkészítését, az halk marad. Két közönségnek szól egy nyelven: vak, gyengénlátó és látó gyerekeknek (gyerek-sűrűség, nagy betű, nagy célterület, sötét lapozó), és pedagógusoknak (pedagógus-sűrűség, ugyanazok az elemek kisebb léptékben).
 
 A vezérlők **nyugodtak és egyértelműek**: pill alakúak, jól eltalálhatók, kevés díszítéssel, erős és azonnali fókusszal. Az alap a gyári shadcn/ui (aria-nova, React Aria): a rendszer csak a témán (`src/index.css`: `:root`, `.dark`, `@theme inline`, `[data-density]`) és a komponensek `cva`-változatain (`src/components/ui`) keresztül tér el tőle. Oldalon, egyedi példányon méret, szín, ív vagy térköz nem írható felül.
 
