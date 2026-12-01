@@ -1008,6 +1008,12 @@ div.onboarding-current {
   html {
     scrollbar-color: color-mix(in srgb, var(--muted-foreground) 60%, transparent) transparent;
   }
+  /* Az oldalon belüli ugrás (pl. „Válassz témát” → Témák) gördülve visz le; csökkentett mozgásnál azonnal. */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
   * {
     @apply border-border outline-ring/50;
   }
