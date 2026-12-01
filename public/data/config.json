@@ -1,7 +1,17 @@
 {
   "contactEmail": "info@csanyialapitvany.hu",
   "home": {
-    "featuredCategories": ["famous", "contemporary", "drawings"]
+    "featuredCategories": [
+      "famous",
+      "contemporary",
+      "drawings"
+    ],
+    "hero": {
+      "src": "media/hero.webp",
+      "srcSmall": "media/hero-1000.webp",
+      "caption": "John Warwick Smith: Glarus közelében, Svájc, 1781",
+      "credit": "Közkincs"
+    }
   },
   "links": {
     "help": "/sugo",
@@ -40,7 +50,13 @@
     "zoomStep": 1.25,
     "softnessDefault": 0.3,
     "backgroundVolumeDefault": 0.4,
-    "pointer": { "clickPx": 4, "closePx": 12, "pointPx": 5, "keyStep": 0.01, "keyStepBig": 0.05 }
+    "pointer": {
+      "clickPx": 4,
+      "closePx": 12,
+      "pointPx": 5,
+      "keyStep": 0.01,
+      "keyStepBig": 0.05
+    }
   },
   "onboarding": {
     "sampleProjectId": "ac087770-0f15-46d8-88db-3581c14ea5b6",

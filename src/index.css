@@ -220,7 +220,7 @@ body {
   gap: var(--space-1);
   padding: var(--space-1);
   border-radius: var(--radius-pill);
-  /* Sáv (DESIGN.md): lágy felület, mint a fülsoré; a kiválasztott eszköz fekete pill. 4 + 40 + 4 = 48 px. */
+  /* Sáv (DESIGN.md): lágy felület, mint a fülsoré; a kiválasztott eszköz kerettel. 4 + 48 + 4 = 56 px, mint a fülsor. */
   background: var(--muted);
 }
 
@@ -248,7 +248,7 @@ body {
   gap: var(--space-1);
 }
 
-@container (max-width: 760px) {
+@container (max-width: 560px) {
   /* Itt az eszköztár két sorba törhet: a sor végén lógó elválasztó helyett nagyobb köz a csoportok között */
   .draw-toolbar > [data-slot="separator"] {
     display: none;
@@ -256,15 +256,6 @@ body {
 
   .draw-toolbar {
     column-gap: var(--space-6);
-  }
-
-  .draw-toolbar .tool-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
   }
 }
 
@@ -937,15 +928,20 @@ div.onboarding-current {
   --card-foreground: #ede6df;
   --popover: #1c1a19;
   --popover-foreground: #ede6df;
+  /* Sötétben a fő szín a világos szövegszín (shadcn alap): #111111-en 15,27:1, sötét felirattal ugyanannyi. A menta csak márkaszín. */
   --primary: #ede6df;
   --primary-foreground: #111111;
-  --secondary: rgb(237 230 223 / 0.1);
+  --secondary: rgb(127 200 160 / 0.1);
   --secondary-foreground: #ede6df;
-  --muted: rgb(237 230 223 / 0.1);
+  --muted: rgb(127 200 160 / 0.08);
   --muted-foreground: #b8aea5;
-  --accent: rgb(237 230 223 / 0.1);
+  --accent: rgb(127 200 160 / 0.1);
   --accent-foreground: #ede6df;
   --brand: #7fc8a0; /* a feketén 9,6:1 */
+  /* Állapotszínek sötéten (szövegként legalább 4,5:1 a #111111-en) */
+  --success: #7fc8a0;
+  --warning: #e8b45a;
+  --info: #8ab4ec;
   --brand-foreground: #111111;
   --accent-text: var(--brand);
   --destructive: #ff7a63;
@@ -971,6 +967,10 @@ div.onboarding-current {
 }
 
 @layer base {
+  /* A görgetősáv a téma színeit kapja, hogy a sötét nyitóképen ne üssön el csíkként. */
+  html {
+    scrollbar-color: color-mix(in srgb, var(--muted-foreground) 60%, transparent) transparent;
+  }
   * {
     @apply border-border outline-ring/50;
   }

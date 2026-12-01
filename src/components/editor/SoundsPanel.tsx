@@ -46,16 +46,6 @@ function SoundRow({ id, textValue, className = rowClass, lead, title, sub, chips
   );
 }
 
-/** A hang neve: ugyanaz a hangjegy jelzi mindenhol, hogy hangról van szó. */
-function SoundTitles({ children }: { children: ReactNode }) {
-  return (
-    <span className="inline-flex items-center gap-1">
-      <Icon name="music" size="sm" />
-      {children}
-    </span>
-  );
-}
-
 export type Selection = { kind: 'background' } | { kind: 'field'; id: string } | null;
 
 function VolumeSlider({
@@ -137,18 +127,18 @@ function LayerList({
   onRemove: (index: number) => void;
 }) {
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-4">
       <FieldTitle>{t('teacher.editor.layers.title')}</FieldTitle>
       {layers.length > 0 && (
         <ul className="flex flex-col gap-6">
           {layers.map((l, i) => (
-            <li key={`${l.sound.id}-${i}`} className="flex flex-col gap-2">
+            <li key={`${l.sound.id}-${i}`} className="flex flex-col gap-4">
               {/* A hang műveletei (csere, eltávolítás) a kártyán, a hangerő alatta a teljes szélességben */}
               <SoundCard
                 sound={l.sound}
                 loops={loops}
                 action={
-                  <span className="flex shrink-0 items-center gap-1">
+                  <span className="flex items-center gap-2">
                     <Button size="sm" variant="outline" onPress={() => onPick(i)}>
                       {t('teacher.editor.sound.replace')}
                     </Button>
@@ -425,7 +415,6 @@ export function SoundsPanel({
                 className={`${rowClass}${guide?.guide === 'row' && guide.field === f.id ? ' guide-target' : ''}`}
                 lead={<span className="field-swatch" style={{ '--c': fieldColorVar(i) } as CSSProperties} aria-hidden="true" />}
                 title={fieldName(f)}
-                sub={f.sounds.length > 0 && <SoundTitles>{count(f.sounds)}</SoundTitles>}
                 chips={
                   (!f.sounds.length || f.polygons.length === 0) && (
                     <>

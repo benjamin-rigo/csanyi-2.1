@@ -3,7 +3,7 @@ import { textVariants } from '@/components/ui/typography';
 import { useEffect, useLayoutEffect } from 'react';
 import { Link as AriaLink } from 'react-aria-components';
 import { ArrowRight } from 'lucide-react';
-import { ALL_CATEGORY, type Config, type Gallery } from '@/lib/data';
+import { ALL_CATEGORY, assetUrl, type Config, type Gallery } from '@/lib/data';
 import { t, tList } from '@/lib/i18n';
 import { LinkButton, buttonVariants } from '@/components/ui/button';
 import { DocLink } from '@/components/SiteHeader';
@@ -55,34 +55,47 @@ export function Home({ gallery, config }: { gallery: Gallery; config: Config }) 
       >
         {t('home.skipToTopics')}
       </a>
-      <header className={cn(page, 'flex items-center justify-between gap-6 py-6')}>
-        <AriaLink href="/" className="font-heading text-2xl font-extrabold tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-ring rounded-sm">
-          {t('app.name')}
-        </AriaLink>
-        <nav aria-label={t('nav.label')} className="flex items-center gap-2">
-          <LinkButton href={config.links.help} variant="ghost">
-            {t('nav.help')}
-          </LinkButton>
-        </nav>
-      </header>
-
-      <main>
-        <section aria-labelledby="home-title" className={cn(page, 'pt-12 md:pt-24 lg:pt-32 pb-16 md:pb-24 lg:pb-32')}>
-          <div className="flex flex-col">
+      {/* Nyitókép: a festmény, rajta a fejléc és a cím. Rétegek egy rácscellában (nincs abszolút pozíció); a sötét fátyol adja a szöveg kontrasztját. */}
+      <div className="dark grid text-foreground">
+        <img
+          src={assetUrl(config.home.hero.src)}
+          srcSet={`${assetUrl(config.home.hero.srcSmall)} 1000w, ${assetUrl(config.home.hero.src)} 2000w`}
+          sizes="100vw"
+          alt=""
+          className="col-start-1 row-start-1 h-0 min-h-full w-full object-cover"
+        />
+        <div aria-hidden="true" className="col-start-1 row-start-1 bg-linear-to-t from-background/90 via-background/35 to-background/55" />
+        <div className="col-start-1 row-start-1 flex flex-col">
+          <header className={cn(page, 'flex items-center justify-between gap-6 py-6')}>
+            <AriaLink href="/" className="font-heading text-2xl font-extrabold tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-ring rounded-sm">
+              {t('app.name')}
+            </AriaLink>
+            <nav aria-label={t('nav.label')} className="flex items-center gap-2">
+              <LinkButton href={config.links.help} variant="ghost">
+                {t('nav.help')}
+              </LinkButton>
+            </nav>
+          </header>
+          <section aria-labelledby="home-title" className={cn(page, 'pt-8 pb-8 md:pt-12')}>
             <h1 id="home-title" className={cn(textVariants({ role: 'display' }), 'max-w-[12ch] break-words')}>
               {t('home.title')}
             </h1>
-          </div>
-          <div className="mt-8 md:mt-16 grid gap-8 md:grid-cols-12">
-            <p className={cn(textVariants({ role: 'body' }), 'md:col-span-6 lg:col-span-5')}>{t('home.lead')}</p>
-            <div className="flex flex-wrap items-start gap-4 md:col-span-6 md:col-start-7 md:justify-end lg:col-span-5 lg:col-start-8">
+            {/* Egy oszlop: cím, leírás, alatta a gomb (a szem és a felolvasó ugyanebben a sorrendben halad). */}
+            <div className="mt-8 flex max-w-2xl flex-col items-start gap-8">
+              <p className={textVariants({ role: 'body' })}>{t('home.lead')}</p>
               <a href="#temak" className={buttonVariants({ size: 'lg' })}>
                 {t('home.ctaTopics')}
               </a>
             </div>
-          </div>
-        </section>
+            {/* A festmény felirata és jogi megjegyzése, kicsiben. */}
+            <p className="mt-8 text-sm text-muted-foreground md:text-right">
+              {config.home.hero.caption} · {config.home.hero.credit}
+            </p>
+          </section>
+        </div>
+      </div>
 
+      <main className="pt-12">
         <section id="temak" aria-labelledby="topics-title" className={cn(page, 'pb-16 md:pb-24 lg:pb-32')}>
           <h2 id="topics-title" className={cn(textVariants({ role: 'title' }), 'mb-8 break-words md:mb-12')}>
             {t('home.topicsTitle')}

@@ -93,11 +93,14 @@ test('admin: levétel okkal, a pedagógus látja, visszatétel, kategóriák', a
   await expect(page.getByRole('heading', { name: /Levett képek/ })).toBeVisible();
   await expect(page.getByRole('listitem').filter({ hasText: TITLE })).toContainText('Kérlek, javítsd a leírást.');
 
-  // A pedagógus a Megosztás fülön látja az okot.
+  // A pedagógus a fejléc Megosztás ablakában látja az okot.
   await page.goto(`/szerkeszto/${projectId}`);
-  await page.getByRole('tab', { name: 'Megosztás' }).click();
-  await expect(page.getByText('Az admin levette a galériáról')).toBeVisible();
-  await expect(page.getByText(/Kérlek, javítsd a leírást\./)).toBeVisible();
+  await page.getByRole('button', { name: 'Megosztás' }).click();
+  const share = page.getByRole('dialog', { name: 'Megosztás' });
+  await expect(share.getByText('Az admin levette a galériáról')).toBeVisible();
+  await expect(share.getByText(/Kérlek, javítsd a leírást\./)).toBeVisible();
+  await expectNoAxeViolations(page, '[role=dialog]');
+  await page.keyboard.press('Escape');
 
   // Visszatétel, majd kategóriák.
   await page.goto('/galeria-kezelese');

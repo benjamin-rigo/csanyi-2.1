@@ -82,7 +82,11 @@ export interface Config {
     descriptionDelayMs: number;
   };
   /** A főoldalon mindig látszó témák (üresen letiltva). */
-  home: { featuredCategories: string[] };
+  home: {
+    featuredCategories: string[];
+    /** Nyitókép: a kép, a felirata (cím, alkotó, év) és a jogi megjegyzés. */
+    hero: { src: string; srcSmall: string; caption: string; credit: string };
+  };
 }
 
 /** Az „Összes kép” kategória azonosítója: ez nem szűr. */

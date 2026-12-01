@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
-import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@/components/ui/item';
+import { Item, ItemFooter, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@/components/ui/item';
 import { assetUrl } from '../../lib/data';
 import type { EditorSound } from '../../lib/editor';
 import { t } from '../../lib/i18n';
@@ -61,7 +61,7 @@ export function PlayButton({ src, title }: { src: string; title: string }) {
   );
 }
 
-/** Kiválasztott hang: lejátszás, cím, forrás és hossz, jobbra egy művelet (pl. Csere). */
+/** Kiválasztott hang: lejátszás, cím, forrás és hossz; a műveletek (pl. Csere) alatta, hogy a keskeny panelen se csússzanak össze. */
 export function SoundCard({ sound, loops, action }: { sound: EditorSound; loops?: boolean; action?: ReactNode }) {
   const meta = [
     sound.source === 'library' ? t('teacher.editor.sound.library') : t('teacher.editor.sound.own'),
@@ -77,7 +77,7 @@ export function SoundCard({ sound, loops, action }: { sound: EditorSound; loops?
         <ItemTitle>{sound.title}</ItemTitle>
         <ItemDescription>{meta.join(' · ')}</ItemDescription>
       </ItemContent>
-      {action && <ItemActions>{action}</ItemActions>}
+      {action && <ItemFooter>{action}</ItemFooter>}
     </Item>
   );
 }

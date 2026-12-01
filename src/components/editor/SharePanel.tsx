@@ -117,7 +117,7 @@ export function SharePanel({
             {/* Fülek szerint csoportosítva, hangmezőnként egy sor: mi hiányzik belőle (ne ismétlődjön ugyanaz a név). */}
             {projectItems.length > 0 && (
               <div className="mt-4 flex flex-col gap-2">
-                <p className="text-sm font-semibold">{t('teacher.editor.share.groupProject')}</p>
+                <h3 className="text-sm font-semibold">{t('teacher.editor.share.groupProject')}</h3>
                 <ul className="flex flex-col gap-2">
                   {projectItems.map((m) => (
                     <li key={m.kind}>
@@ -129,7 +129,7 @@ export function SharePanel({
             )}
             {(soundItems.length > 0 || byField.length > 0) && (
               <div className="mt-4 flex flex-col gap-2">
-                <p className="text-sm font-semibold">{t('teacher.editor.share.groupSounds')}</p>
+                <h3 className="text-sm font-semibold">{t('teacher.editor.share.groupSounds')}</h3>
                 <ul className="flex flex-col gap-2">
                   {soundItems.map((m) => (
                     <li key={m.kind}>

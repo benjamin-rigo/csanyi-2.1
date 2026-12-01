@@ -48,6 +48,7 @@ A felületen még helykitöltők vannak; ezeket az alapítvány adja meg (`publi
 
 - **Mintakép:** Reich Károly, „A macskának négy a lába”. Jogvédett, átadás vagy nyilvános indulás előtt engedély kell, vagy csere (döntésnapló, nyitott témák). Cseréje: új mintaprojekt, és `public/data/config.json` → `onboarding.sampleProjectId`.
 - **Kezdő projektek** képei és hangjai: `public/media`, `public/sounds`.
+- **Főoldali nyitókép:** John Warwick Smith, „Near Glarus, Switzerland”, 1781. Közkincs (a festő 1831-ben halt meg). Fájl: `public/media/hero.webp`, `hero-1000.webp`; felirata és jogi megjegyzése: `config.json` → `home.hero`.
 
 ## 6. Beállítások
 

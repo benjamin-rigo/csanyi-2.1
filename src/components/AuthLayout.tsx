@@ -1,3 +1,4 @@
+import { useDarkMode } from '@/lib/theme';
 import { LinkButton } from '@/components/ui/button';
 import { textVariants } from '@/components/ui/typography';
 import { useEffect, type ReactNode } from 'react';
@@ -19,6 +20,7 @@ export function AuthLayout({
   children: ReactNode;
   footnote?: ReactNode;
 }) {
+  useDarkMode();
   useEffect(() => {
     document.title = documentTitle;
   }, [documentTitle]);

@@ -14,6 +14,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button, LinkButton } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Popover, PopoverTrigger } from '@/components/ui/popover';
@@ -92,7 +93,8 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
   const [picker, setPicker] = useState<{ target: LayerTarget; index: number | null } | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<EditorField | null>(null);
   const [confirmProjectDelete, setConfirmProjectDelete] = useState(false);
-  const [tab, setTab] = useState<'project' | 'sounds' | 'share'>('sounds');
+  const [tab, setTab] = useState<'project' | 'sounds'>('sounds');
+  const [shareOpen, setShareOpen] = useState(false);
   const [categories, setCategories] = useState<CategoryOption[]>([]);
   const [shareError, setShareError] = useState(false);
   const [history, setHistory] = useState<History>(EMPTY_HISTORY);
@@ -520,13 +522,12 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
 
   return (
     <div className="flex h-dvh flex-col">
-      <header className="flex h-16 shrink-0 items-center gap-4 border-b bg-card px-4 xl:gap-6 xl:px-6">
+      <header className="flex h-16 shrink-0 items-center gap-4 bg-card px-4 xl:gap-6 xl:px-6">
         {/* Vissza gomb és a projekt címe (a szerkesztőkben megszokott fejléc); a „Projekt” címke jelzi, hogy ez nem hangmező. */}
         <LinkButton href="/projektjeim" variant="ghost" className="shrink-0">
           <Icon name="back" data-icon="inline-start" />
           {t('teacher.editor.backToProjects')}
         </LinkButton>
-        <Separator orientation="vertical" className="h-8 self-center" />
         <div className="flex min-w-24 flex-1 flex-col">
           <span className="text-sm text-muted-foreground">{t('teacher.editor.projectLabel')}</span>
           <h1 className={cn(textVariants({ role: 'subheading' }), 'truncate')}>{title || t('teacher.projects.untitled')}</h1>
@@ -553,7 +554,7 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
                 <Icon name="eye" data-icon="inline-start" />
                 {t('teacher.editor.preview')}
               </Button>
-              <Button onPress={() => setTab('share')}>
+              <Button onPress={() => setShareOpen(true)}>
                 <Icon name="link" data-icon="inline-start" />
                 {t('teacher.editor.shareButton')}
               </Button>
@@ -584,13 +585,12 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
             startError={startError}
           />
         )}
-        <main className="@container col-start-1 row-start-2 flex min-h-0 min-w-0 flex-col items-center gap-4 p-4 xl:p-8">
+        <main className="@container col-start-1 row-start-2 flex min-h-0 min-w-0 flex-col items-center gap-4 p-4 lg:p-6">
           <Toolbar aria-label={t('teacher.editor.toolbarLabel')} className="draw-toolbar">
             <ToggleGroup
               aria-label={t('teacher.editor.toolbarLabel')}
               selectionMode="single"
               disallowEmptySelection
-              size="sm"
               spacing={1}
               selectedKeys={new Set([tool])}
               onSelectionChange={(keys) => setTool([...keys][0] as Tool)}
@@ -598,27 +598,27 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
             >
               <ToggleGroupItem id="brush" aria-label={t('teacher.editor.brush')}>
                 <Icon name="brush" data-icon="inline-start" />
-                <span className="tool-label">{t('teacher.editor.brush')}</span>
+                <span className="@max-[47.5rem]:sr-only">{t('teacher.editor.brush')}</span>
               </ToggleGroupItem>
               <ToggleGroupItem id="eraser" aria-label={t('teacher.editor.eraser')}>
                 <Icon name="eraser" data-icon="inline-start" />
-                <span className="tool-label">{t('teacher.editor.eraser')}</span>
+                <span className="@max-[47.5rem]:sr-only">{t('teacher.editor.eraser')}</span>
               </ToggleGroupItem>
               <ToggleGroupItem id="points" aria-label={t('teacher.editor.points.tool')}>
                 <Icon name="points" data-icon="inline-start" />
-                <span className="tool-label">{t('teacher.editor.points.tool')}</span>
+                <span className="@max-[47.5rem]:sr-only">{t('teacher.editor.points.tool')}</span>
               </ToggleGroupItem>
             </ToggleGroup>
             <Separator orientation="vertical" />
             {/* Az ecset beállításai egy lenyílóban, hogy az eszköztár egy sorban elférjen (döntésnapló, 2026-11-18). */}
             <PopoverTrigger>
-              <Button variant="ghost" size="sm" isDisabled={readOnly} aria-label={t('teacher.editor.brushSettings')} className="brush-button">
+              <Button variant="ghost" isDisabled={readOnly} aria-label={t('teacher.editor.brushSettings')} className="brush-button">
                 <span
                   className="brush-preview"
                   style={{ '--t': (size - config.editor.brushMin) / (config.editor.brushMax - config.editor.brushMin) } as CSSProperties}
                   aria-hidden="true"
                 />
-                <span className="tool-label">{t('teacher.editor.brushSettingsShort')}</span>
+                <span className="@max-[47.5rem]:sr-only">{t('teacher.editor.brushSettingsShort')}</span>
                 <Icon name="chevron-down" size="sm" data-icon="inline-end" />
               </Button>
               <Popover placement="bottom" className="w-80">
@@ -671,7 +671,7 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
             <Separator orientation="vertical" />
             <div className="toolbar-group">
               <Button
-                size="icon-sm"
+                size="icon"
                 variant="ghost"
                 aria-label={t('teacher.editor.zoom.out')}
                 isDisabled={view.zoom <= config.editor.zoomMin}
@@ -681,7 +681,6 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
               </Button>
               <Button
                 variant="ghost"
-                size="sm"
                 aria-label={t('teacher.editor.zoom.fit', { n: Math.round(view.zoom * 100) })}
                 aria-describedby="zoom-hint"
                 onPress={() => setView(FIT)}
@@ -689,7 +688,7 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
                 {Math.round(view.zoom * 100)}%
               </Button>
               <Button
-                size="icon-sm"
+                size="icon"
                 variant="ghost"
                 aria-label={t('teacher.editor.zoom.in')}
                 isDisabled={view.zoom >= config.editor.zoomMax}
@@ -700,10 +699,10 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
             </div>
             <Separator orientation="vertical" />
             <div className="toolbar-group">
-              <Button size="icon-sm" variant="ghost" aria-label={t('teacher.editor.undo')} isDisabled={!history.done.length} onPress={undo}>
+              <Button size="icon" variant="ghost" aria-label={t('teacher.editor.undo')} isDisabled={!history.done.length} onPress={undo}>
                 <Icon name="undo" />
               </Button>
-              <Button size="icon-sm" variant="ghost" aria-label={t('teacher.editor.redo')} isDisabled={!history.undone.length} onPress={redo}>
+              <Button size="icon" variant="ghost" aria-label={t('teacher.editor.redo')} isDisabled={!history.undone.length} onPress={redo}>
                 <Icon name="redo" />
               </Button>
             </div>
@@ -741,7 +740,7 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
           </div>
         </main>
 
-        <aside className="col-start-2 row-span-2 row-start-1 flex min-h-0 flex-col border-l bg-card" aria-label={t('teacher.editor.panelLabel')}>
+        <aside className="col-start-2 row-span-2 row-start-1 flex min-h-0 flex-col bg-card" aria-label={t('teacher.editor.panelLabel')}>
           {/* A fülsor fent marad, alatta a fül tartalma görgethető. */}
           <Tabs selectedKey={tab} onSelectionChange={(key) => setTab(key as typeof tab)} className="min-h-0 flex-1">
             <div className="shrink-0 px-4 pt-4 pb-2 lg:px-6 lg:pt-6">
@@ -750,7 +749,6 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
                 <TabsTrigger id="sounds" className={guideClass('tab-sounds')}>
                   {t('teacher.editor.tabs.sounds')}
                 </TabsTrigger>
-                <TabsTrigger id="share">{t('teacher.editor.tabs.share')}</TabsTrigger>
               </TabsList>
             </div>
             <TabsContent id="project" className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 lg:px-6 lg:pb-6">
@@ -785,15 +783,6 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
                 onDeleteField={setConfirmDelete}
               />
             </TabsContent>
-            <TabsContent id="share" className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 lg:px-6 lg:pb-6">
-              <SharePanel
-                readOnly={readOnly}
-                project={project}
-                onVisibility={onVisibility}
-                onGoToMissing={goToMissing}
-                error={shareError}
-              />
-            </TabsContent>
           </Tabs>
         </aside>
       </div>
@@ -807,6 +796,22 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
         maxMb={config.upload.soundMaxMb}
         onPick={onPickSound}
       />
+
+      <Dialog isOpen={shareOpen} onOpenChange={setShareOpen} size="md" aria-labelledby="share-title">
+        <DialogHeader>
+          <DialogTitle id="share-title">{t('teacher.editor.tabs.share')}</DialogTitle>
+        </DialogHeader>
+        <SharePanel
+          readOnly={readOnly}
+          project={project}
+          onVisibility={onVisibility}
+          onGoToMissing={(m) => {
+            setShareOpen(false);
+            goToMissing(m);
+          }}
+          error={shareError}
+        />
+      </Dialog>
 
       <AlertDialog isOpen={confirmDelete !== null} onOpenChange={(open) => !open && setConfirmDelete(null)} size="sm">
         <AlertDialogHeader>

@@ -452,24 +452,24 @@ function PlayerScene({
           <>
             <DialogHeader>
               <DialogTitle id={headingId}>{project.title}</DialogTitle>
+              {/* Egy halk sor a cím alatt: ki készítette, hol tartunk. A felolvasó vesszővel tagolva hallja. */}
               <DialogDescription id={`${headingId}-meta`}>
-                {project.author && (
-                  <>
-                    {t('player.by', { author: project.author })}
-                    <br />
-                  </>
-                )}
-                {topicLabel}, {t('player.positionLong', { n: index + 1, total, suffix: fromSuffix(total) })}
+                {[project.author && t('player.by', { author: project.author }), `${topicLabel}, ${t('player.positionLong', { n: index + 1, total, suffix: fromSuffix(total) })}`]
+                  .filter(Boolean)
+                  .join(', ')}
               </DialogDescription>
             </DialogHeader>
-            <div id={bodyId} className="flex flex-col gap-4">
-              {project.shortDescription && <p>{project.shortDescription}</p>}
-              <p>{soundsText}</p>
+            {/* Tagolás: a kép (leírás, hangok) szorosan együtt; alatta az irányítás külön dobozban; végül a beállítás. */}
+            <div id={bodyId} className="flex flex-col gap-6">
+              <div className="flex flex-col gap-2">
+                {project.shortDescription && <p>{project.shortDescription}</p>}
+                <p>{soundsText}</p>
+              </div>
               {showHow && (
-                <div className="flex flex-col gap-2 rounded-md bg-secondary p-4">
+                <div className="flex flex-col gap-4 rounded-md bg-secondary p-4">
                   <p>{t(`player.howTo.${platform}`)}</p>
                   {platform === 'desktop' && (
-                    <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+                    <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
                       {tList<{ key: string; text: string }>('player.keys').map((k) => (
                         <div key={k.key} className="contents">
                           <dt className="font-semibold">{k.key}</dt>

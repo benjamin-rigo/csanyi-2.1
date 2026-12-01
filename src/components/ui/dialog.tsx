@@ -74,8 +74,8 @@ function Dialog({
     className?: string
     children: React.ReactNode
     showCloseButton?: boolean
-    /** lg: a gyerek oldal ablaka (nagyobb betű és cím, szélesebb, a gyári szél megmarad). */
-    size?: "default" | "lg"
+    /** md: szélesebb tartalom a pedagógus oldalon (gyári betűméret). lg: a gyerek oldal ablaka (nagyobb betű és cím, szélesebb, a gyári szél megmarad). */
+    size?: "default" | "md" | "lg"
     "aria-labelledby"?: string
     "aria-describedby"?: string
   }) {
@@ -85,7 +85,7 @@ function Dialog({
         data-slot="dialog-content"
         data-size={size}
         className={cn(
-          "group/dialog-content fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-base text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-95 data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-95 sm:max-w-sm data-[size=lg]:text-lg data-[size=lg]:sm:max-w-[min(48rem,calc(100%-2rem))]",
+          "group/dialog-content fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-base text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-95 data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-95 sm:max-w-sm data-[size=md]:sm:max-w-[min(36rem,calc(100%-2rem))] data-[size=lg]:gap-6 data-[size=lg]:text-lg data-[size=lg]:sm:max-w-[min(48rem,calc(100%-2rem))]",
           className
         )}
       >
