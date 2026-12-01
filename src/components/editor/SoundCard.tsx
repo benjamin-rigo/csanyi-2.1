@@ -61,15 +61,28 @@ export function PlayButton({ src, title }: { src: string; title: string }) {
   );
 }
 
-/** Kiválasztott hang: lejátszás, cím, forrás és hossz; a műveletek (pl. Csere) alatta, hogy a keskeny panelen se csússzanak össze. */
-export function SoundCard({ sound, loops, action }: { sound: EditorSound; loops?: boolean; action?: ReactNode }) {
+/**
+ * Hangkártya (hangréteg, leíró hang): felül lejátszás, cím és forrás; alatta a hozzá tartozó beállítás (pl. hangerő),
+ * legalul egy sorban a műveletek. Minden hangkártya így épül, hogy ugyanott legyenek ugyanazok a dolgok.
+ */
+export function SoundCard({
+  sound,
+  loops,
+  children,
+  actions,
+}: {
+  sound: EditorSound;
+  loops?: boolean;
+  children?: ReactNode;
+  actions?: ReactNode;
+}) {
   const meta = [
     sound.source === 'library' ? t('teacher.editor.sound.library') : t('teacher.editor.sound.own'),
     formatDuration(sound.durationMs),
     loops ? t('teacher.editor.sound.loops') : '',
   ].filter(Boolean);
   return (
-    <Item variant="outline" size="sm">
+    <Item variant="muted">
       <ItemMedia>
         <PlayButton src={assetUrl(sound.path)} title={sound.title} />
       </ItemMedia>
@@ -77,7 +90,12 @@ export function SoundCard({ sound, loops, action }: { sound: EditorSound; loops?
         <ItemTitle>{sound.title}</ItemTitle>
         <ItemDescription>{meta.join(' · ')}</ItemDescription>
       </ItemContent>
-      {action && <ItemFooter>{action}</ItemFooter>}
+      {(children || actions) && (
+        <ItemFooter className="flex-col items-stretch gap-related">
+          {children}
+          {actions && <div className="flex flex-wrap gap-tight">{actions}</div>}
+        </ItemFooter>
+      )}
     </Item>
   );
 }

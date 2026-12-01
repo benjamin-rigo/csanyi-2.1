@@ -539,7 +539,7 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
           <Badge variant="secondary" className="max-md:hidden">{t('teacher.onboarding.readOnly')}</Badge>
         ) : (
           <>
-            {/* Táblagépen a mentés állapota csak ikon; a felolvasó a szöveget is hallja. */}
+            {/* A mentés állapota mindig szöveggel (egy felhő-ikon önmagában nem érthető). */}
             <span
               role="status"
               className={cn(
@@ -548,8 +548,8 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
                 status === 'error' && 'text-destructive',
               )}
             >
-              <Icon name="cloud" />
-              <span className="max-xl:sr-only">{t(`teacher.editor.status.${status}`)}</span>
+              {status === 'saved' && <Icon name="check" />}
+              <span>{t(`teacher.editor.status.${status}`)}</span>
             </span>
             <div className="flex items-center gap-2 max-md:hidden">
               <Button variant="outline" className={guideClass('preview')} onPress={() => void openPreview()}>

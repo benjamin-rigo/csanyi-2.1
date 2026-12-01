@@ -369,7 +369,7 @@
       "backToProjects": "Projektjeim",
       "projectLabel": "Projekt",
       "status": {
-        "saved": "Automatikusan mentve",
+        "saved": "Mentve",
         "saving": "Mentés…",
         "error": "Nem sikerült menteni. Ellenőrizd az internetkapcsolatot."
       },

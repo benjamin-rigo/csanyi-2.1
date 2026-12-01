@@ -63,7 +63,7 @@ function VolumeSlider({
 }) {
   const percent = Math.round(value * 100);
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-tight">
       <div className="flex justify-between">
         <Label id={`${id}-label`}>{label}</Label>
         <span aria-hidden="true">{percent}%</span>
@@ -127,43 +127,45 @@ function LayerList({
   onRemove: (index: number) => void;
 }) {
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-related">
       <FieldTitle>{t('teacher.editor.layers.title')}</FieldTitle>
       {layers.length > 0 && (
-        <ul className="flex flex-col gap-6">
+        <ul className="flex flex-col gap-tight">
           {layers.map((l, i) => (
-            <li key={`${l.sound.id}-${i}`} className="flex flex-col gap-4">
+            <li key={`${l.sound.id}-${i}`}>
               {/* A hang műveletei (csere, eltávolítás) a kártyán, a hangerő alatta a teljes szélességben */}
               <SoundCard
                 sound={l.sound}
                 loops={loops}
-                action={
-                  <span className="flex items-center gap-2">
+                actions={
+                  <>
                     <Button size="sm" variant="outline" onPress={() => onPick(i)}>
                       {t('teacher.editor.sound.replace')}
                     </Button>
                     <Button
-                      size="icon-sm"
-                      variant="ghost"
+                      size="sm"
+                      variant="destructive"
                       aria-label={t('teacher.editor.layers.removeLabel', { title: l.sound.title })}
                       onPress={() => onRemove(i)}
                     >
-                      <Icon name="trash" data-icon="inline-end" />
+                      <Icon name="trash" data-icon="inline-start" />
+                      {t('teacher.editor.background.remove')}
                     </Button>
-                  </span>
-                }
-              />
-              <VolumeSlider
-                id={`${id}-volume-${i}`}
-                value={l.volume}
-                onChange={(v) => onVolume(i, v)}
-                label={
-                  <>
-                    {t('teacher.editor.fields.volume')}
-                    <span className="sr-only">: {l.sound.title}</span>
                   </>
                 }
-              />
+              >
+                <VolumeSlider
+                  id={`${id}-volume-${i}`}
+                  value={l.volume}
+                  onChange={(v) => onVolume(i, v)}
+                  label={
+                    <>
+                      {t('teacher.editor.fields.volume')}
+                      <span className="sr-only">: {l.sound.title}</span>
+                    </>
+                  }
+                />
+              </SoundCard>
             </li>
           ))}
         </ul>

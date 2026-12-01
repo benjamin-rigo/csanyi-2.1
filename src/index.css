@@ -964,11 +964,11 @@ div.onboarding-current {
   /* Sötétben a fő szín a világos szövegszín (shadcn alap): #111111-en 15,27:1, sötét felirattal ugyanannyi. A menta csak márkaszín. */
   --primary: #ede6df;
   --primary-foreground: #111111;
-  --secondary: rgb(127 200 160 / 0.1);
+  --secondary: rgb(237 230 223 / 0.1);
   --secondary-foreground: #ede6df;
-  --muted: rgb(127 200 160 / 0.08);
+  --muted: rgb(237 230 223 / 0.08);
   --muted-foreground: #b8aea5;
-  --accent: rgb(127 200 160 / 0.1);
+  --accent: rgb(237 230 223 / 0.1);
   --accent-foreground: #ede6df;
   --brand: #7fc8a0; /* a feketén 9,6:1 */
   /* Állapotszínek sötéten (szövegként legalább 4,5:1 a #111111-en) */

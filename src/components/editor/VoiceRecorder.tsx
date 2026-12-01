@@ -85,7 +85,7 @@ export function VoiceRecorder({
   }
 
   const actions = (
-    <div className="flex flex-wrap gap-2">
+    <>
       {recording ? (
         <Button size="sm" onPress={stop}>
           <Icon name="stop" data-icon="inline-start" />
@@ -107,18 +107,21 @@ export function VoiceRecorder({
       )}
       {sound && !recording && (
         <Button size="sm" variant="destructive" onPress={() => onChange(null)}>
-          {t('teacher.editor.voice.remove')}
+          <Icon name="trash" data-icon="inline-start" />
+          {t('teacher.editor.background.remove')}
         </Button>
       )}
-    </div>
+    </>
   );
 
   return (
-    <div className="flex flex-col gap-2" role="group" aria-labelledby="voice-title">
-      <FieldTitle id="voice-title">
-        {t('teacher.editor.voice.title')}
-      </FieldTitle>
-      {sound && !recording && <SoundCard sound={sound} />}
+    <div className="flex flex-col gap-related" role="group" aria-labelledby="voice-title">
+      {/* Cím és segédszöveg együtt, előbb a teendő; alatta ugyanaz a hangkártya, mint a hangoknál, a műveletek a kártyán. */}
+      <div className="flex flex-col gap-tight">
+        <FieldTitle id="voice-title">{t('teacher.editor.voice.title')}</FieldTitle>
+        <FieldDescription>{t('teacher.editor.voice.help')}</FieldDescription>
+      </div>
+      {sound && !recording ? <SoundCard sound={sound} actions={actions} /> : <div className="flex flex-wrap gap-tight">{actions}</div>}
       <p className="flex items-center gap-2 text-sm font-semibold empty:hidden" role="status">
         {recording && (
           <>
@@ -127,13 +130,7 @@ export function VoiceRecorder({
           </>
         )}
       </p>
-      {actions}
-      {error && (
-        <FieldError>
-          {error}
-        </FieldError>
-      )}
-      <FieldDescription>{t('teacher.editor.voice.help')}</FieldDescription>
+      {error && <FieldError>{error}</FieldError>}
     </div>
   );
 }
