@@ -68,7 +68,8 @@ export function MyProjects({ config }: { config: Config }) {
         {onboarding && !onboarding.done && (
           <Card>
             <CardHeader>
-              <div className="flex flex-wrap items-center justify-between gap-4">
+              {/* A címke és a lépésszám egy sorban, a címtől egy fokkal távolabb; cím és leírás szorosan együtt. */}
+              <div className="mb-tight flex flex-wrap items-center gap-related">
                 <Badge variant="secondary">{t('teacher.onboarding.cardBadge')}</Badge>
                 <span className="text-sm text-muted-foreground">
                   {practiceDone
@@ -87,12 +88,13 @@ export function MyProjects({ config }: { config: Config }) {
                 <Progress aria-label={t('teacher.onboarding.progressLabel')} value={(practiceDone / config.onboarding.steps) * 100} />
               </CardContent>
             )}
-            <CardFooter>
+            {/* A gomb a leírás alatt, ugyanabban a kártyában (elválasztó csík nélkül). */}
+            <CardContent>
               <LinkButton href={practiceId ? `/szerkeszto/${practiceId}` : '/minta'} variant="outline">
                 {practiceId ? t('teacher.onboarding.cardContinue') : t('teacher.onboarding.cardStart')}
                 <ArrowRight data-icon="inline-end" aria-hidden="true" />
               </LinkButton>
-            </CardFooter>
+            </CardContent>
           </Card>
         )}
 
