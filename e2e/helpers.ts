@@ -7,7 +7,10 @@ import { expect, type Page } from '@playwright/test';
  */
 export async function expectNoAxeViolations(page: Page, within?: string) {
   // Beúszó ablak közben a szöveg még félig átlátszó: az animációk végét megvárjuk.
-  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
+  // Lassú gépen (CI, WebKit) az animáció később indul: a React Aria be- és kiúszás jelzőjét is megvárjuk.
+  await page.waitForFunction(
+    () => !document.querySelector('[data-entering], [data-exiting]') && document.getAnimations().every((a) => a.playState !== 'running'),
+  );
   const builder = new AxeBuilder({ page });
   if (within) builder.include(within);
   const result = await builder
