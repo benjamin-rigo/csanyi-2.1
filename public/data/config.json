@@ -11,6 +11,11 @@
       "srcSmall": "media/hero-1000.webp",
       "caption": "John Warwick Smith: Glarus közelében, Svájc, 1781",
       "credit": "Közkincs"
+    },
+    "topicImages": {
+      "all": "media/vadaszok-a-hoban.webp",
+      "famous": "media/csillagos-ej.webp",
+      "drawings": "https://jhwrcvvelwbxgzppufbe.supabase.co/storage/v1/object/public/images/02be47b7-c80f-4500-8b0d-bfb248bfc1a1/3e8b6b5d-f26d-4523-9688-9c1299974a7e.jpg"
     }
   },
   "links": {

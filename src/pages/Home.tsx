@@ -31,7 +31,8 @@ const page = 'px-page';
 /** Főoldal (2.1): tipográfiára épülő landing. Nyitás (mi ez), témák, pedagógusok és segítők. */
 export function Home({ gallery, config }: { gallery: Gallery; config: Config }) {
   const session = useSession();
-  const topics = topicsOf(gallery, config.home.featuredCategories);
+  // Csak az a téma látszik, amelyikben van kép.
+  const topics = topicsOf(gallery, config.home.featuredCategories).filter((topic) => topic.projects.length > 0);
 
   useEffect(() => {
     document.title = t('home.documentTitle');
@@ -103,45 +104,43 @@ export function Home({ gallery, config }: { gallery: Gallery; config: Config }) 
             {t('home.topicsTitle')}
           </h2>
           <ul className="grid gap-related sm:grid-cols-2 lg:grid-cols-3">
-            {topics.map((topic) => {
+            {topics.map((topic, i) => {
               const count = topic.projects.length;
-              const tile = 'flex h-full min-h-64 flex-col justify-between gap-group rounded-3xl p-group';
-              const name = cn(textVariants({ role: 'title' }), 'break-words');
-              const i = topics.filter((x) => x.projects.length).indexOf(topic);
-              // Három felület váltakozik: zöld, homok, fekete. Szövegszínük mérve (7,79 / 13,54 / 15,27:1).
-              const surface = ['bg-brand text-brand-foreground', 'bg-sand text-foreground', 'dark bg-background text-foreground'][i % 3];
+              const image = config.home.topicImages[topic.id];
+              const content = 'col-start-1 row-start-1 flex flex-col justify-between gap-group p-group';
+              // Kép nélkül három felület váltakozik: zöld, homok, fekete. Szövegszínük mérve (7,79 / 13,54 / 15,27:1).
+              // Képpel a csempe sötét: a fátyol adja a szöveg kontrasztját, mint a nyitóképen.
+              const surface = image ? 'dark bg-background text-foreground' : ['bg-brand text-brand-foreground', 'bg-sand text-foreground', 'dark bg-background text-foreground'][i % 3];
+              const arrow = image ? 'text-background' : ['text-brand', 'text-sand', 'text-background'][i % 3];
               return (
                 <li key={topic.id}>
-                  {count ? (
-                    <AriaLink
-                      href={`/tema/${topic.id}/1`}
-                      data-topic={topic.id}
-                      aria-label={t('home.topicLabel', { topic: topic.label, count })}
-                      className={cn(
-                        tile,
-                        surface,
-                        'group outline-none transition-transform duration-200 hover:-translate-y-1 focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background',
-                      )}
-                    >
-                      <span className={name}>{topic.label}</span>
+                  <AriaLink
+                    href={`/tema/${topic.id}/1`}
+                    data-topic={topic.id}
+                    aria-label={t('home.topicLabel', { topic: topic.label, count })}
+                    className={cn(
+                      'group grid h-full min-h-64 overflow-hidden rounded-3xl outline-none transition-transform duration-200 hover:-translate-y-1 focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background',
+                      surface,
+                    )}
+                  >
+                    {/* Rétegek egy rácscellában (nincs abszolút pozíció): kép, fátyol, szöveg. */}
+                    {image && (
+                      <>
+                        <img src={assetUrl(image)} alt="" loading="lazy" className="col-start-1 row-start-1 h-0 min-h-full w-full object-cover" />
+                        <span aria-hidden="true" className="col-start-1 row-start-1 bg-linear-to-t from-background/90 via-background/40 to-background/80" />
+                      </>
+                    )}
+                    <span className={content}>
+                      <span className={cn(textVariants({ role: 'title' }), 'break-words')}>{topic.label}</span>
                       <span className="flex items-center justify-between gap-related text-body font-semibold">
                         {t('home.count', { count })}
                         <span className="grid size-14 place-items-center rounded-full bg-current transition-transform group-hover:translate-x-1">
                           {/* A kör a szöveg színe, a nyíl a csempéé: minden felületen ugyanúgy elválik. */}
-                          <ArrowRight aria-hidden="true" className={['text-brand', 'text-sand', 'text-background'][i % 3]} />
+                          <ArrowRight aria-hidden="true" className={arrow} />
                         </span>
                       </span>
-                    </AriaLink>
-                  ) : (
-                    // Ami még üres, az letiltva látszik a helyén, az okkal együtt.
-                    <span aria-disabled="true" className={cn(tile, 'border-[3px] border-dashed border-foreground/45 text-muted-foreground')}>
-                      <span className={name}>
-                        {topic.label}
-                        <span className="sr-only">, </span>
-                      </span>
-                      <span className="text-body font-semibold">{t('home.empty')}</span>
                     </span>
-                  )}
+                  </AriaLink>
                 </li>
               );
             })}

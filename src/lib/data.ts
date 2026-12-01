@@ -86,6 +86,8 @@ export interface Config {
     featuredCategories: string[];
     /** Nyitókép: a kép, a felirata (cím, alkotó, év) és a jogi megjegyzés. */
     hero: { src: string; srcSmall: string; caption: string; credit: string };
+    /** Téma-csempék háttérképe, a téma azonosítója szerint (a „Minden kép” is). */
+    topicImages: Record<string, string>;
   };
 }
 
