@@ -11,10 +11,10 @@ const alertVariants = cva(
         destructive:
           "bg-card text-destructive *:data-[slot=alert-description]:text-destructive/90 *:[svg]:text-current",
       },
-      /** lg: a gyerek oldal infódoboza (pl. a lapozó útmutatója): a gyerek-sűrűség betűje, 2 px-es keret, szerep-térközök. */
+      /** lg: a gyerek oldal infódoboza (pl. a lapozó útmutatója): a gyerek-sűrűség betűje, keret nélkül kártyafelülettel (DESIGN.md: doboz nem kap keretet), szerep-térközök. */
       size: {
         default: "",
-        lg: "gap-tight! rounded-2xl border-2 border-muted-foreground p-related! text-body!",
+        lg: "gap-tight! rounded-2xl border-0 bg-raised p-related! text-body!",
       },
     },
     defaultVariants: {

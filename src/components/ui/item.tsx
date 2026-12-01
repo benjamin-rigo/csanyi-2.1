@@ -42,7 +42,7 @@ const itemVariants = cva(
       variant: {
         default: "border-transparent",
         outline: "border-border",
-        muted: "border-transparent bg-muted/50",
+        muted: "border-transparent bg-raised",
       },
       size: {
         default: "gap-4 p-4",
@@ -86,6 +86,8 @@ const itemMediaVariants = cva(
         icon: "[&_svg:not([class*='size-'])]:size-4",
         image:
           "size-10 overflow-hidden rounded-sm group-data-[size=sm]/item:size-8 group-data-[size=xs]/item:size-6 [&_img]:size-full [&_img]:object-cover",
+        /** Kép előnézete egy kártyán (pl. a projekt képe): nagyobb, hogy felismerhető legyen. */
+        preview: "size-16 overflow-hidden rounded-sm [&_img]:size-full [&_img]:object-cover",
       },
     },
     defaultVariants: {

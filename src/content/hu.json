@@ -476,7 +476,8 @@
         "pickerTarget": "{name} hangmező",
         "detailTitle": "Hangmező",
         "deleteField": "Hangmező törlése",
-        "deleteShort": "Törlés",
+        "deleteTitle": "Hangmező törlése",
+        "deleteText": "A hangmező a hangjaival és a leírásával együtt törlődik.",
         "deleteFieldLabel": "{name} hangmező törlése",
         "softness": "Él lágysága",
         "softnessHelp": "Lágy szélnél a hang fokozatosan erősödik, ahogy az ujj a szélről befelé halad. A rajzon a kitöltés mutatja, hol. Felolvasóval nincs hatása.",
@@ -500,7 +501,8 @@
         "title": "Hangok",
         "removeLabel": "{title} eltávolítása",
         "count": "{n} hang egyszerre",
-        "soundCount": "{n} hang"
+        "soundCount": "{n} hang",
+        "actions": "{title}: műveletek"
       },
       "sound": {
         "play": "{title} lejátszása",
@@ -549,9 +551,7 @@
       "panelBack": "Hangok",
       "panelBackLabel": "Vissza a hangokhoz",
       "zoom": {
-        "out": "Kicsinyítés",
-        "in": "Nagyítás",
-                "hint": "Nagyítás: Ctrl vagy Cmd + görgő. Mozgatás: görgetés vagy szóköz + húzás."
+        "hint": "Nagyítás: Ctrl vagy Cmd + görgő. Mozgatás: görgetés vagy szóköz + húzás."
       },
       "project": {
         "title": "Cím",

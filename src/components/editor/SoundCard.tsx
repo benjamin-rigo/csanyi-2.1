@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
-import { Item, ItemFooter, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@/components/ui/item';
+import { Item, ItemActions, ItemFooter, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@/components/ui/item';
+import { DropdownMenu, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { assetUrl } from '../../lib/data';
 import type { EditorSound } from '../../lib/editor';
 import { t } from '../../lib/i18n';
@@ -52,7 +53,7 @@ export function PlayButton({ src, title }: { src: string; title: string }) {
   return (
     <Button
       variant="outline"
-      size="icon-sm"
+      size="icon"
       aria-label={t(playing ? 'teacher.editor.sound.pause' : 'teacher.editor.sound.play', { title })}
       onPress={toggle}
     >
@@ -61,20 +62,22 @@ export function PlayButton({ src, title }: { src: string; title: string }) {
   );
 }
 
+export type SoundMenuItem = { id: string; label: string; icon: string; destructive?: boolean; onAction: () => void };
+
 /**
- * Hangkártya (hangréteg, leíró hang): felül lejátszás, cím és forrás; alatta a hozzá tartozó beállítás (pl. hangerő),
- * legalul egy sorban a műveletek. Minden hangkártya így épül, hogy ugyanott legyenek ugyanazok a dolgok.
+ * Hangkártya (hangréteg, leíró hang): felül lejátszás, cím és forrás, jobbra a „…” menü a műveletekkel;
+ * alatta a hozzá tartozó beállítás (pl. hangerő). Minden hangkártya így épül.
  */
 export function SoundCard({
   sound,
   loops,
   children,
-  actions,
+  menu,
 }: {
   sound: EditorSound;
   loops?: boolean;
   children?: ReactNode;
-  actions?: ReactNode;
+  menu?: SoundMenuItem[];
 }) {
   const meta = [
     sound.source === 'library' ? t('teacher.editor.sound.library') : t('teacher.editor.sound.own'),
@@ -90,12 +93,24 @@ export function SoundCard({
         <ItemTitle>{sound.title}</ItemTitle>
         <ItemDescription>{meta.join(' · ')}</ItemDescription>
       </ItemContent>
-      {(children || actions) && (
-        <ItemFooter className="flex-col items-stretch gap-related">
-          {children}
-          {actions && <div className="flex flex-wrap gap-tight">{actions}</div>}
-        </ItemFooter>
+      {menu && menu.length > 0 && (
+        <ItemActions className="self-start">
+          <DropdownMenuTrigger>
+            <Button size="icon" variant="ghost" aria-label={t('teacher.editor.layers.actions', { title: sound.title })}>
+              <Icon name="more" />
+            </Button>
+            <DropdownMenu placement="bottom end">
+              {menu.map((m) => (
+                <DropdownMenuItem key={m.id} id={m.id} textValue={m.label} variant={m.destructive ? 'destructive' : 'default'} onAction={m.onAction}>
+                  <Icon name={m.icon} />
+                  {m.label}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenu>
+          </DropdownMenuTrigger>
+        </ItemActions>
       )}
+      {children && <ItemFooter className="flex-col items-stretch gap-related">{children}</ItemFooter>}
     </Item>
   );
 }

@@ -1,4 +1,3 @@
-import { textVariants } from '@/components/ui/typography';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia } from '@/components/ui/item';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -51,15 +50,15 @@ export function ProjectPanel({
   }
 
   return (
-    <fieldset disabled={readOnly} className="m-0 flex min-w-0 flex-col gap-8 border-0 p-0 pt-4">
+    <fieldset disabled={readOnly} className="m-0 flex min-w-0 flex-col gap-group border-0 p-0 pt-related">
       <TextInputField id="project-title" label={t('teacher.editor.project.title')} value={project.title} onChange={(title) => onChange({ title })} />
 
-      <div className="flex flex-col gap-2" role="group" aria-labelledby="project-image">
+      <div className="flex flex-col gap-tight" role="group" aria-labelledby="project-image">
         <FieldTitle id="project-image">
           {t('teacher.editor.project.image')}
         </FieldTitle>
-        <Item variant="outline" size="sm">
-          <ItemMedia variant="image">
+        <Item variant="muted">
+          <ItemMedia variant="preview">
             <img src={assetUrl(project.imagePath)} alt="" />
           </ItemMedia>
           <ItemContent>
@@ -67,7 +66,7 @@ export function ProjectPanel({
           </ItemContent>
           <ItemActions>
           <FileTrigger acceptedFileTypes={IMAGE_TYPES} onSelect={(files) => void replace(files?.[0])}>
-            <Button size="sm" variant="outline" isDisabled={replacing}>
+            <Button variant="outline" isDisabled={replacing}>
               {replacing && <Spinner data-icon="inline-start" />}
               {t('teacher.editor.project.replaceImage')}
             </Button>
@@ -119,12 +118,15 @@ export function ProjectPanel({
         <FieldDescription>{t('teacher.editor.project.themesHelp')}</FieldDescription>
       </FieldSet>
 
-      <section className="flex flex-col items-start gap-4 pt-8" aria-labelledby="project-delete">
-        <h2 id="project-delete" className={textVariants({ role: 'subheading' })}>
-          {t('teacher.editor.project.deleteTitle')}
-        </h2>
-        <FieldDescription>{t('teacher.editor.project.deleteText')}</FieldDescription>
-        <Button size="sm" variant="destructive" onPress={onDelete}>
+      {/* Törlés mindig a panel végén (projekt, hangmező): cím és magyarázat együtt, alatta a gomb. */}
+      <section className="flex flex-col items-start gap-related pt-group" aria-labelledby="project-delete">
+        <div className="flex flex-col gap-tight">
+          <FieldTitle id="project-delete" role="heading" aria-level={2}>
+            {t('teacher.editor.project.deleteTitle')}
+          </FieldTitle>
+          <FieldDescription>{t('teacher.editor.project.deleteText')}</FieldDescription>
+        </div>
+        <Button variant="destructive" onPress={onDelete}>
           {t('teacher.editor.project.deleteButton')}
         </Button>
       </section>

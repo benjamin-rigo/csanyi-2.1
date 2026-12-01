@@ -103,7 +103,7 @@ export function SoundPicker({
         <DialogTitle>{t('teacher.editor.picker.title')}</DialogTitle>
         <DialogDescription>{target}</DialogDescription>
       </DialogHeader>
-      <form onSubmit={submit} noValidate className="flex min-w-0 flex-col gap-6">
+      <form onSubmit={submit} noValidate className="flex min-w-0 flex-col gap-group">
         <Tabs className="min-w-0" selectedKey={tab} onSelectionChange={(k) => setTab(k as 'library' | 'own')}>
           <TabsList aria-label={t('teacher.editor.picker.tabsLabel')}>
             <TabsTrigger id="library">{t('teacher.editor.picker.library')}</TabsTrigger>

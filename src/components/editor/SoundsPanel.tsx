@@ -20,8 +20,9 @@ import { SoundCard } from './SoundCard';
 import { VoiceRecorder } from './VoiceRecorder';
 
 /** Lefúrós listasor: az egész sor egy művelet (a hangmező vagy a háttérhang részletei). */
+// Listasor: önálló lapka, 8 px ív (DESIGN.md: listasor), egymástól kis közzel; a benne lévő színlapka 4 px (d = 16 > R).
 const rowClass =
-  'flex cursor-pointer items-center gap-4 rounded-md px-4 py-2 outline-none hover:bg-foreground/6 data-focus-visible:ring-3 data-focus-visible:ring-ring';
+  'flex cursor-pointer items-center gap-related rounded-lg bg-raised p-related outline-none hover:bg-raised-hover data-focus-visible:ring-3 data-focus-visible:ring-ring';
 
 /** A Hangok fül listasora: a háttérhang és a hangmező ugyanígy épül fel. */
 function SoundRow({ id, textValue, className = rowClass, lead, title, sub, chips }: {
@@ -36,7 +37,7 @@ function SoundRow({ id, textValue, className = rowClass, lead, title, sub, chips
   return (
     <ListBoxItem id={id} textValue={textValue} className={className}>
       {lead}
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="truncate font-semibold">{title}</span>
         {sub && <span className="text-sm text-muted-foreground">{sub}</span>}
         {chips && <span className="mt-1 flex flex-wrap gap-1">{chips}</span>}
@@ -94,7 +95,7 @@ function AddTile({
   className?: string;
 }) {
   return (
-    <Button size="sm" variant="outline" onPress={onPress} isDisabled={isDisabled} className={`w-full ${className ?? ''}`}>
+    <Button variant="outline" onPress={onPress} isDisabled={isDisabled} className={`w-full ${className ?? ''}`}>
       <Icon name="plus" data-icon="inline-start" />
       {label}
     </Button>
@@ -133,26 +134,14 @@ function LayerList({
         <ul className="flex flex-col gap-tight">
           {layers.map((l, i) => (
             <li key={`${l.sound.id}-${i}`}>
-              {/* A hang műveletei (csere, eltávolítás) a kártyán, a hangerő alatta a teljes szélességben */}
+              {/* A hang műveletei (csere, eltávolítás) a kártya „…” menüjében, a hangerő a kártyán belül */}
               <SoundCard
                 sound={l.sound}
                 loops={loops}
-                actions={
-                  <>
-                    <Button size="sm" variant="outline" onPress={() => onPick(i)}>
-                      {t('teacher.editor.sound.replace')}
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="destructive"
-                      aria-label={t('teacher.editor.layers.removeLabel', { title: l.sound.title })}
-                      onPress={() => onRemove(i)}
-                    >
-                      <Icon name="trash" data-icon="inline-start" />
-                      {t('teacher.editor.background.remove')}
-                    </Button>
-                  </>
-                }
+                menu={[
+                  { id: 'replace', label: t('teacher.editor.sound.replace'), icon: 'refresh', onAction: () => onPick(i) },
+                  { id: 'remove', label: t('teacher.editor.background.remove'), icon: 'trash', destructive: true, onAction: () => onRemove(i) },
+                ]}
               >
                 <VolumeSlider
                   id={`${id}-volume-${i}`}
@@ -244,10 +233,9 @@ export function SoundsPanel({
   // Görgetéskor is a panel tetején marad, hogy ne kelljen visszagörgetni a visszalépéshez.
   // A lefúrós nézet felső sora: vissza a listához, jobbra a nézet törlés gombja (ne a panel alján kelljen keresni).
   const back = (action?: ReactNode) => (
-    <div className="sticky top-0 z-10 -mx-4 flex items-center justify-between gap-2 border-b bg-card px-4 py-2 lg:-mx-6 lg:px-6">
+    <div className="sticky top-0 z-10 -mx-page flex items-center justify-between gap-tight bg-card px-page pt-tight pb-related">
       <Button
         variant="ghost"
-        size="sm"
         className={`panel-back ${guideClass('back') ?? ''}`}
         aria-label={t('teacher.editor.panelBackLabel')}
         onPress={() => onSelect(null)}
@@ -261,7 +249,7 @@ export function SoundsPanel({
 
   if (selection?.kind === 'background') {
     return (
-      <section className="flex flex-col gap-8 pt-4" aria-labelledby="bg-detail">
+      <section className="flex flex-col gap-group pt-related" aria-labelledby="bg-detail">
         {back()}
         <h2 id="bg-detail" ref={detailHeading as RefObject<HTMLHeadingElement>} tabIndex={-1} className={cn(textVariants({ role: 'heading' }), 'flex items-center gap-4')}>
           <span className="grid size-8 shrink-0 place-items-center rounded-full bg-muted" aria-hidden="true">
@@ -269,7 +257,7 @@ export function SoundsPanel({
           </span>
           {t('teacher.editor.background.detailTitle')}
         </h2>
-        <fieldset disabled={readOnly} className="m-0 flex min-w-0 flex-col gap-6 border-0 p-0">
+        <fieldset disabled={readOnly} className="m-0 flex min-w-0 flex-col gap-group border-0 p-0">
           <LayerList
             id="bg"
             layers={bgs}
@@ -289,29 +277,18 @@ export function SoundsPanel({
   if (field) {
     const index = project.fields.indexOf(field);
     return (
-      <section className="flex flex-col gap-8 pt-4" aria-labelledby="field-detail">
-        {back(
-          <Button
-            size="sm"
-            variant="destructive"
-            isDisabled={readOnly}
-            aria-label={t('teacher.editor.fields.deleteFieldLabel', { name: field.name || t('teacher.editor.fields.untitled') })}
-            onPress={() => onDeleteField(field)}
-          >
-            <Icon name="trash" data-icon="inline-start" />
-            {t('teacher.editor.fields.deleteShort')}
-          </Button>,
-        )}
+      <section className="flex flex-col gap-group pt-related" aria-labelledby="field-detail">
+        {back()}
         {/* A cím maga a név: itt lehet átírni. A felirata látszik, mint a többi mezőé. */}
         <h2 id="field-detail" className="sr-only">
           {t('teacher.editor.fields.detailTitle')}
         </h2>
-        <fieldset disabled={readOnly} className="m-0 flex min-w-0 flex-col gap-6 border-0 p-0">
+        <fieldset disabled={readOnly} className="m-0 flex min-w-0 flex-col gap-group border-0 p-0">
           <Field>
             <FieldLabel htmlFor={nameId}>
               {t('teacher.editor.fields.nameLabel')}
             </FieldLabel>
-            <div className="flex items-center gap-4 *:data-[slot=input]:min-w-0 *:data-[slot=input]:flex-1">
+            <div className="flex items-center gap-related *:data-[slot=input]:min-w-0 *:data-[slot=input]:flex-1">
               <span className="field-swatch" style={{ '--c': fieldColorVar(index) } as CSSProperties} aria-hidden="true" />
               <Input
                 id={nameId}
@@ -355,23 +332,41 @@ export function SoundsPanel({
             onChange={(s) => onFieldVoice(field.id, s)}
           />
         </fieldset>
+        {/* Törlés mindig a panel végén (projekt, hangmező): cím és magyarázat együtt, alatta a gomb. */}
+        <section className="flex flex-col items-start gap-related pt-group" aria-labelledby="field-delete">
+          <div className="flex flex-col gap-tight">
+            <FieldTitle id="field-delete" role="heading" aria-level={3}>
+              {t('teacher.editor.fields.deleteTitle')}
+            </FieldTitle>
+            <FieldDescription>{t('teacher.editor.fields.deleteText')}</FieldDescription>
+          </div>
+          <Button
+            variant="destructive"
+            isDisabled={readOnly}
+            aria-label={t('teacher.editor.fields.deleteFieldLabel', { name: field.name || t('teacher.editor.fields.untitled') })}
+            onPress={() => onDeleteField(field)}
+          >
+            <Icon name="trash" data-icon="inline-start" />
+            {t('teacher.editor.fields.deleteTitle')}
+          </Button>
+        </section>
       </section>
     );
   }
 
   return (
-    <div className="flex flex-col gap-8 pt-4">
-      <section className="flex flex-col gap-4" aria-labelledby="bg-title">
-        <div className="flex items-center justify-between gap-4">
+    <div className="flex flex-col gap-group pt-related">
+      <section className="flex flex-col gap-related" aria-labelledby="bg-title">
+        <div className="flex items-center justify-between gap-related">
           <h2 id="bg-title" className={textVariants({ role: 'subheading' })}>{t('teacher.editor.background.title')}</h2>
         </div>
         {bgs.length ? (
-          <ListBox aria-labelledby="bg-title" selectionMode="none" onAction={() => onSelect({ kind: 'background' })} className="panel-list">
+          <ListBox aria-labelledby="bg-title" selectionMode="none" onAction={() => onSelect({ kind: 'background' })} className="panel-list flex flex-col gap-tight">
             <SoundRow
               id="background"
               textValue={t('teacher.editor.background.title')}
               lead={
-                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-muted" aria-hidden="true">
+                <span className="grid size-8 shrink-0 place-items-center rounded-sm bg-foreground/10" aria-hidden="true">
                   <Icon name="music" />
                 </span>
               }
@@ -392,10 +387,10 @@ export function SoundsPanel({
         )}
       </section>
 
-      <section className="flex flex-col gap-4" aria-labelledby="fields-title">
-        <div className="flex items-center justify-between gap-4">
+      <section className="flex flex-col gap-related" aria-labelledby="fields-title">
+        <div className="flex items-center justify-between gap-related">
           <h2 id="fields-title" className={textVariants({ role: 'subheading' })}>{t('teacher.editor.fields.title')}</h2>
-          <Button variant="outline" size="sm" onPress={onAddField} isDisabled={readOnly}>
+          <Button variant="outline" onPress={onAddField} isDisabled={readOnly}>
             <Icon name="plus" data-icon="inline-start" />
             {t('teacher.editor.fields.add')}
           </Button>
@@ -407,7 +402,7 @@ export function SoundsPanel({
             aria-labelledby="fields-title"
             selectionMode="none"
             onAction={(key) => onSelect({ kind: 'field', id: String(key) })}
-            className="panel-list"
+            className="panel-list flex flex-col gap-tight"
           >
             {project.fields.map((f, i) => (
               <SoundRow
@@ -415,8 +410,15 @@ export function SoundsPanel({
                 id={f.id}
                 textValue={fieldName(f)}
                 className={`${rowClass}${guide?.guide === 'row' && guide.field === f.id ? ' guide-target' : ''}`}
-                lead={<span className="field-swatch" style={{ '--c': fieldColorVar(i) } as CSSProperties} aria-hidden="true" />}
+                // Színlapka a háttérhang ikonjával azonos méretben; alatta röviden, mi van már kész.
+                lead={<span className="size-8 shrink-0 rounded-sm bg-(--c)" style={{ '--c': fieldColorVar(i) } as CSSProperties} aria-hidden="true" />}
                 title={fieldName(f)}
+                sub={[
+                  f.sounds.length ? t('teacher.editor.layers.soundCount', { n: f.sounds.length }) : '',
+                  f.descriptionSound ? t('teacher.editor.voice.label') : '',
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
                 chips={
                   (!f.sounds.length || f.polygons.length === 0) && (
                     <>

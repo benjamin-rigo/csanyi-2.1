@@ -189,14 +189,19 @@ Kevés szín, mérve: krém felületek, fekete szöveg, egyetlen zöld hangsúly
 **Character:** A Bricolage karakteres, széles címei adják a hangot; a Source Sans 3 nyugodt, jól olvasható szövegtörzs teljes magyar ékezetkészlettel.
 
 ### Hierarchy
-A szerepek a témában vannak (`--text-*`), a `Text` / `textVariants` komponens (`src/components/ui/typography.tsx`) alkalmazza őket. Lépcsős töréspontok, `clamp()` nincs.
-- **Display** (800, 40 / 64 / 96 px, 1.0): csak a főoldal nyitócíme.
-- **Title** (800, 32 / 40 px, 1.1): oldalcím (h1), a főoldal szakaszcímei, a gyerek ablakának címe.
-- **Heading** (700, 24 px, 1.25): alcím, ablakcím, panel részletcíme.
-- **Subheading** (600, 18 px, 1.3): panel-, kártya- és szakaszcím.
-- **Body** (400, 17 px pedagógus / 20 px gyerek, 1.5): szövegtörzs; a méretet a `data-density` adja.
-- **Label** (600, 15 px): mezőcímke, gombfelirat a kis méretben.
-- **Meta** (400, 15 px, halvány): segítő szöveg, időtartam, állapot.
+A szerepek a témában vannak (`--text-*`), a méreteket a sűrűség adja (`[data-density]`), a `Text` / `textVariants` komponens alkalmazza őket. **Betűskála (2026-12-02, döntés): 4 px-es rácsra eső lépcsők** (a 15 és a 17 px a padló és a pedagógus szöveg miatt kivétel). Lépcsős töréspontok, `clamp()` nincs.
+
+| Szerep | Pedagógus | Gyerek | Használat |
+|---|---|---|---|
+| Display (800) | 40 / 64 / 96 | ugyanaz | csak a főoldal nyitócíme |
+| Title (800) | 32 | 40 / 48 (md) | oldalcím (h1), a főoldal szakaszcímei, a gyerek ablakának címe |
+| Heading (700) | 24 | 32 | alcím, ablakcím, panel részletcíme |
+| Subheading (600) | 20 | 24 | panel-, kártya- és szakaszcím |
+| Body (400) | 17 | 20 | szövegtörzs |
+| Label (600) | 17 | 20 | mező- és csoportcím (a szöveg méretében, félkövéren; döntés 2026-12-02) |
+| Meta / kicsi (400) | 15 | 16 | segítő szöveg, időtartam, állapot |
+
+Minden szint legalább 1,17-szerese az előzőnek; a címke a szöveg méretében, de félkövéren, a segédszöveg alatta kisebb.
 
 ### Named Rules
 **A 15 px-es padló.** Ennél kisebb szöveg nincs, a gyengénlátók miatt.
@@ -222,14 +227,16 @@ Egy oszlop régiónként: egy képernyő-régió minden blokkja ugyanahhoz a bal
 
 ## Elevation & Depth
 
-Lapos rendszer: a rétegeket tónus választja el, nem árnyék. Három szint: alap (krém), kártya (világosabb krém), lebegő elem (ablak, lenyíló, a gyári shadcn árnyékával). Színezett felület színezett felületen nincs; kártyán a beágyazott elem kerettel, nem kitöltéssel válik el.
+Lapos rendszer: a rétegeket tónus választja el, nem árnyék. Szintek: alap, panel (`card`), kártya a panelen (`raised`: a panel színéből és a szöveg színéből keverve, egy fokkal eltér; tömör szín, nem átlátszó fátyol; rámutatva `raised-hover`), lebegő elem (ablak, lenyíló, a gyári shadcn árnyékával). Döntés 2026-12-02.
+
+**Keretek (döntés 2026-12-02):** keretet csak az kap, ami kattintható vagy jelöl: gomb (2 px), billentyűjel (2 px), beviteli mező. Tartalom-doboz (infódoboz, hangkártya, listasor) nem kap keretet, csak `raised` felületet.
 
 ### Named Rules
 **A Tónus, nem árnyék Szabály.** Kártyán nincs keret és nincs árnyék; csak a lebegő elemek kapnak árnyékot.
 
 ## Shapes
 
-Vezérlő mindig pill. Konténer: 4 px (színminta, belső apró elem), 8 px (mező, listasor, kép), 16 px (kártya, panel, ablak), 24 px (a főoldal csempéje). Ívek a térközskáláról, szorzó nélkül. Beágyazott ívek: d = keret + belső margó; d ≤ R/2 → belső = R − d; R/2 < d ≤ R → belső = R/2; d > R → saját ív, nem nagyobb a külsőnél.
+Vezérlő mindig pill. Szöveges gomb térköze (2026-12-02, döntés): a külső széltől mérve, a keretet is beleszámolva a szöveg felőli oldal 24 px, az ikon felőli oldal 16 px, ikon és szöveg között 8 px; ikon nélkül mindkét oldal 24 px; minden gombméretre ugyanaz (a koncentrikus ikon szabályát váltja). Konténer: 4 px (színminta, belső apró elem), 8 px (mező, listasor, kép), 16 px (kártya, panel, ablak), 24 px (a főoldal csempéje). Ívek a térközskáláról, szorzó nélkül. Beágyazott ívek: d = keret + belső margó; d ≤ R/2 → belső = R − d; R/2 < d ≤ R → belső = R/2; d > R → saját ív, nem nagyobb a külsőnél.
 
 **A koncentrikus ikon szabálya.** Ikonos pill vezérlőn az ikon a kerek végben középen ül: az ikon és a szél távolsága (kerettel) = (magasság − ikon) / 2; a felirat felőli oldalon a magasság fele. A `cva` számolja (`--h`, `--i`, `--b`), oldalon nem írható.
 
@@ -241,7 +248,7 @@ Nyugodt, egyértelmű pill.
 - **Méret:** kicsi 40 px (eszköztár, panel), alap 48 px (gyereknél 56), nagy 56 px; ikon 16 / 20 px.
 - **Primary:** mély zöld, krém felirat; nézetenként egy.
 - **Outline:** krém alap, 2 px `input` keret; rámutatva halvány zöld fátyol.
-- **Ghost:** keret nélkül; rámutatva fátyol. **Destructive:** halvány piros alap, piros felirat.
+- **Ghost:** keret nélkül; rámutatva fátyol. **Destructive:** az outline alakja piros kerettel és felirattal, kitöltés nélkül (a halvány piros alap a környezetétől csak 1,2:1-gyel vált el; döntés 2026-12-02).
 - **Focus:** 3 px-es, teljes erősségű zöld gyűrű, azonnal (a `transition` nem animálja).
 
 ### Fülek és eszközök (Tabs, Toggle)
@@ -254,7 +261,7 @@ Nyugodt, egyértelmű pill.
 - **Szerkezet:** mindig gyári `Field`, `FieldLabel`, `FieldDescription`, `FieldError`; kapcsoló és jelölő `Field orientation="horizontal"`, a sor legalább a vezérlő magasságú, a felirat valódi `<label>`.
 
 ### Listasor és hangkártya (Item)
-- Gyári `Item`: 8 px ív, keretes vagy fátyol változat, 16 px térköz. Hang, hangtár-találat, képkártya mind ebből épül.
+- Gyári `Item`: 8 px ív, `muted` változat = `raised` felület keret nélkül, 16 px térköz. Hang, hangtár-találat, képkártya, a hangmezők listasora mind ebből a mintából épül; a kártya műveletei a jobb felső „…” menüben (gyári `dropdown-menu`, 40 px-es menüpontok).
 
 ### Cards
 - Világos kártya, 16 px ív, keret és árnyék nélkül; cím a Subheading szerepből.

@@ -536,7 +536,7 @@ function PlayerScene({
             role="dialog"
             aria-labelledby={headingId}
             aria-describedby={describedBy}
-            className="col-start-2 row-span-full flex min-h-0 flex-col justify-center gap-related overflow-y-auto rounded-s-3xl bg-popover p-related text-body text-popover-foreground"
+            className="col-start-2 row-span-full flex min-h-0 flex-col justify-center gap-related overflow-y-auto rounded-s-xl bg-popover p-related text-body text-popover-foreground"
           >
             {infoContent(<h2 id={headingId} className={textVariants({ role: 'title' })}>{infoTitle}</h2>)}
             {infoActions}

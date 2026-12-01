@@ -28,7 +28,6 @@ function ResultRow({ result, onSelect }: { result: LibraryResult; onSelect: () =
       </ItemContent>
       <ItemActions>
       <Button
-        size="sm"
         variant={playing ? 'default' : 'outline'}
         aria-label={t('teacher.editor.picker.selectLabel', { title })}
         onPress={onSelect}

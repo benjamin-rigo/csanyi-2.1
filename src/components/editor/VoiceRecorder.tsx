@@ -31,6 +31,8 @@ export function VoiceRecorder({
   const [error, setError] = useState<string>();
   const recorder = useRef<MediaRecorder | null>(null);
   const timer = useRef(0);
+  // A menüből indított feltöltés rejtett fájlválasztója (a menüpont nem lehet FileTrigger).
+  const fileInput = useRef<HTMLInputElement>(null);
 
   useEffect(
     () => () => {
@@ -87,29 +89,23 @@ export function VoiceRecorder({
   const actions = (
     <>
       {recording ? (
-        <Button size="sm" onPress={stop}>
+        <Button onPress={stop}>
           <Icon name="stop" data-icon="inline-start" />
           {t('teacher.editor.voice.stop')}
         </Button>
       ) : (
-        <Button size="sm" variant="outline" onPress={() => void start()} isDisabled={busy}>
+        <Button variant="outline" onPress={() => void start()} isDisabled={busy}>
           {busy ? <Spinner data-icon="inline-start" /> : <Icon name="mic" data-icon="inline-start" />}
           {sound ? t('teacher.editor.voice.rerecord') : t('teacher.editor.voice.record')}
         </Button>
       )}
       {!recording && (
         <FileTrigger acceptedFileTypes={AUDIO_TYPES} onSelect={(files) => files?.[0] && void save(files[0])}>
-          <Button size="sm" variant="outline">
+          <Button variant="outline">
             <Icon name="upload" data-icon="inline-start" />
             {t('teacher.editor.voice.upload')}
           </Button>
         </FileTrigger>
-      )}
-      {sound && !recording && (
-        <Button size="sm" variant="destructive" onPress={() => onChange(null)}>
-          <Icon name="trash" data-icon="inline-start" />
-          {t('teacher.editor.background.remove')}
-        </Button>
       )}
     </>
   );
@@ -121,8 +117,31 @@ export function VoiceRecorder({
         <FieldTitle id="voice-title">{t('teacher.editor.voice.title')}</FieldTitle>
         <FieldDescription>{t('teacher.editor.voice.help')}</FieldDescription>
       </div>
-      {sound && !recording ? <SoundCard sound={sound} actions={actions} /> : <div className="flex flex-wrap gap-tight">{actions}</div>}
-      <p className="flex items-center gap-2 text-sm font-semibold empty:hidden" role="status">
+      {/* Ha már van leíró hang: a kártya „…” menüjében az új felvétel, a feltöltés és az eltávolítás. Különben két látható gomb. */}
+      {sound && !recording ? (
+        <SoundCard
+          sound={sound}
+          menu={[
+            { id: 'record', label: t('teacher.editor.voice.rerecord'), icon: 'mic', onAction: () => void start() },
+            { id: 'upload', label: t('teacher.editor.voice.upload'), icon: 'upload', onAction: () => fileInput.current?.click() },
+            { id: 'remove', label: t('teacher.editor.background.remove'), icon: 'trash', destructive: true, onAction: () => onChange(null) },
+          ]}
+        />
+      ) : (
+        <div className="flex flex-wrap gap-tight">{actions}</div>
+      )}
+      <input
+        ref={fileInput}
+        type="file"
+        accept={AUDIO_TYPES.join(',')}
+        hidden
+        onChange={(e) => {
+          const f = e.currentTarget.files?.[0];
+          e.currentTarget.value = '';
+          if (f) void save(f);
+        }}
+      />
+      <p className="flex items-center gap-tight text-sm font-semibold empty:hidden" role="status">
         {recording && (
           <>
             <span className="size-4 rounded-full bg-destructive" aria-hidden="true" />

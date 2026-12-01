@@ -72,7 +72,7 @@ test('új projekt: létrehozás, hangmező rajzolása, elnevezés, mentés', asy
   await expect(page.locator('.draw-field')).toHaveCount(1);
 
   await page.getByLabel('Hangmező neve').fill('Ház');
-  await expect(page.getByText('Automatikusan mentve')).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText('Mentve', { exact: true })).toBeVisible({ timeout: 10_000 });
   await expectNoAxeViolations(page);
 
   // Újratöltés után is megvan.
@@ -133,7 +133,7 @@ test('Pontok eszköz és visszavonás (alak, név, törlés)', async ({ page }) 
   await expect(page.locator('.draw-field')).toHaveCount(0);
   await page.getByRole('button', { name: 'Visszavonás' }).click();
   await expect(page.locator('.draw-field')).toHaveCount(1);
-  await expect(page.getByText('Automatikusan mentve')).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText('Mentve', { exact: true })).toBeVisible({ timeout: 10_000 });
   await page.reload();
   await expect(page.locator('.draw-field-fill')).toHaveAttribute('d', twoParts!);
 });

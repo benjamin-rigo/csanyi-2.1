@@ -64,12 +64,12 @@ export function SharePanel({
   }
 
   return (
-    <fieldset disabled={readOnly} className="m-0 flex min-w-0 flex-col gap-8 border-0 p-0 pt-4">
+    <fieldset disabled={readOnly} className="m-0 flex min-w-0 flex-col gap-group border-0 p-0 pt-related">
       <RadioGroup value={project.visibility === 'review' ? 'gallery' : project.visibility} onChange={(v) => onVisibility(v as Visibility)} className="share-options">
         <Label>{t('teacher.editor.share.title')}</Label>
         {OPTIONS.map(({ value, icon }) => (
           // A galéria letiltva látszik, amíg valami hiányzik; a link, amíg felvett leírás hiányzik. A hiányzó tételek alatta.
-          <div key={value} className="flex items-start gap-4">
+          <div key={value} className="flex items-start gap-related">
             <RadioGroupItem
               value={value}
               isDisabled={blocked(value)}
@@ -77,7 +77,7 @@ export function SharePanel({
               aria-describedby={[`share-${value}-help`, blocked(value) ? 'share-missing' : ''].filter(Boolean).join(' ')}
             />
             <div className={cn('flex flex-col gap-1', blocked(value) && 'opacity-50')}>
-              <span id={`share-${value}`} className="flex items-center gap-2 font-medium">
+              <span id={`share-${value}`} className="flex items-center gap-tight font-medium">
                 <Icon name={icon} />
                 {t(`teacher.editor.share.${value}`)}
               </span>
@@ -116,9 +116,9 @@ export function SharePanel({
           <AlertDescription>
             {/* Fülek szerint csoportosítva, hangmezőnként egy sor: mi hiányzik belőle (ne ismétlődjön ugyanaz a név). */}
             {projectItems.length > 0 && (
-              <div className="mt-4 flex flex-col gap-2">
+              <div className="mt-related flex flex-col gap-tight">
                 <h3 className="text-sm font-semibold">{t('teacher.editor.share.groupProject')}</h3>
-                <ul className="flex flex-col gap-2">
+                <ul className="flex flex-col gap-tight">
                   {projectItems.map((m) => (
                     <li key={m.kind}>
                       <TextLink onPress={() => onGoToMissing(m)}>{t(`teacher.editor.share.missing.${m.kind}`)}</TextLink>
@@ -128,16 +128,16 @@ export function SharePanel({
               </div>
             )}
             {(soundItems.length > 0 || byField.length > 0) && (
-              <div className="mt-4 flex flex-col gap-2">
+              <div className="mt-related flex flex-col gap-tight">
                 <h3 className="text-sm font-semibold">{t('teacher.editor.share.groupSounds')}</h3>
-                <ul className="flex flex-col gap-2">
+                <ul className="flex flex-col gap-tight">
                   {soundItems.map((m) => (
                     <li key={m.kind}>
                       <TextLink onPress={() => onGoToMissing(m)}>{t(`teacher.editor.share.missing.${m.kind}`)}</TextLink>
                     </li>
                   ))}
                   {byField.map(({ field, index, kinds }) => (
-                    <li key={field.id} className="flex items-start gap-2">
+                    <li key={field.id} className="flex items-start gap-tight">
                       <span className="field-swatch" style={{ '--c': fieldColorVar(index) } as CSSProperties} aria-hidden="true" />
                       <span className="flex flex-col">
                         <TextLink onPress={() => onGoToMissing({ kind: kinds[0], fieldId: field.id })}>
@@ -162,7 +162,7 @@ export function SharePanel({
         </FieldError>
       )}
 
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-tight">
         <TextInputField
           label={t('teacher.editor.share.linkLabel')}
           value={url}
@@ -176,7 +176,7 @@ export function SharePanel({
                 : t('teacher.editor.share.linkHelpGallery')
           }
           labelAction={
-            <Button size="sm" variant="outline" onPress={() => void copy()}>
+            <Button variant="outline" onPress={() => void copy()}>
               {copied ? t('teacher.editor.share.copied') : t('teacher.editor.share.copy')}
             </Button>
           }
