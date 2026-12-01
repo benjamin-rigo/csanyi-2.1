@@ -48,6 +48,7 @@ A felületen még helykitöltők vannak; ezeket az alapítvány adja meg (`publi
 
 - **Mintakép:** Reich Károly, „A macskának négy a lába”. Jogvédett, átadás vagy nyilvános indulás előtt engedély kell, vagy csere (döntésnapló, nyitott témák). Cseréje: új mintaprojekt, és `public/data/config.json` → `onboarding.sampleProjectId`.
 - **Kezdő projektek** képei és hangjai: `public/media`, `public/sounds`.
+- **Híres festmények (kezdő projektek):** Pieter Bruegel, „Vadászok a hóban” (1565) és Vincent van Gogh, „Csillagos éj” (1889), közkincs, Wikimedia Commons (Google Art Project). Fájlok: `public/media/vadaszok-a-hoban.webp`, `csillagos-ej.webp`; adatbázis: `supabase/migrations/20261201160000_famous_paintings.sql`. A leíró hangok (`public/sounds/leiras/`) gépi felolvasású helykitöltők, élesítés előtt emberi hangra cserélendők.
 - **Főoldali nyitókép:** John Warwick Smith, „Near Glarus, Switzerland”, 1781. Közkincs (a festő 1831-ben halt meg). Fájl: `public/media/hero.webp`, `hero-1000.webp`; felirata és jogi megjegyzése: `config.json` → `home.hero`.
 
 ## 6. Beállítások
