@@ -6,7 +6,7 @@ test('főoldal: tájékoztató és témák, akadálymentes, billentyűzettel egy
   await page.goto('/');
   const topics = page.locator('a[data-topic]');
   await expect(topics.first()).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Hogyan működik?' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Ha egy gyereknek segítesz' })).toBeVisible();
   await expectNoAxeViolations(page);
   if (!isMobile) {
     await topics.first().focus();

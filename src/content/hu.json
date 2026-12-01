@@ -25,7 +25,7 @@
     "documentTitle": "Színhang: képek, amelyek megszólalnak",
     "skipToTopics": "Ugrás a témákhoz",
     "title": "Képek, amelyek megszólalnak.",
-    "lead": "Minden képen hangok rejtőznek. Válassz egy témát, és fedezd fel a képet az ujjaddal, az egérrel vagy a nyilakkal.",
+    "lead": "A Színhang hangos képek gyűjteménye vak, gyengénlátó és látó gyerekeknek. Minden képen hangok rejtőznek: ahol a tenger van, ott hullámok zúgnak, ahol a madár, ott csiripelés szól. Válassz egy témát, és fedezd fel a képet az ujjaddal, az egérrel vagy a nyilakkal.",
     "ctaTopics": "Válassz témát",
     "topicsTitle": "Témák",
     "all": "Minden kép",
@@ -33,17 +33,13 @@
     "empty": "Hamarosan",
     "topicLabel": "{topic}, {count} kép",
     "topicSoon": "{topic}, hamarosan",
-    "howTitle": "Hogyan működik?",
-    "steps": [
-      { "title": "Válassz egy témát.", "text": "A képek egymás után jönnek, mint egy könyv lapjai." },
-      { "title": "Hallgasd meg, mi van a képen.", "text": "Elhangzik a kép címe, és hogy hány hang van rajta." },
-      { "title": "Keresd meg a hangokat.", "text": "Húzd az ujjad, vidd az egeret vagy nyomd a nyilakat. Ahol hang van, ott megszólal." },
-      { "title": "Lapozz tovább.", "text": "A Következő gombbal jön a következő kép." }
-    ],
-    "readerTitle": "Felolvasóval használod?",
-    "readerText": "Számítógépen hagyd bekapcsolva. iPaden a felfedezés idejére kapcsold ki. A képnél elmondjuk, hogyan.",
     "teachersTitle": "Készíts hangos képet a diákjaidnak.",
     "teachersText": "Tölts fel egy képet, jelöld meg, hol szóljon rajta hang, és válassz hozzá hangot. Jóváhagyás után bárki meghallgathatja.",
+    "helpTitle": "Ha egy gyereknek segítesz",
+    "helpText": [
+      "A képek egymás után jönnek, mint egy könyv lapjai. Minden kép elején elhangzik a címe, és hogy hány hang van rajta.",
+      "Felolvasóval számítógépen hagyd bekapcsolva. iPaden a felfedezés idejére kapcsold ki, a kép előtt elmondjuk, hogyan."
+    ],
     "login": "Belépés",
     "requestAccess": "Hozzáférés kérése"
   },

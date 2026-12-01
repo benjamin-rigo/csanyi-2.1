@@ -27,9 +27,8 @@ export function topicsOf(gallery: Gallery, featured: string[]): Topic[] {
 export const LAST_TOPIC_KEY = 'szinhang.lastTopic';
 
 const page = 'px-4 sm:px-6 lg:px-12';
-const section = 'py-16 md:py-24 lg:py-32';
 
-/** Főoldal (2.1): tipográfiára épülő landing. Nyitás, témák, hogyan működik, pedagógusok. */
+/** Főoldal (2.1): tipográfiára épülő landing. Nyitás (mi ez), témák, pedagógusok és segítők. */
 export function Home({ gallery, config }: { gallery: Gallery; config: Config }) {
   const session = useSession();
   const topics = topicsOf(gallery, config.home.featuredCategories);
@@ -81,16 +80,16 @@ export function Home({ gallery, config }: { gallery: Gallery; config: Config }) 
               {t('home.title')}
             </h1>
             {/* Egy oszlop: cím, leírás, alatta a gomb (a szem és a felolvasó ugyanebben a sorrendben halad). */}
-            <div className="mt-8 flex max-w-2xl flex-col items-start gap-8">
-              <p className={textVariants({ role: 'body' })}>{t('home.lead')}</p>
+            <p className={cn(textVariants({ role: 'body' }), 'mt-8 max-w-2xl')}>{t('home.lead')}</p>
+            {/* A gomb sorában jobbra a festmény felirata és jogi megjegyzése, kicsiben; keskeny képernyőn a gomb alá törik. */}
+            <div className="mt-8 flex flex-wrap items-end justify-between gap-8">
               <a href="#temak" className={buttonVariants({ size: 'lg' })}>
                 {t('home.ctaTopics')}
               </a>
+              <p className="text-sm text-muted-foreground">
+                {config.home.hero.caption} · {config.home.hero.credit}
+              </p>
             </div>
-            {/* A festmény felirata és jogi megjegyzése, kicsiben. */}
-            <p className="mt-8 text-sm text-muted-foreground md:text-right">
-              {config.home.hero.caption} · {config.home.hero.credit}
-            </p>
           </section>
         </div>
       </div>
@@ -146,29 +145,6 @@ export function Home({ gallery, config }: { gallery: Gallery; config: Config }) 
           </ul>
         </section>
 
-        <section id="hogyan" aria-labelledby="how-title" className={cn(page, section, 'bg-brand text-brand-foreground')}>
-          <div className="flex flex-col">
-            <h2 id="how-title" className={cn(textVariants({ role: 'title' }), 'max-w-[14ch] break-words')}>
-              {t('home.howTitle')}
-            </h2>
-          </div>
-          <ol className="mt-12 md:mt-24 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            {tList<{ title: string; text: string }>('home.steps').map((step, i) => (
-              <li key={step.title} className="flex flex-col gap-4">
-                <span aria-hidden="true" className={textVariants({ role: 'title' })}>
-                  {i + 1}
-                </span>
-                <span className={textVariants({ role: 'heading' })}>{step.title}</span>
-                <span className="text-body">{step.text}</span>
-              </li>
-            ))}
-          </ol>
-          <div className="mt-12 md:mt-16 flex max-w-[60ch] flex-col gap-2">
-            <h3 className={textVariants({ role: 'heading' })}>{t('home.readerTitle')}</h3>
-            <p className="text-body">{t('home.readerText')}</p>
-          </div>
-        </section>
-
       </main>
 
       {/* A lábléc maga a pedagógus rész: a felolvasó a gyereknek szóló tartalom után, a végén hallja. */}
@@ -197,6 +173,13 @@ export function Home({ gallery, config }: { gallery: Gallery; config: Config }) 
               </>
             )}
           </div>
+        </div>
+        {/* A gyereknek segítő felnőttnek: hogyan halad a lapozó, és mit tegyen a felolvasóval. */}
+        <div className="mt-16 md:mt-24 flex max-w-2xl flex-col gap-4">
+          <h3 className={textVariants({ role: 'heading' })}>{t('home.helpTitle')}</h3>
+          {tList<string>('home.helpText').map((p) => (
+            <p key={p} className={textVariants({ role: 'body' })}>{p}</p>
+          ))}
         </div>
         <div className="mt-16 md:mt-24 lg:mt-32 flex flex-wrap items-center justify-between gap-6">
           <span className="font-heading text-xl font-extrabold">{t('app.name')}</span>
