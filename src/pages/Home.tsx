@@ -152,7 +152,7 @@ export function Home({ gallery, config }: { gallery: Gallery; config: Config }) 
       </main>
 
       {/* A lábléc maga a pedagógus rész: a felolvasó a gyereknek szóló tartalom után, a végén hallja. */}
-      <footer aria-labelledby="teachers-title" className={cn(page, 'dark bg-background text-foreground py-group')}>
+      <footer aria-labelledby="teachers-title" className={cn(page, 'dark surface-brand-deep bg-background text-foreground py-group')}>
         {/* Két oszlop: balra a pedagógusoknak szóló cím, leírás és alatta a gombok (mint a nyitóképen),
             jobbra a gyereknek segítő felnőttnek szóló tudnivalók. Telefonon egymás alatt, ugyanebben a sorrendben. */}
         <div className="grid gap-x-group gap-y-section md:grid-cols-12">

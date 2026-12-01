@@ -923,6 +923,8 @@ div.onboarding-current {
   --input: #5a524c; /* mező kerete, kártyán 6,81:1 */
   --ring: #1f4d3a;
   --brand: #1f4d3a; /* mély zöld márkaszín: krémen 7,79:1; kiválasztásra nem */
+  /* Sötétebb mély zöld felületnek (pl. a főoldal lábléce, sötét témában is): rajta a krém szöveg 10,41:1, a sötét téma segédszíne (#b8aea5) 5,91:1. */
+  --brand-deep: #163829;
   --brand-foreground: #ede6df;
   --accent-text: var(--brand);
   --sand: #e2d9cf; /* csak a főoldal csempéje */
@@ -978,6 +980,12 @@ div.onboarding-current {
   --sidebar-accent-foreground: #ede6df;
   --sidebar-border: rgb(237 230 223 / 0.16);
   --sidebar-ring: #ede6df;
+}
+
+/* Mélyzöld felület sötét témában (pl. a főoldal lábléce): a háttér-token a mély zöld, így a háttérhez igazodó elemek
+   (keretes gomb kitöltése) is azt veszik fel. A .dark után, két osztállyal, hogy biztosan felülírja. */
+.dark.surface-brand-deep {
+  --background: var(--brand-deep);
 }
 
 [data-density='kid'] {
