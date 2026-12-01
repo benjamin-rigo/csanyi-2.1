@@ -16,6 +16,8 @@ const badgeVariants = cva(
         ghost:
           "hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50",
         link: "text-primary underline-offset-4 hover:underline",
+        /** Billentyű jele egy útmutatóban (pl. a lapozó Kép infójában): a környező szöveg méretében, jól látható 2 px-es keretben. */
+        key: "h-auto rounded-md border-2 border-muted-foreground! px-2 py-0 font-sans text-[1em] font-semibold text-foreground",
       },
     },
     defaultVariants: {

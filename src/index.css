@@ -983,9 +983,24 @@ div.onboarding-current {
 [data-density='kid'] {
   --body-size: 1.25rem;
   --control-h: 3.5rem;
-  --switch-h: 2rem;
-  --switch-w: 3.5rem;
+  --switch-h: 2.25rem;
+  --switch-w: 4rem;
   --switch-thumb: 1.75rem;
+}
+
+/* Gyerekfelületen a mezőcímke (pl. a Leírások kapcsolóé) a szöveg méretében, kiemelten. */
+[data-density='kid'] [data-slot='field-label'] {
+  font-size: var(--body-size);
+  font-weight: 600;
+}
+
+/* A nagy gyerekkapcsoló mellett a címke a related köznyire áll (a gyári 8 px a kis kapcsolóhoz méretezett),
+   a címke és a segédszöveg pedig tight köznyire, hogy egy egységnek látsszon. */
+[data-density='kid'] [data-slot='field']:has(> [data-slot='switch']) {
+  column-gap: var(--space-related);
+}
+[data-density='kid'] [data-slot='field-content'] {
+  gap: var(--space-1);
 }
 
 @layer base {

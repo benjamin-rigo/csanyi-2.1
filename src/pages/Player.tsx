@@ -1,18 +1,21 @@
 import type React from 'react';
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { Button, LinkButton } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Field, FieldContent, FieldDescription, FieldLabel } from '@/components/ui/field';
 import { cn } from '@/lib/utils';
 import { useFocusRing } from 'react-aria';
-import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogTitle } from '@/components/ui/dialog';
+import { badgeVariants } from '@/components/ui/badge';
+import { Alert, AlertTitle } from '@/components/ui/alert';
 import { useSharedProject, type Config, type Gallery, type Point, type Project, type SoundField } from '../lib/data';
 import { articleFor, fromSuffix, t, tList } from '../lib/i18n';
 import { detectPlatform } from '../lib/device';
 import { layerVoices, preload, SceneAudio } from '../lib/audio';
 import { distanceToEdge, edgeGain, inShape, shapePath } from '../lib/geometry';
 import { Icon } from '../components/Icon';
+import { textVariants } from '@/components/ui/typography';
 import { LAST_TOPIC_KEY, topicsOf } from './Home';
 
 const DESCRIPTIONS_KEY = 'szinhang.descriptions';
@@ -73,6 +76,19 @@ export function Player({ gallery, config }: { gallery: Gallery; config: Config }
 
 type Phase = 'intro' | 'explore' | 'end';
 
+// Széles képernyő (Tailwind lg, 64rem): itt fér el a kép mellett a Kép infó panel.
+const WIDE_QUERY = '(min-width: 64rem)';
+function useWide() {
+  return useSyncExternalStore(
+    (cb) => {
+      const m = window.matchMedia(WIDE_QUERY);
+      m.addEventListener('change', cb);
+      return () => m.removeEventListener('change', cb);
+    },
+    () => window.matchMedia(WIDE_QUERY).matches,
+  );
+}
+
 /** A hangmező „legmélyebb” pontja (a széltől legtávolabbi belső pont): itt a hang teljes erővel szól. */
 function insidePoint(field: SoundField): Point {
   const pts = field.polygons.flat();
@@ -114,6 +130,7 @@ function PlayerScene({
 }) {
   const v = config.viewer;
   const platform = detectPlatform();
+  const wide = useWide();
   const imgW = project.image.width ?? 4;
   const imgH = project.image.height ?? 3;
   const headingId = useId();
@@ -237,6 +254,16 @@ function PlayerScene({
     if (phase === 'explore') stageRef.current?.focus();
   }, [phase]);
 
+  // Nyitott ablaknál az Esc a témákhoz visz (döntésnapló: Esc vissza a témákhoz).
+  useEffect(() => {
+    if (phase === 'explore') return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onBack();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [phase, onBack]);
+
   // Emlékeztető, ha a gyerek nem talál hangot; legfeljebb kétszer, az első találat után soha.
   useEffect(() => {
     if (phase !== 'explore') return;
@@ -345,10 +372,91 @@ function PlayerScene({
     : t('player.soundsCount', { count: project.fields.length });
   const fingerR = Math.min(imgW, imgH) * 0.03;
 
+  const open = phase !== 'explore';
+  const describedBy = phase === 'end' ? bodyId : `${headingId}-meta ${bodyId}`;
+  const infoTitle = phase === 'end' ? t('player.endTitle') : project.title;
+  // Tagolás: cím és helyzet; a kép (leírás, hangok); az útmutató a billentyűkkel; a beállítás. Csoportok között group, csoporton belül tight.
+  const infoContent = (title: React.ReactNode) => (
+    <div className="flex flex-col gap-related">
+      <div className="flex flex-col gap-tight">
+        {title}
+        {phase !== 'end' && (
+          <p id={`${headingId}-meta`} className="text-muted-foreground">
+            {[project.author && t('player.by', { author: project.author }), `${topicLabel}, ${t('player.positionLong', { n: index + 1, total, article: articleFor(total), suffix: fromSuffix(total) })}`]
+              .filter(Boolean)
+              .join(', ')}
+          </p>
+        )}
+      </div>
+      {phase === 'end' ? (
+        <p id={bodyId}>{t('player.endText', { topic: topicLabel })}</p>
+      ) : (
+        <>
+          <div id={bodyId} className="flex flex-col gap-tight">
+            {project.shortDescription && <p>{project.shortDescription}</p>}
+            <p>{soundsText}</p>
+          </div>
+          {showHow && (
+            // Az útmutató külön dobozban, hogy elváljon a kép leírásától. role="note": a felolvasó a sorában olvassa, nem szakít félbe.
+            <Alert size="lg" role="note" aria-labelledby={`${headingId}-how`}>
+              <AlertTitle id={`${headingId}-how`} className="font-semibold">{t('player.howToTitle')}</AlertTitle>
+              <p>{t(`player.howTo.${platform}`)}</p>
+              {platform === 'desktop' && (
+                <dl className="mt-tight flex flex-wrap gap-x-related gap-y-tight text-sm">
+                  {tList<{ key: string; text: string }>('player.keys').map((k) => (
+                    <div key={k.key} className="flex items-center gap-tight">
+                      <dt>
+                        <kbd className={badgeVariants({ variant: 'key' })}>{k.key}</kbd>
+                      </dt>
+                      <dd>{k.text}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </Alert>
+          )}
+          <Field orientation="horizontal">
+            <Switch id={`${headingId}-desc`} isSelected={descriptions} onChange={toggleDescriptions} aria-describedby={`${headingId}-desc-help`} />
+            <FieldContent>
+              <FieldLabel htmlFor={`${headingId}-desc`}>{t('player.descriptions')}</FieldLabel>
+              <FieldDescription id={`${headingId}-desc-help`}>{t('player.descriptionsHelp')}</FieldDescription>
+            </FieldContent>
+          </Field>
+        </>
+      )}
+    </div>
+  );
+  // A gombok közvetlenül a tartalom alatt: elöl a fő gomb teljes szélességben, alatta a két mellékes lépés egyforma szélesen.
+  const infoActions =
+    phase === 'end' ? (
+      <div className="flex flex-col gap-related">
+        <Button onPress={onRestart} autoFocus>
+          {t('player.restart')}
+        </Button>
+        <Button variant="outline" onPress={onBack}>
+          {t('player.backToTopics')}
+        </Button>
+      </div>
+    ) : (
+      <div className="flex flex-col gap-related">
+        <Button onPress={start} autoFocus>
+          {t('player.start')}
+        </Button>
+        <div className="grid grid-cols-2 gap-related">
+          <Button variant="outline" onPress={onBack}>
+            {t('player.backToTopics')}
+          </Button>
+          <Button variant="outline" isDisabled={!onNext} onPress={next}>
+            {t('player.nextImage')}
+          </Button>
+        </div>
+      </div>
+    );
+
   return (
     // Rács három sorral (fejléc, kép, gombsor). A kép érintőfelülete mindhárom sort kitölti, a fejléc és a gombsor felette van:
     // így a gyerek a készülék széléig keres, a gombok pedig minden képnél ugyanott vannak (a képernyőhöz igazodnak, nem a képhez).
-    <div data-density="kid" className="player dark grid h-dvh grid-rows-[auto_1fr_auto] overflow-hidden bg-background text-foreground" style={{ '--ratio': `${imgW} / ${imgH}` } as React.CSSProperties}>
+    <div data-density="kid" className={cn('player dark grid h-dvh grid-rows-[auto_1fr_auto] overflow-hidden bg-background text-foreground', wide && open && 'grid-cols-[1fr_var(--player-panel-w)]')} style={{ '--ratio': `${imgW} / ${imgH}` } as React.CSSProperties}>
       <header className="pointer-events-none z-10 col-start-1 row-start-1 mx-auto flex w-full max-w-3xl flex-wrap items-center gap-4 p-4 *:pointer-events-auto">
         <Button variant="outline" onPress={onBack}>
           <Icon name="back" data-icon="inline-start" />
@@ -382,7 +490,7 @@ function PlayerScene({
           if (p) touchAt(p[0], p[1]);
         }}
         onPointerLeave={(e) => e.pointerType === 'mouse' && release()}
-        onClick={() => phase === 'explore' && replay()}
+        onClick={() => (phase === 'explore' ? replay() : wide && phase === 'intro' && start())}
       >
         <div className="player-fit">
         <div ref={frameRef} className="player-frame">
@@ -403,7 +511,7 @@ function PlayerScene({
       </div>
 
       {/* Telefonon két sor (fent A képről, alatta Előző és Következő), hogy minden felirat elférjen; szélesebben egy sor. */}
-      <nav className="pointer-events-none z-10 col-start-1 row-start-3 mx-auto grid w-full max-w-3xl grid-cols-2 gap-2 p-4 *:pointer-events-auto sm:grid-cols-3" aria-label={topicLabel}>
+      <nav hidden={wide && open} className="pointer-events-none z-10 col-start-1 row-start-3 mx-auto grid w-full max-w-3xl grid-cols-2 gap-2 p-4 *:pointer-events-auto sm:grid-cols-3" aria-label={topicLabel}>
         <Button variant="outline" isDisabled={!onPrev} onPress={onPrev}>
           {t('player.prev')}
         </Button>
@@ -419,90 +527,39 @@ function PlayerScene({
         {live}
       </p>
 
-      {/* A képről ablak: felolvasóval ezt hallja, felolvasó nélkül ezt látja; innen indul a felfedezés. */}
-      <Dialog
-        isOpen={phase !== 'explore'}
-        onOpenChange={(open) => !open && onBack()}
-        showCloseButton={false}
-        size="lg"
-        className="dark"
-        aria-labelledby={headingId}
-        aria-describedby={phase === 'end' ? bodyId : `${headingId}-meta ${bodyId}`}
-      >
-        {phase === 'end' ? (
-          <>
-            <DialogHeader>
-              <DialogTitle id={headingId}>
-                {t('player.endTitle')}
-              </DialogTitle>
-              <DialogDescription id={bodyId}>
-                {t('player.endText', { topic: topicLabel })}
-              </DialogDescription>
-            </DialogHeader>
-            <DialogFooter className="grid grid-cols-1 md:grid-cols-2">
-              <Button variant="outline" size="lg" onPress={onBack}>
-                {t('player.backToTopics')}
-              </Button>
-              <Button size="lg" onPress={onRestart} autoFocus>
-                {t('player.restart')}
-              </Button>
-            </DialogFooter>
-          </>
-        ) : (
-          <>
-            <DialogHeader>
-              <DialogTitle id={headingId}>{project.title}</DialogTitle>
-              {/* Egy halk sor a cím alatt: ki készítette, hol tartunk. A felolvasó vesszővel tagolva hallja. */}
-              <DialogDescription id={`${headingId}-meta`}>
-                {[project.author && t('player.by', { author: project.author }), `${topicLabel}, ${t('player.positionLong', { n: index + 1, total, article: articleFor(total), suffix: fromSuffix(total) })}`]
-                  .filter(Boolean)
-                  .join(', ')}
-              </DialogDescription>
-            </DialogHeader>
-            {/* Tagolás: a kép (leírás, hangok) szorosan együtt; alatta az irányítás külön dobozban; végül a beállítás. */}
-            <div id={bodyId} className="flex flex-col gap-6">
-              <div className="flex flex-col gap-2">
-                {project.shortDescription && <p>{project.shortDescription}</p>}
-                <p>{soundsText}</p>
-              </div>
-              {showHow && (
-                <div className="flex flex-col gap-4 rounded-md bg-secondary p-4">
-                  <p>{t(`player.howTo.${platform}`)}</p>
-                  {platform === 'desktop' && (
-                    <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
-                      {tList<{ key: string; text: string }>('player.keys').map((k) => (
-                        <div key={k.key} className="contents">
-                          <dt className="font-semibold">{k.key}</dt>
-                          <dd>{k.text}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  )}
-                </div>
-              )}
-            </div>
-            <Field orientation="horizontal">
-              <Switch id={`${headingId}-desc`} isSelected={descriptions} onChange={toggleDescriptions} aria-describedby={`${headingId}-desc-help`} />
-              <FieldContent>
-                <FieldLabel htmlFor={`${headingId}-desc`}>{t('player.descriptions')}</FieldLabel>
-                <FieldDescription id={`${headingId}-desc-help`}>{t('player.descriptionsHelp')}</FieldDescription>
-              </FieldContent>
-            </Field>
-            {/* Széles ablakban három egyforma oszlop; ha nem férne el, egymás alatt, ebben a sorrendben. */}
-            <DialogFooter className="grid grid-cols-1 md:grid-cols-3">
-              <Button variant="outline" size="lg" onPress={onBack}>
-                {t('player.backToTopics')}
-              </Button>
-              <Button size="lg" onPress={start} autoFocus>
-                {t('player.start')}
-              </Button>
-              <Button variant="outline" size="lg" isDisabled={!onNext} onPress={next}>
-                {t('player.nextImage')}
-              </Button>
-            </DialogFooter>
-          </>
-        )}
-      </Dialog>
+      {/* A képről: felolvasóval ezt hallja, felolvasó nélkül ezt látja; innen indul a felfedezés.
+          Széles képernyőn jobb oldali panel teljes magasságban (a kép mellette, élesen, nem mosódik el),
+          keskenyebben középre tett ablak. A tartalom és a sorrend mindkettőben ugyanaz (döntésnapló, Kép infó). */}
+      {wide ? (
+        open && (
+          <aside
+            role="dialog"
+            aria-labelledby={headingId}
+            aria-describedby={describedBy}
+            className="col-start-2 row-span-full flex min-h-0 flex-col justify-center gap-related overflow-y-auto rounded-s-3xl bg-popover p-related text-body text-popover-foreground"
+          >
+            {infoContent(<h2 id={headingId} className={textVariants({ role: 'title' })}>{infoTitle}</h2>)}
+            {infoActions}
+          </aside>
+        )
+      ) : (
+        <Dialog
+          isOpen={open}
+          // Az ablak mellé kattintás (vagy érintés) a képre visz: elindítja a felfedezést. Az Esc külön, a témákhoz vezet.
+          onOpenChange={(o) => !o && (phase === 'end' ? onBack() : start())}
+          isKeyboardDismissDisabled
+          showCloseButton={false}
+          size="lg"
+          className="dark"
+          // Az ablak a lapozón kívül (portálban) jelenik meg: a gyerek-sűrűséget (betű, kapcsoló, gombok) itt is meg kell adni.
+          data-density="kid"
+          aria-labelledby={headingId}
+          aria-describedby={describedBy}
+        >
+          {infoContent(<DialogTitle id={headingId} className={textVariants({ role: 'title' })}>{infoTitle}</DialogTitle>)}
+          {infoActions}
+        </Dialog>
+      )}
     </div>
   );
 }

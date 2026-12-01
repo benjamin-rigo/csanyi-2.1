@@ -51,8 +51,9 @@
     "by": "{author} képe",
     "soundsList": "{count} hangot találsz rajta: {names}.",
     "soundsCount": "{count} hangot találsz rajta.",
+    "howToTitle": "Így működik",
     "howTo": {
-      "desktop": "Indítsd el a felfedezést. Mozogj a képen a nyilakkal vagy az egérrel, és ahol hang van, ott megszólal.",
+      "desktop": "Indítsd el a felfedezést. Mozogj a képen a nyilakkal vagy az egérrel, és ahol hang van, ott megszólal. Ha felolvasót használsz, hagyd bekapcsolva: a Tab a hangokra ugrik, és elmondja, mi szól rajtuk.",
       "ios": "Indítsd el a felfedezést, és húzd lassan az ujjad a képen. Ahol hang van, ott megszólal. Ha felolvasót használsz, előbb kapcsold ki: nyomd meg háromszor az oldalsó gombot.",
       "android": "Indítsd el a felfedezést, és húzd lassan az ujjad a képen. Ahol hang van, ott megszólal. Ha felolvasót használsz, előbb kapcsold ki."
     },

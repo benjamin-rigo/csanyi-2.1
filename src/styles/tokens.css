@@ -66,6 +66,9 @@
   /* Hero parallax: ennyit csúszik le a kép, amíg egy képernyőnyit görgetünk (a tartalom 100vh-t, a kép 85vh-t halad). */
   --hero-parallax-shift: 15vh;
 
+  /* Lapozó: a Kép infó panel szélessége széles képernyőn (a kép mellette marad). */
+  --player-panel-w: 30rem;
+
   /* Térköz-szerepek (2026-12-01): az oldalakon csak ezek szerepelnek (gap-related, mt-group, py-section, px-page).
      Minden szint legalább másfélszerese az előzőnek, így a közelség mutatja, mi tartozik össze.
      tight: egy elemen belül · related: egy csoport tagjai · group: csoportok egy szakaszon belül, és a sáv széle, ahol a háttérszín vált ·
