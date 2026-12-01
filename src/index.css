@@ -297,20 +297,6 @@ body {
   background: radial-gradient(circle closest-side, var(--hs-fg) 30%, transparent);
 }
 
-.canvas-hint {
-  margin: 0;
-  /* Két sornyi hely mindig foglalt: eszközváltáskor a súgó hossza változik, a rajzterület nem ugrik. */
-  min-height: calc(2em * var(--leading-body));
-  align-content: flex-start;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  column-gap: var(--space-4);
-  font-size: var(--text-sm);
-  color: var(--hs-muted);
-  text-align: center;
-}
-
 .canvas-hint-zoom {
   font-size: var(--text-sm);
 }
@@ -397,12 +383,10 @@ body {
   stroke-width: var(--field-line-w);
 }
 
-.draw-field.is-selected .draw-field-halo {
-  stroke-width: calc(var(--field-line-w-selected) + 2 * var(--field-halo-w));
-}
-
+/* Egy hangmező szerkesztésekor nincs körvonal: csak a kitöltés mutatja, mit festettél (a vonal a festést takarná). */
+.draw-field.is-selected .draw-field-halo,
 .draw-field.is-selected .draw-field-line {
-  stroke-width: var(--field-line-w-selected);
+  display: none;
 }
 
 .draw-field .draw-field-base {

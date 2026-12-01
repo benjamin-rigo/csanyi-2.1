@@ -37,17 +37,16 @@
   --field-color-7: #ea580c;
   --field-color-8: #dc2626;
   /* Hangmező a rajzon: egyenletes alap az egész alakon + lágy szélű réteg rajta; a kijelölt erősebb.
-     A két réteg együtt ≈ 30%, a kijelölt ≈ 50%: a kép átlátszik. Az alakot a körvonal adja (színes vonal fehér kísérővel,
+     A két réteg együtt ≈ 30%, a szerkesztett ≈ 65% (körvonal nélkül, ezért erősebb): a kép átlátszik. Az alakot a körvonal adja (színes vonal fehér kísérővel,
      WCAG 1.4.11: a fehér a sötét, a színes a világos képrészen ad 3:1-et). */
   --field-base-alpha: 10%;
   /* A kép a szerkesztőben is teljes erővel látszik (a halvány kitöltés mellett nem kell halványítani). */
   --editor-image-opacity: 1;
   --field-fill-alpha: 22%;
-  --field-base-alpha-selected: 20%;
-  --field-fill-alpha-selected: 38%;
+  --field-base-alpha-selected: 30%;
+  --field-fill-alpha-selected: 50%;
   /* Körvonal: a képernyőn mindig ennyi, nagyítástól függetlenül; a kísérő mindkét oldalon kilóg. */
   --field-line-w: 2px;
-  --field-line-w-selected: 4px;
   --field-halo-w: 2px;
   --field-halo: #ffffff;
 

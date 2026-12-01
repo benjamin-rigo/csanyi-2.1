@@ -1,3 +1,4 @@
+import { useDarkMode } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 import { textVariants } from '@/components/ui/typography';
 import { FieldDescription } from '@/components/ui/field';
@@ -75,6 +76,7 @@ import { useSession } from '../../lib/supabase';
 type LayerTarget = 'background' | string;
 
 export function Editor({ config, projectId }: { config: Config; projectId?: string }) {
+  useDarkMode();
   const params = useParams();
   const id = projectId ?? params.id;
   const [onboarding, reloadOnboarding] = useOnboarding();
@@ -700,7 +702,9 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
               </Button>
             </div>
           </Toolbar>
-          <p className="canvas-hint" hidden={readOnly}>
+          {/* A rajzterület fölötti súgó csak a felolvasónak szól (az eszköz-súgót és a billentyűket felolvassa): látva összezavart,
+              és hosszának változása ugráltatta a képet. A látó pedagógust az onboarding-túra vezeti végig. */}
+          <p className="sr-only" hidden={readOnly}>
             {tool === 'points' ? (
               <span id="points-help">{t('teacher.editor.points.hint')}</span>
             ) : selectedField ? (
