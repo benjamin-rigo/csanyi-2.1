@@ -677,7 +677,7 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
                 isDisabled={view.zoom <= config.editor.zoomMin}
                 onPress={() => zoomBy(1 / config.editor.zoomStep)}
               >
-                <Icon name="minus" data-icon="inline-end" />
+                <Icon name="zoomOut" />
               </Button>
               <Button
                 size="icon"
@@ -686,7 +686,7 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
                 isDisabled={view.zoom >= config.editor.zoomMax}
                 onPress={() => zoomBy(config.editor.zoomStep)}
               >
-                <Icon name="plus" data-icon="inline-end" />
+                <Icon name="zoomIn" />
               </Button>
             </div>
             <Separator orientation="vertical" />

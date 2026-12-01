@@ -419,7 +419,7 @@ export function DrawingCanvas({
             </defs>
             {fields.map((f, i) =>
               painting && f.id === selectedId ? null : (
-                // Körvonal nincs (döntésnapló, 2026-11-18): a kijelölt hangmező erősebb kitöltést kap, a többi halványabbat.
+                // Kitöltés és körvonal (döntésnapló, 2026-12-01): a kijelölt hangmező erősebb kitöltést és vastagabb vonalat kap.
                 <g
                   key={f.id}
                   className={`draw-field${f.id === selectedId ? ' is-selected' : ''}`}
@@ -433,6 +433,9 @@ export function DrawingCanvas({
                     className="draw-field-fill"
                     filter={f.softness > 0 ? `url(#soft-${f.id})` : undefined}
                   />
+                  {/* Körvonal: fehér kísérő alul, rajta a hangmező színe (bármilyen képen kivehető). */}
+                  <path d={shapePath(f.polygons)} fillRule="evenodd" className="draw-field-halo" />
+                  <path d={shapePath(f.polygons)} fillRule="evenodd" className="draw-field-line" />
                 </g>
               ),
             )}

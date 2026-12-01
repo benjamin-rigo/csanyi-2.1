@@ -379,7 +379,32 @@ body {
   visibility: hidden;
 }
 
-/* Hangmező a rajzon: csak kitöltés, körvonal nélkül (döntésnapló, 2026-11-18); a kijelölt, amin dolgozol, erősebb. */
+/* Hangmező a rajzon: halvány kitöltés + színes körvonal fehér kísérővel (döntésnapló, 2026-12-01); a kijelölt erősebb, vastagabb vonallal. */
+.draw-field .draw-field-halo,
+.draw-field .draw-field-line {
+  fill: none;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.draw-field .draw-field-halo {
+  stroke: var(--field-halo);
+  stroke-width: calc(var(--field-line-w) + 2 * var(--field-halo-w));
+}
+
+.draw-field .draw-field-line {
+  stroke: var(--c);
+  stroke-width: var(--field-line-w);
+}
+
+.draw-field.is-selected .draw-field-halo {
+  stroke-width: calc(var(--field-line-w-selected) + 2 * var(--field-halo-w));
+}
+
+.draw-field.is-selected .draw-field-line {
+  stroke-width: var(--field-line-w-selected);
+}
+
 .draw-field .draw-field-base {
   fill: color-mix(in srgb, var(--c) var(--field-base-alpha), transparent);
 }
