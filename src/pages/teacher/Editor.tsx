@@ -587,6 +587,7 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
         )}
         <main className="@container col-start-1 row-start-2 flex min-h-0 min-w-0 flex-col items-center gap-4 p-4 lg:p-6">
           <Toolbar aria-label={t('teacher.editor.toolbarLabel')} className="draw-toolbar">
+            {/* Ahol a felirat elrejtőzik (keskeny rajzterület), ugyanott kör alakú lesz a gomb: ikon-gombként koncentrikus a sáv ívével. */}
             <ToggleGroup
               aria-label={t('teacher.editor.toolbarLabel')}
               selectionMode="single"
@@ -596,15 +597,15 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
               onSelectionChange={(keys) => setTool([...keys][0] as Tool)}
               isDisabled={readOnly}
             >
-              <ToggleGroupItem id="brush" aria-label={t('teacher.editor.brush')}>
+              <ToggleGroupItem id="brush" className="@max-[47.5rem]:aspect-square @max-[47.5rem]:px-0!" aria-label={t('teacher.editor.brush')}>
                 <Icon name="brush" data-icon="inline-start" />
                 <span className="@max-[47.5rem]:sr-only">{t('teacher.editor.brush')}</span>
               </ToggleGroupItem>
-              <ToggleGroupItem id="eraser" aria-label={t('teacher.editor.eraser')}>
+              <ToggleGroupItem id="eraser" className="@max-[47.5rem]:aspect-square @max-[47.5rem]:px-0!" aria-label={t('teacher.editor.eraser')}>
                 <Icon name="eraser" data-icon="inline-start" />
                 <span className="@max-[47.5rem]:sr-only">{t('teacher.editor.eraser')}</span>
               </ToggleGroupItem>
-              <ToggleGroupItem id="points" aria-label={t('teacher.editor.points.tool')}>
+              <ToggleGroupItem id="points" className="@max-[47.5rem]:aspect-square @max-[47.5rem]:px-0!" aria-label={t('teacher.editor.points.tool')}>
                 <Icon name="points" data-icon="inline-start" />
                 <span className="@max-[47.5rem]:sr-only">{t('teacher.editor.points.tool')}</span>
               </ToggleGroupItem>

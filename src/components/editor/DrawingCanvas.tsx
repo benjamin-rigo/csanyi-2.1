@@ -360,8 +360,8 @@ export function DrawingCanvas({
     if (!painting || !maskRef.current) return;
     const click = start.current && !start.current.moved;
     start.current = null;
-    // Kattintás egy másik hangmezőre: kijelölés, nem festés.
-    const hit = click ? hitField(e) : undefined;
+    // Áttekintésben kattintás egy hangmezőre: kijelölés, nem festés. Szerkesztés közben a többi rejtve, a kattintás fest.
+    const hit = click && !selectedId ? hitField(e) : undefined;
     const polygons = hit && hit.id !== selectedId ? null : trace(maskRef.current);
     maskRef.current = null;
     last.current = null;
@@ -418,7 +418,8 @@ export function DrawingCanvas({
               })}
             </defs>
             {fields.map((f, i) =>
-              painting && f.id === selectedId ? null : (
+              // Egy hangmező szerkesztésekor csak az látszik (a többi zavarna); áttekintésben mind.
+              (painting && f.id === selectedId) || (selectedId && f.id !== selectedId) ? null : (
                 // Kitöltés és körvonal (döntésnapló, 2026-12-01): a kijelölt hangmező erősebb kitöltést és vastagabb vonalat kap.
                 <g
                   key={f.id}
