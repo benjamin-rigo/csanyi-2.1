@@ -1,3 +1,4 @@
+import { FieldDescription } from '@/components/ui/field';
 import { useState } from 'react';
 import { CircleAlert } from 'lucide-react';
 import { Alert, AlertTitle } from '@/components/ui/alert';
@@ -40,7 +41,7 @@ export function OnboardingPanel({
       <div className="onboarding-head">
         <div className="onboarding-head-row">
           <Badge variant="secondary">{t('teacher.onboarding.label')}</Badge>
-          <span className="panel-help">
+          <span className="text-sm text-muted-foreground">
             {done ? t('teacher.onboarding.progress', { done, total: steps.length }) : t('teacher.onboarding.stepsCount', { total: steps.length })}
           </span>
         </div>
@@ -94,7 +95,7 @@ export function OnboardingPanel({
                             ))}
                           </ul>
                         )}
-                        {step.hint && <p className="panel-help">{step.hint}</p>}
+                        {step.hint && <FieldDescription>{step.hint}</FieldDescription>}
                       </div>
                       <Button
                         variant="ghost"
@@ -105,13 +106,13 @@ export function OnboardingPanel({
                         onPress={() => setMore((m) => !m)}
                       >
                         {more ? t('teacher.onboarding.less') : t('teacher.onboarding.more')}
-                        <Icon name="chevron" />
+                        <Icon name="chevron" data-icon="inline-end" />
                       </Button>
                       {mode === 'sample' && onStart && (
                         <Button size="sm" onPress={onStart} isDisabled={starting}>
                           {starting && <Spinner data-icon="inline-start" />}
                           {t('teacher.onboarding.start')}
-                          <Icon name="forward" />
+                          <Icon name="forward" data-icon="inline-end" />
                         </Button>
                       )}
                       {startError && (
@@ -133,7 +134,7 @@ export function OnboardingPanel({
         <div className="onboarding-foot">
           {mode === 'practice' && (
             <LinkButton href="/minta" variant="outline" size="sm">
-              <Icon name="eye" />
+              <Icon name="eye" data-icon="inline-start" />
               {t('teacher.onboarding.openSample')}
             </LinkButton>
           )}

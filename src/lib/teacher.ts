@@ -22,7 +22,8 @@ export interface Profile {
 
 /** A bejelentkezett pedagógus profilja (név a Fiók beállításából). */
 /** Az utolsó ismert profil: oldalváltáskor az oldalsáv alja nem villan, amíg az új lekérés tart. */
-let knownProfile: Profile | null = null;
+// A munkamenet idejére megjegyezve: oldalfrissítéskor sem ugrik a menü.
+let knownProfile: Profile | null = JSON.parse(sessionStorage.getItem('szinhang.profile') ?? 'null');
 
 export function useProfile(): Profile | null {
   const session = useSession();
@@ -40,6 +41,7 @@ export function useProfile(): Profile | null {
       .then(({ data }) => {
         if (!data) return;
         knownProfile = { ...data, email };
+        sessionStorage.setItem('szinhang.profile', JSON.stringify(knownProfile));
         if (alive) setProfile(knownProfile);
       });
     return () => {

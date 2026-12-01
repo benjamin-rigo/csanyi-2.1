@@ -1,5 +1,5 @@
+import { TextLink } from '@/components/ui/text-link';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Link as AriaLink } from 'react-aria-components';
 import { CircleAlert } from 'lucide-react';
 import {
   AlertDialog,
@@ -279,7 +279,7 @@ export function GalleryAdminPanel() {
             <DialogHeader>
               <DialogTitle>{t('admin.categoriesTitle', { title: title(dialog.project) })}</DialogTitle>
             </DialogHeader>
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-4">
               <FieldLabel id="admin-categories-label">{t('teacher.editor.project.themes')}</FieldLabel>
               <ToggleGroup
                 aria-labelledby="admin-categories-label"
@@ -352,15 +352,14 @@ function AdminTile({
         <CardHeader>
           <CardTitle>
             <h3>
-              <AriaLink
+              <TextLink
                 href={`/kep/${project.id}`}
                 target="_blank"
                 rel="noreferrer"
-                className="rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-4 focus-visible:ring-ring/25"
               >
                 {title}
                 <span className="sr-only"> {t('teacher.nav.newTab')}</span>
-              </AriaLink>
+              </TextLink>
             </h3>
           </CardTitle>
           <CardDescription>

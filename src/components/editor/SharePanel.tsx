@@ -1,3 +1,5 @@
+import { FieldError } from '@/components/ui/field';
+import { cn } from '@/lib/utils';
 import { useState, type CSSProperties } from 'react';
 import { CircleAlert, Info } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -40,6 +42,9 @@ export function SharePanel({
 }) {
   const [copied, setCopied] = useState(false);
   const missing = projectMissing(project);
+  // Hangmező felvett leírás nélkül nem osztható meg linkkel sem: felolvasó nélkül ez szól (gépi hang nincs).
+  const noVoice = missing.some((m) => m.kind === 'fieldDescriptionSound');
+  const blocked = (value: string) => (value === 'gallery' && missing.length > 0) || (value === 'link' && noVoice);
   const url = shareUrl(project.id);
   const projectItems = missing.filter((m) => m.kind === 'image' || m.kind === 'title' || m.kind === 'shortDescription');
   const soundItems = missing.filter((m) => m.kind === 'background' || m.kind === 'fields');
@@ -59,19 +64,19 @@ export function SharePanel({
   }
 
   return (
-    <fieldset disabled={readOnly} className="plain-fieldset panel-sections">
+    <fieldset disabled={readOnly} className="m-0 flex min-w-0 flex-col gap-8 border-0 p-0 pt-4">
       <RadioGroup value={project.visibility === 'review' ? 'gallery' : project.visibility} onChange={(v) => onVisibility(v as Visibility)} className="share-options">
         <Label>{t('teacher.editor.share.title')}</Label>
         {OPTIONS.map(({ value, icon }) => (
-          // A galéria letiltva látszik, amíg valami hiányzik (döntésnapló); a hiányzó tételek alatta.
-          <div key={value} className="flex items-start gap-3">
+          // A galéria letiltva látszik, amíg valami hiányzik; a link, amíg felvett leírás hiányzik. A hiányzó tételek alatta.
+          <div key={value} className="flex items-start gap-4">
             <RadioGroupItem
               value={value}
-              isDisabled={value === 'gallery' && missing.length > 0}
+              isDisabled={blocked(value)}
               aria-labelledby={`share-${value}`}
-              aria-describedby={[`share-${value}-help`, value === 'gallery' && missing.length > 0 ? 'share-missing' : ''].filter(Boolean).join(' ')}
+              aria-describedby={[`share-${value}-help`, blocked(value) ? 'share-missing' : ''].filter(Boolean).join(' ')}
             />
-            <div className="flex flex-col gap-1">
+            <div className={cn('flex flex-col gap-1', blocked(value) && 'opacity-50')}>
               <span id={`share-${value}`} className="flex items-center gap-2 font-medium">
                 <Icon name={icon} />
                 {t(`teacher.editor.share.${value}`)}
@@ -107,13 +112,13 @@ export function SharePanel({
       {missing.length > 0 && (
         <Alert role="status" id="share-missing">
           <CircleAlert />
-          <AlertTitle>{t('teacher.editor.share.notReady')}</AlertTitle>
+          <AlertTitle>{t(noVoice ? 'teacher.editor.share.notReadyLink' : 'teacher.editor.share.notReady')}</AlertTitle>
           <AlertDescription>
             {/* Fülek szerint csoportosítva, hangmezőnként egy sor: mi hiányzik belőle (ne ismétlődjön ugyanaz a név). */}
             {projectItems.length > 0 && (
-              <div className="missing-group">
-                <p className="missing-group-title">{t('teacher.editor.share.groupProject')}</p>
-                <ul className="missing-list">
+              <div className="mt-4 flex flex-col gap-2">
+                <p className="text-sm font-semibold">{t('teacher.editor.share.groupProject')}</p>
+                <ul className="flex flex-col gap-2">
                   {projectItems.map((m) => (
                     <li key={m.kind}>
                       <TextLink onPress={() => onGoToMissing(m)}>{t(`teacher.editor.share.missing.${m.kind}`)}</TextLink>
@@ -123,22 +128,22 @@ export function SharePanel({
               </div>
             )}
             {(soundItems.length > 0 || byField.length > 0) && (
-              <div className="missing-group">
-                <p className="missing-group-title">{t('teacher.editor.share.groupSounds')}</p>
-                <ul className="missing-list">
+              <div className="mt-4 flex flex-col gap-2">
+                <p className="text-sm font-semibold">{t('teacher.editor.share.groupSounds')}</p>
+                <ul className="flex flex-col gap-2">
                   {soundItems.map((m) => (
                     <li key={m.kind}>
                       <TextLink onPress={() => onGoToMissing(m)}>{t(`teacher.editor.share.missing.${m.kind}`)}</TextLink>
                     </li>
                   ))}
                   {byField.map(({ field, index, kinds }) => (
-                    <li key={field.id} className="missing-field">
+                    <li key={field.id} className="flex items-start gap-2">
                       <span className="field-swatch" style={{ '--c': fieldColorVar(index) } as CSSProperties} aria-hidden="true" />
-                      <span className="missing-field-text">
+                      <span className="flex flex-col">
                         <TextLink onPress={() => onGoToMissing({ kind: kinds[0], fieldId: field.id })}>
                           {field.name.trim() || t('teacher.editor.share.untitledField', { n: index + 1 })}
                         </TextLink>
-                        <span className="panel-help">
+                        <span className="text-sm text-muted-foreground">
                           {t('teacher.editor.share.fieldMissing', { items: kinds.map((k) => t(`teacher.editor.share.missing.${k}`)).join(', ') })}
                         </span>
                       </span>
@@ -152,12 +157,12 @@ export function SharePanel({
       )}
 
       {error && (
-        <p className="field-error-text" role="alert">
+        <FieldError>
           {t('teacher.editor.share.saveError')}
-        </p>
+        </FieldError>
       )}
 
-      <div className="panel-field">
+      <div className="flex flex-col gap-2">
         <TextInputField
           label={t('teacher.editor.share.linkLabel')}
           value={url}

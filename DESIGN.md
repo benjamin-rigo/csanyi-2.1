@@ -1,127 +1,273 @@
 ---
 name: Színhang 2.1
-description: Képek, amelyek megszólalnak. shadcn/ui (aria-nova, React Aria) krém–fekete arculattal; a téma az egyetlen forrás, a komponensek csak ezt követik.
+description: Képek, amelyek megszólalnak. shadcn/ui (aria-nova, React Aria) krém–zöld témával; a téma és a komponensek cva-változatai az egyetlen forrás.
 colors:
-  background: "#ede6df"        # krém: oldal, rajzterület
-  foreground: "#111111"        # szöveg és ikon; krémen 15,27:1
-  card: "#f6f1ec"              # világos felület: panel, kártya, ablak, lenyíló
+  background: "#ede6df"
+  foreground: "#111111"
+  card: "#f6f1ec"
   popover: "#f6f1ec"
-  primary: "#111111"           # művelet ÉS kiválasztás (fekete pill)
-  primary-foreground: "#ede6df" # 15,27:1
-  muted: "rgb(17 17 17 / 0.06)" # lágy felület: sáv, rámutatás, beágyazott doboz, állapotcímke
-  muted-foreground: "#5a524c"  # halvány szöveg: kártyán 6,81:1, krémen 6,19:1, lágy felületen 5,48:1 (krémen) / 6,04:1 (kártyán)
-  secondary: "rgb(17 17 17 / 0.06)"
-  accent: "rgb(17 17 17 / 0.06)" # shadcn szerep: rámutatás, menü kiemelés (nem márkaszín)
-  border: "rgb(17 17 17 / 0.10)" # csak szerkezeti határ (fejléc, panel), elemen soha
-  input: "#5a524c"             # mező és jelölő kerete, 2 px; kártyán 6,81:1
-  ring: "#111111"
-  destructive: "#b42f17"       # 5%-os piros alapon 4,70:1
-  brand: "#1f4d3a"             # mély zöld: logó, főoldal csempe, zöld szöveg (krémen 7,79:1). Kiválasztásra NEM.
-  sand: "#e2d9cf"              # csak a főoldal csempéje
-  field-color-1..8: "a hangmezők jelölőszínei (tokens.css)"
-  viewer: "#111111 alap, #ede6df szöveg (.dark)"
+  primary: "#1f4d3a"
+  primary-foreground: "#ede6df"
+  secondary: "rgb(31 77 58 / 0.08)"
+  muted: "rgb(31 77 58 / 0.05)"
+  muted-foreground: "#5a524c"
+  accent: "rgb(31 77 58 / 0.08)"
+  border: "rgb(17 17 17 / 0.1)"
+  input: "#5a524c"
+  ring: "#1f4d3a"
+  destructive: "#992510"
+  success: "#2b6b3f"
+  warning: "#8a5a00"
+  info: "#1f4f7a"
+  sand: "#e2d9cf"
+  dark-background: "#111111"
+  dark-card: "#1c1a19"
+  dark-foreground: "#ede6df"
+  dark-muted-foreground: "#b8aea5"
+  dark-brand: "#7fc8a0"
+  dark-destructive: "#ff7a63"
+  field-color-1: "#f59e0b"
+  field-color-2: "#2563eb"
+  field-color-3: "#db2777"
+  field-color-4: "#16a34a"
+  field-color-5: "#7c3aed"
+  field-color-6: "#0d9488"
+  field-color-7: "#ea580c"
+  field-color-8: "#dc2626"
 typography:
-  heading: { fontFamily: "Bricolage Grotesque Variable", weight: 800 }
-  body: { fontFamily: "Source Sans 3 Variable", weight: 400 }
-  scale: { sm: 15px, base: 17px, lg: 19px, xl: 24px, 2xl: 30px, 3xl: 38px }
-  min: 15px
+  display:
+    fontFamily: "Bricolage Grotesque Variable, sans-serif"
+    fontSize: "2.5rem / 4rem (md) / 6rem (lg)"
+    fontWeight: 800
+    lineHeight: 1
+    letterSpacing: "-0.03em"
+  title:
+    fontFamily: "Bricolage Grotesque Variable, sans-serif"
+    fontSize: "2rem / 2.5rem (md)"
+    fontWeight: 800
+    lineHeight: 1.1
+    letterSpacing: "-0.02em"
+  heading:
+    fontFamily: "Bricolage Grotesque Variable, sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 700
+    lineHeight: 1.25
+  subheading:
+    fontFamily: "Source Sans 3 Variable, system-ui, sans-serif"
+    fontSize: "1.125rem"
+    fontWeight: 600
+    lineHeight: 1.3
+  body:
+    fontFamily: "Source Sans 3 Variable, system-ui, sans-serif"
+    fontSize: "1.0625rem (pedagógus) / 1.25rem (gyerek)"
+    fontWeight: 400
+    lineHeight: 1.5
+  label:
+    fontFamily: "Source Sans 3 Variable, system-ui, sans-serif"
+    fontSize: "0.9375rem"
+    fontWeight: 600
+    lineHeight: 1.4
+  meta:
+    fontFamily: "Source Sans 3 Variable, system-ui, sans-serif"
+    fontSize: "0.9375rem"
+    fontWeight: 400
+    lineHeight: 1.4
 rounded:
-  sm: 8px     # belső apró elem: bélyegkép, mezőbe tett gomb, színminta helyett
-  md: 12px    # beágyazott doboz, listasor, figyelmeztetés
-  lg: 12px    # mező, szövegdoboz, lenyíló (shadcn: rounded-lg)
-  xl: 16px    # kártya, ablak (shadcn: rounded-xl)
-  pill: 9999px # minden vezérlő: gomb, fül, eszköz, kapcsoló, címke, csúszka
-controls:
-  sm: 40px    # sávban (fülsor, eszköztár) és a szerkesztő paneljein
-  default: 48px
-  lg: 56px
-  track: 48px # 4 + 40 + 4: a sáv ugyanolyan magas, mint egy alap gomb
-spacing: "Tailwind skála, csak ezek: 0.5 1 2 3 4 5 6 8 10 12 16 24 32 (2–128 px); folyékony clamp() térköz nincs, a nagy szakaszközök lépcsőben (pl. py-16 md:py-24 lg:py-32)"
-focus: "3 px fekete gyűrű, 2 px rés a háttér színével; azonnal jelenik meg (nincs átmenet)"
+  sm: "4px"
+  md: "8px"
+  xl: "16px"
+  3xl: "24px"
+  pill: "9999px"
+spacing:
+  "1": "4px"
+  "2": "8px"
+  "4": "16px"
+  "6": "24px"
+  "8": "32px"
+  "12": "48px"
+  "16": "64px"
+  "24": "96px"
+  "32": "128px"
+components:
+  button-primary:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.primary-foreground}"
+    rounded: "{rounded.pill}"
+    height: "48px (gyerek: 56px)"
+    padding: "0 24px; ikon felől (48-20)/2-2 = 12px"
+  button-outline:
+    backgroundColor: "{colors.background}"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.pill}"
+    height: "48px"
+    padding: "0 22px + 2px keret ({colors.input})"
+  button-sm:
+    rounded: "{rounded.pill}"
+    height: "40px"
+  button-lg:
+    rounded: "{rounded.pill}"
+    height: "56px"
+  input:
+    backgroundColor: "transparent"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.md}"
+    height: "48px"
+    padding: "8px 16px"
+  tab-selected:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.primary}"
+    rounded: "{rounded.pill}"
+    height: "48px"
+  item:
+    backgroundColor: "transparent"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.md}"
+    padding: "8px 16px (sm) / 16px"
+  card:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.card-foreground}"
+    rounded: "{rounded.xl}"
+  dialog-kid:
+    backgroundColor: "{colors.dark-card}"
+    textColor: "{colors.dark-foreground}"
+    rounded: "{rounded.xl}"
+    width: "min(48rem, 100% - 2rem)"
 ---
 
-# Színhang 2.1 design rendszer
+# Design System: Színhang 2.1
 
-> **Állapot (2026-12-01):** a komponensek most a gyári shadcn (aria-nova) változatok, felülírás nélkül; a téma csak a színeket adja, a fő szín (`primary`) a zöld. Az ív- és betűskála a shadcn/Tailwind alapértéke. Az alábbi receptek (méretek, pill, 2 px keret, fekete kiválasztás) a következő hangolási kör céljai, még nincsenek bevezetve; bevezetésük csak a témán és a `cva` változatokon át történhet.
+## Overview
 
-Ez az egyetlen forrás. A shadcn témája (`src/index.css`: `:root`, `.dark`, `@theme inline`) ezt képezi le; a komponensek (`src/components/ui`) csak a `cva` változataikban térnek el a gyáritól, és csak az itt leírt receptek szerint. Új szín, ív, magasság vagy térköz előbb ide kerül, mérve, utána a témába.
+**Creative North Star: „A hallható kép”**
 
-## Alapelv
+A felület visszahúzódik: a főszereplő a kép és a hangja, minden más nyugodt keret körülötte. A főoldal szlogenje („Képek, amelyek megszólalnak.”) a rendszer mértéke: ami nem segíti a kép meghallgatását vagy elkészítését, az halk marad. Két közönségnek szól egy nyelven: vak, gyengénlátó és látó gyerekeknek (gyerek-sűrűség, nagy betű, nagy célterület, sötét lapozó), és pedagógusoknak (pedagógus-sűrűség, ugyanazok az elemek kisebb léptékben).
 
-Két közönség, egy nyelv. Krém alap, fekete szöveg és fekete művelet, nagy betű, nagy célterület, jól látható fókusz. A díszítés helyett a rend: kevés felület, kevés szín, minden érték tokenből.
+A vezérlők **nyugodtak és egyértelműek**: pill alakúak, jól eltalálhatók, kevés díszítéssel, erős és azonnali fókusszal. Az alap a gyári shadcn/ui (aria-nova, React Aria): a rendszer csak a témán (`src/index.css`: `:root`, `.dark`, `@theme inline`, `[data-density]`) és a komponensek `cva`-változatain (`src/components/ui`) keresztül tér el tőle. Oldalon, egyedi példányon méret, szín, ív vagy térköz nem írható felül.
 
-60–30–10: krém felületek 60%, fekete (szöveg, művelet, kiválasztás) 30%, minden más (zöld márka, hangmező-színek, piros hiba) legfeljebb 10%.
+**Key Characteristics:**
+- Krém alap, mély zöld fő szín, fekete szöveg; a halvány felületek a zöld felé hangolva, semleges szürke nincs.
+- Egy betűskála hét szereppel, egy sűrűségréteg (gyerek / pedagógus).
+- Minden vezérlő pill; a magasságot a sűrűség adja (40 / 48 / 56 px).
+- A kiválasztás zöld keret, a zöld kitöltés csak a nézet egyetlen fő gombja.
+- A felolvasó forgatókönyve tervezési anyag: minden gyerek-képernyő felolvasva is érthető út.
 
-## Felületek
+## Colors
 
-Három szint, nem több:
+Kevés szín, mérve: krém felületek, fekete szöveg, egyetlen zöld hangsúly; a hangmezők színei csak a rajzon.
 
-1. **Alap** (`background`, krém): oldal, rajzterület.
-2. **Világos felület** (`card`): panel, kártya, ablak, lenyíló.
-3. **Lágy felület** (`muted`, a szöveg színe 6%-on): sáv, rámutatás, beágyazott doboz, állapotcímke. Átlátszó, ezért bármelyik felületen ugyanúgy működik, és nem kell kontextus szerinti szín.
+### Primary
+- **Mély erdőzöld** (#1f4d3a): a nézet egyetlen fő művelete (kitöltött gomb), a kiválasztás kerete és felirata, a fókuszgyűrű, a márka. Krém felirattal 7,79:1.
 
-Szerkezeti határ (fejléc alja, panel széle) a `border` (10%), elemen soha. A kártya a felületével válik el, nem kerettel.
+### Neutral
+- **Krém papír** (#ede6df): oldal és rajzterület alapja.
+- **Világos kártya** (#f6f1ec): kártya, panel, ablak, lenyíló.
+- **Tinta** (#111111): szöveg és ikon; krémen 15,27:1.
+- **Meleg szürkésbarna** (#5a524c): halvány szöveg és mezőkeret; kártyán 6,81:1, krémen 6,19:1.
+- **Zöldes fátyol** (`rgb(31 77 58 / .05–.08)`): sáv, rámutatás, beágyazott tipp. Átlátszó, ezért bármelyik felületen ugyanúgy működik.
+- **Homok** (#e2d9cf): csak a főoldal csempéje.
 
-## Kiválasztás és állapot
+### Állapotszínek
+- **Téglavörös** (#992510): hiba, törlés. **Erdei siker** (#2b6b3f), **Okker figyelmeztetés** (#8a5a00), **Mélykék információ** (#1f4f7a): szövegként krémen legalább 4,5:1.
 
-- **Kiválasztva:** fekete pill krém felirattal (`primary`). Fül, eszköz, oldalmenü, szegmentált választó egyformán.
-- **Sáv:** a választók egy lágy felületű pill sávban ülnek (fülsor, eszköztár), 4 px-es belső margóval, így a sáv 48 px.
-- **Rámutatás:** lágy felület (`muted`); sávban a sáv fölé még egy lágy réteg.
-- **Fókusz:** 3 px fekete gyűrű 2 px réssel, minden elemen ugyanaz, azonnal.
-- **Letiltva:** 50% átlátszóság a helyén, mellette rövid ok. Nem tűnik el.
-- **Hiba:** piros szöveg 5%-os piros alapon; mező: piros keret.
+### Sötét téma (a lapozó, `.dark`)
+- Fekete alap (#111111), sötét kártya (#1c1a19), krém szöveg (#ede6df), halvány szöveg (#b8aea5), menta márka (#7fc8a0, feketén 9,6:1). A gyerek ablaka is sötét.
 
-## Vezérlők
+### Named Rules
+**Az Egy Hang Szabály.** A kitöltött zöld egy nézetben egyszer szerepel: a fő műveleten. Kiválasztás, címke, menüpont nem kap zöld kitöltést.
+**A Nincs Szürke Szabály.** Halvány felület csak a zöld felé hangolt átlátszó szín; semleges szürke nincs.
 
-| Elem | Recept |
-| --- | --- |
-| Fő gomb | fekete pill, krém felirat, 48 px; nézetenként egy |
-| Másodlagos gomb | átlátszó, 2 px fekete keret, fekete felirat; rámutatva fekete |
-| Szellem gomb | átlátszó, rámutatva lágy felület |
-| Halvány piros gomb | piros felirat 5%-os piros alapon (rámutatva 8%) |
-| Veszélyes megerősítés | tömör piros, fehér felirat (csak megerősítő ablakban) |
-| Mező | 48 px, 2 px `input` keret, `card` alap, 12 px ív, 17 px betű |
-| Fül, eszköz | 40 px pill a 48 px-es sávban; kiválasztva fekete |
-| Címke (badge) | 28 px pill, 15 px félkövér; állapot: lágy felület; kiemelt: fekete |
-| Kártya | `card`, 16 px ív, nincs keret, nincs árnyék |
-| Ablak, lenyíló | `card`, 16 / 12 px ív, csak ezeknek van árnyéka |
+## Typography
 
-Méret: alapból 48 px (a lapozó gombsora is, minden szélességben); 40 px (`sm`) csak sávban és a szerkesztő paneljein; 56 px (`lg`) csak a belépési oldalak küldés gombja és a gyerek fő gombja (Felfedezés indítása). Méretet osztállyal felülírni tilos.
+**Display Font:** Bricolage Grotesque (sans-serif tartalékkal)
+**Body Font:** Source Sans 3 (system-ui tartalékkal)
 
-## Ikon
+**Character:** A Bricolage karakteres, széles címei adják a hangot; a Source Sans 3 nyugodt, jól olvasható szövegtörzs teljes magyar ékezetkészlettel.
 
-Lucide, 2 px vonal. Méret: 16 (kis gombban, címkében), 20 (alap), 24 (feltöltő mezőben). Ugyanaz, mint a shadcn gombok ikonja (`size-4`, `size-5`).
+### Hierarchy
+A szerepek a témában vannak (`--text-*`), a `Text` / `textVariants` komponens (`src/components/ui/typography.tsx`) alkalmazza őket. Lépcsős töréspontok, `clamp()` nincs.
+- **Display** (800, 40 / 64 / 96 px, 1.0): csak a főoldal nyitócíme.
+- **Title** (800, 32 / 40 px, 1.1): oldalcím (h1), a főoldal szakaszcímei, a gyerek ablakának címe.
+- **Heading** (700, 24 px, 1.25): alcím, ablakcím, panel részletcíme.
+- **Subheading** (600, 18 px, 1.3): panel-, kártya- és szakaszcím.
+- **Body** (400, 17 px pedagógus / 20 px gyerek, 1.5): szövegtörzs; a méretet a `data-density` adja.
+- **Label** (600, 15 px): mezőcímke, gombfelirat a kis méretben.
+- **Meta** (400, 15 px, halvány): segítő szöveg, időtartam, állapot.
 
-## Ívek
+### Named Rules
+**A 15 px-es padló.** Ennél kisebb szöveg nincs, a gyengénlátók miatt.
+**A Nincs Szemöldök Szabály.** Nagybetűs, ritkított címke a cím fölött nincs; a cím maga beszél.
 
-Vezérlő mindig pill. Konténer 12 px (beágyazott) vagy 16 px (kártya, ablak). Kivétel csak a főoldal nagy csempéje. Egymásba ágyazva: d = keret + belső margó; d ≤ R/2: belső = R − d; R/2 < d ≤ R: belső = R/2; d > R: a belső elem saját ívét kapja, de nem nagyobbat a külsőnél. A kép tartalom, nem doboz: 8 px.
+## Layout
 
-## Betű
+Egy oszlop régiónként: egy képernyő-régió minden blokkja ugyanahhoz a bal és jobb szélhez igazodik. Elrendezés csak flex/grid `gap`-pel; abszolút pozíció és beégetett méret nincs.
 
-Címsor: Bricolage Grotesque, 800. Szöveg: Source Sans 3. Skála: 15 / 17 / 19 / 24 / 30 / 38 px, a Tailwind `text-sm … text-3xl` osztályai pontosan ezek (`@theme`). A legkisebb szöveg 15 px. Segítő szöveg 15 px halvány; címke 17 px félkövér.
+- **Térközskála:** 4, 8, 16, 24, 32, 48, 64, 96, 128 px. Vezérlőn belül 8; címke, mező és segítő szöveg között 8; mezők között 24; csoportok között 32; szakaszok között 48 (gyerek oldalon 64).
+- **Oldalmargó:** 16 px, `sm`-től 24, `lg`-től 48.
+- **Sűrűség:** `[data-density="kid"]` a főoldalon, a lapozóban és a Súgóban: 20 px-es szöveg, 56 px-es vezérlő, nagy kapcsoló. Alapból pedagógus: 17 px, 48 px.
+- **Lapozó:** három soros rács (fejléc, kép, gombsor). Az érintőfelület a teljes képernyő; a fejléc és a gombsor a képernyőhöz igazodik (legfeljebb 48 rem széles oszlop), nem a képhez, így a gombok minden képnél ugyanott vannak. Telefonon a gombsor két sor.
+- **Szerkesztő:** fejléc (64 px), alatta rács: rajzterület és oldalpanel (344 / 384 px). A panel fülsora fent marad, a tartalom görget. 768 px alatt nem használható, üzenetet mutat.
 
-## Térköz
+## Elevation & Depth
 
-Csak a Tailwind skála lépései: 2, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 96, 128 px; a nagy szakaszközök szélesség szerint lépcsőznek, nem folyékonyan. Ugyanaz a viszony ugyanazzal az értékkel:
+Lapos rendszer: a rétegeket tónus választja el, nem árnyék. Három szint: alap (krém), kártya (világosabb krém), lebegő elem (ablak, lenyíló, a gyári shadcn árnyékával). Színezett felület színezett felületen nincs; kártyán a beágyazott elem kerettel, nem kitöltéssel válik el.
 
-- vezérlőn belül ikon és felirat: 8;
-- mező címke, mező, segítő szöveg között: 8;
-- mezők és csoportok között egy panelen: 24;
-- szakaszok között: 32;
-- panel és kártya belső margója: 24 (sűrű listasor: 12 × 12);
-- sávban az elemek között: 4.
+### Named Rules
+**A Tónus, nem árnyék Szabály.** Kártyán nincs keret és nincs árnyék; csak a lebegő elemek kapnak árnyékot.
 
-## Tilos
+## Shapes
 
-- Semleges szürke; minden halvány szín a fekete átlátszó változata a krémen.
-- 1 px-es keret elemen; homok a homokon; lágy felület lágy felületen kétszer.
-- Új szín, ív, magasság vagy térköz a komponensben vagy az oldalon. Előbb ide, aztán a témába.
-- A kiválasztás más jelölése, mint a fekete pill.
-- Animált fókuszgyűrű.
-- Zöld kiválasztásra vagy műveletre (a zöld márkaszín). Egyetlen kivétel: az Első lépések útmutató kerete zöld, hogy ne keveredjen a fekete fókusszal.
-- Kerek jelölőnégyzet: a jelölőnégyzet íve 4 px, a rádiógomb kör.
+Vezérlő mindig pill. Konténer: 4 px (színminta, belső apró elem), 8 px (mező, listasor, kép), 16 px (kártya, panel, ablak), 24 px (a főoldal csempéje). Ívek a térközskáláról, szorzó nélkül. Beágyazott ívek: d = keret + belső margó; d ≤ R/2 → belső = R − d; R/2 < d ≤ R → belső = R/2; d > R → saját ív, nem nagyobb a külsőnél.
 
-## Ismert hiányok
+**A koncentrikus ikon szabálya.** Ikonos pill vezérlőn az ikon a kerek végben középen ül: az ikon és a szél távolsága (kerettel) = (magasság − ikon) / 2; a felirat felőli oldalon a magasság fele. A `cva` számolja (`--h`, `--i`, `--b`), oldalon nem írható.
 
-- A gyerek oldal (lapozó) sötét témája a `.dark` osztályból jön; saját receptje a `src/index.css` „Lapozó” részében.
-- A Freesound-lista és a feltöltő mező saját elrendezésű, a színeit ebből a fájlból veszi.
+## Components
+
+### Buttons
+Nyugodt, egyértelmű pill.
+- **Shape:** pill (9999px), minden változat 2 px-es kerettel (a kitöltöttnél átlátszó), így egyforma méretűek.
+- **Méret:** kicsi 40 px (eszköztár, panel), alap 48 px (gyereknél 56), nagy 56 px; ikon 16 / 20 px.
+- **Primary:** mély zöld, krém felirat; nézetenként egy.
+- **Outline:** krém alap, 2 px `input` keret; rámutatva halvány zöld fátyol.
+- **Ghost:** keret nélkül; rámutatva fátyol. **Destructive:** halvány piros alap, piros felirat.
+- **Focus:** 3 px-es, teljes erősségű zöld gyűrű, azonnal (a `transition` nem animálja).
+
+### Fülek és eszközök (Tabs, Toggle)
+- **Sáv:** fátyol alapú pill sáv.
+- **Kiválasztva:** kártya alap, zöld felirat, 2 px-es zöld belső keret. Kitöltés nincs (az a fő gombé).
+- **Nem kiválasztva:** halvány szöveg (#5a524c).
+
+### Fields
+- **Mező:** 48 px magas, 8 px ív, `input` keret, 16 px vízszintes margó; csak olvashatóan halvány fátyol.
+- **Szerkezet:** mindig gyári `Field`, `FieldLabel`, `FieldDescription`, `FieldError`; kapcsoló és jelölő `Field orientation="horizontal"`, a sor legalább a vezérlő magasságú, a felirat valódi `<label>`.
+
+### Listasor és hangkártya (Item)
+- Gyári `Item`: 8 px ív, keretes vagy fátyol változat, 16 px térköz. Hang, hangtár-találat, képkártya mind ebből épül.
+
+### Cards
+- Világos kártya, 16 px ív, keret és árnyék nélkül; cím a Subheading szerepből.
+
+### Dialog
+- Gyári ablak, a képernyő szélén mindig marad hely. Nagy változat (`size="lg"`): a gyerek oldal ablaka, sötét, 18 px-es szöveg, Title méretű cím, három egyforma gomb (szűk képernyőn egymás alatt). A címke és a leírás az ablak elemére kötve, hogy a felolvasó megnyitáskor bemondja.
+
+### Navigation
+- Oldalsáv menüpont: pill, 48 px, ikon koncentrikusan; az aktuális oldal zöld kerettel és zöld felirattal jelölve, mint a kiválasztott fül.
+
+### Signature: a lapozó
+- Sötét, teljes képernyős kép; fölötte fejléc (Témák, hányadik kép, Leírások kapcsoló), alatta Előző / A képről / Következő. A kép körüli sáv is simogatható. A fókuszkeret csak billentyűzetnél látszik.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** egy betűszerepet használj (`Text` / `textVariants`), és a sűrűséget a keret `data-density` attribútumával add meg.
+- **Do** minden űrlapelemet gyári `Field`-családdal, minden sort `Item`-mel építs.
+- **Do** ikonos gombnál add meg a `data-icon` jelölést, hogy a koncentrikus margó működjön.
+- **Do** minden érintett képernyőt mérj 1440, 1024, 768 és 390 px-en, mielőtt késznek mondod.
+- **Do** vakoknak szóló képernyőnél előbb írd le, mit mond a felolvasó, sorrendben, és addig tervezz, amíg az érthető út.
+
+### Don't:
+- **Don't** írj oldalon vagy egyedi példányon méretet, színt, ívet vagy térközt (`text-[…]`, `p-[…]`, `clamp()`); ha kell, hiányzik egy változat vagy token.
+- **Don't** használj abszolút pozíciót elrendezésre.
+- **Don't** használj zöld kitöltést kiválasztásra vagy címkére.
+- **Don't** tegyél színezett felületet színezett felületre, és ne adj kártyának keretet vagy árnyékot.
+- **Don't** hagyj 15 px-nél kisebb szöveget, 24 px-nél kisebb célterületet (gyereknél 48 alatt), vagy animált fókuszgyűrűt.
+- **Don't** írj nagybetűs, ritkított címkét a cím fölé.

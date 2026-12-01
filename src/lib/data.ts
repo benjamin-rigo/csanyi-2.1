@@ -66,7 +66,6 @@ export interface Config {
     pointer: { clickPx: number; closePx: number; pointPx: number; keyStep: number; keyStepBig: number };
   };
   viewer: {
-    startCue: Sound;
     backgroundFadeInMs: number;
     backgroundFadeOutMs: number;
     backgroundDuckLevel: number;
@@ -137,10 +136,6 @@ function resolveGallery(g: Gallery): Gallery {
   return { ...g, projects: g.projects.map(resolveProject) };
 }
 
-function resolveConfig(c: Config): Config {
-  return { ...c, viewer: { ...c.viewer, startCue: withBase(c.viewer.startCue) } };
-}
-
 const cache = new Map<string, Promise<unknown>>();
 
 function load<T>(url: string): Promise<T> {
@@ -164,7 +159,7 @@ export function useConfig(): Config | null {
   const [config, setConfig] = useState<Config | null>(null);
   useEffect(() => {
     let alive = true;
-    void load<Config>(assetUrl('data/config.json')).then((c) => alive && setConfig(resolveConfig(c)));
+    void load<Config>(assetUrl('data/config.json')).then((c) => alive && setConfig(c));
     return () => {
       alive = false;
     };
@@ -185,7 +180,7 @@ export function useData(): State<{ gallery: Gallery; config: Config }> {
     let alive = true;
     Promise.all([rpc<Gallery>('gallery'), load<Config>(assetUrl('data/config.json'))])
       .then(([gallery, config]) =>
-        alive && setState({ status: 'ready', data: { gallery: resolveGallery(gallery), config: resolveConfig(config) } }),
+        alive && setState({ status: 'ready', data: { gallery: resolveGallery(gallery), config } }),
       )
       .catch(() => alive && setState({ status: 'error' }));
     return () => {

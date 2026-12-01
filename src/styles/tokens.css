@@ -48,14 +48,13 @@
   --space-0-5: 2px;
   --space-1: 4px;
   --space-2: 8px;
-  --space-3: 12px;
   --space-4: 16px;
-  --space-5: 20px;
   --space-6: 24px;
   --space-8: 32px;
   --space-10: 40px;
   --space-12: 48px;
   --space-16: 64px;
+  --space-24: 96px;
 
   --field-radius: var(--radius-lg);
 
@@ -82,7 +81,7 @@
   /* Ikonméretek: kicsi (sűrű listákban, címkékben), közepes (gombokban, alap), nagy (feltöltő mezőben) */
   /* DESIGN.md: a shadcn gombok ikonjaival azonos (sm gomb size-4 = 16, alap gomb size-5 = 20) */
   --icon-sm: var(--space-4);
-  --icon-md: var(--space-5);
+  --icon-md: 20px;
   --icon-lg: var(--space-6);
   --border-strong: 2px;
   --kid-page-x: var(--space-16);
@@ -110,11 +109,11 @@
   /* Betűskála: hat fokozat. A Source Sans 3 ugyanakkora px-en kisebb az Internél, ezért egy fokkal nagyobb skála;
      a legkisebb 15 px, a gyengénlátók miatt ennél kisebb szöveg nincs. A HeroUI is ezeket a változókat használja. */
   /* Szerepek (döntésnapló, Címsorok szintjei): a CSS ezekre hivatkozik, nem a méretekre */
-  --type-display: var(--text-3xl); /* a galéria nyitócíme */
-  --type-title: var(--text-2xl); /* oldalcím (h1), belépő kártya címe, a galéria címe keskenyen */
-  --type-heading: var(--text-xl); /* panel részletcíme, Első lépések címe */
-  --type-section: var(--text-lg); /* szakaszcím az oldalon (h2), félkövér */
-  --type-panel: var(--text-base); /* panel- és kártyaszakasz címe, félkövér */
+  --type-display: var(--text-title-md); /* a galéria nyitócíme */
+  --type-title: var(--text-title); /* oldalcím (h1), belépő kártya címe, a galéria címe keskenyen */
+  --type-heading: var(--text-heading); /* panel részletcíme, Első lépések címe */
+  --type-section: var(--text-subheading); /* szakaszcím az oldalon (h2), félkövér */
+  --type-panel: var(--text-subheading); /* panel- és kártyaszakasz címe, félkövér */
   --leading-body: 1.5;
   --leading-snug: 1.3;
   --leading-tight: 1.15;

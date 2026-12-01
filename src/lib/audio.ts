@@ -77,10 +77,11 @@ async function play(sound: Sound, { loop, fadeMs, startGain = 0 }: { loop: boole
 }
 
 /** Folyamatos hangerő-követés (ujjmozgás közben), kattanás nélkül. */
-function glide(param: AudioParam, to: number) {
+/** Folyamatos követés: kb. ms alatt éri el a célt (az időállandó a harmada), így a hangmezők egymásba úsznak. */
+function glide(param: AudioParam, to: number, ms: number) {
   const now = context().currentTime;
   param.cancelScheduledValues(now);
-  param.setTargetAtTime(to, now, 0.03);
+  param.setTargetAtTime(to, now, ms / 3000);
 }
 
 function stop(voice: Voice | null, fadeMs: number) {
@@ -96,7 +97,6 @@ function stop(voice: Voice | null, fadeMs: number) {
 export interface SceneAudioOptions {
   /** A háttérhang rétegei (egyszerre szólnak). */
   backgrounds: Sound[];
-  startCue: Sound;
   fadeInMs: number;
   fadeOutMs: number;
   duckLevel: number;
@@ -129,15 +129,12 @@ export class SceneAudio {
     if (this.started || this.disposed) return;
     this.started = true;
     await unlock();
-    const cue = await play(this.opts.startCue, { loop: false, fadeMs: 10, startGain: this.opts.startCue.volume });
-    const cueMs = (cue.src.buffer?.duration ?? 0) * 1000;
-    window.setTimeout(async () => {
-      if (this.disposed || !this.opts.backgrounds.length) return;
-      const bg = await Promise.all(this.opts.backgrounds.map((s) => play(s, { loop: true, fadeMs: this.opts.fadeInMs })));
-      if (this.disposed) return bg.forEach((v) => stop(v, this.opts.fadeOutMs));
-      this.bg = bg;
-      this.duck();
-    }, cueMs);
+    // Indító hangjel nincs (2026-12-01): a háttérhang rögtön, lassan beúszik.
+    if (this.disposed || !this.opts.backgrounds.length) return;
+    const bg = await Promise.all(this.opts.backgrounds.map((s) => play(s, { loop: true, fadeMs: this.opts.fadeInMs })));
+    if (this.disposed) return bg.forEach((v) => stop(v, this.opts.fadeOutMs));
+    this.bg = bg;
+    this.duck();
   }
 
   /** A háttérhang (minden rétege) a legerősebb szóló hangmező arányában halkul. */
@@ -165,12 +162,12 @@ export class SceneAudio {
       const existing = this.fields.get(id);
       if (existing) {
         existing.gain = gain;
-        void existing.voice.then((v) => this.fields.get(id) === existing && glide(v.gain.gain, sound.volume * existing.gain * this.fieldScale));
+        void existing.voice.then((v) => this.fields.get(id) === existing && glide(v.gain.gain, sound.volume * existing.gain * this.fieldScale, fadeMs));
         continue;
       }
       if (!this.started) void this.start();
       const entry = { voice: play(sound, { loop: true, fadeMs, startGain: 0 }), gain, volume: sound.volume };
-      void entry.voice.then((v) => glide(v.gain.gain, sound.volume * entry.gain * this.fieldScale));
+      void entry.voice.then((v) => glide(v.gain.gain, sound.volume * entry.gain * this.fieldScale, fadeMs));
       this.fields.set(id, entry);
     }
     this.duck();

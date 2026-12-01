@@ -97,7 +97,7 @@ function ProgressIndicator({
   return (
     <span
       data-slot="progress-indicator"
-      className={cn("h-full bg-primary transition-all", className)}
+      className={cn("h-full bg-primary transition-[color,background-color,border-color,opacity,translate,transform]", className)}
       style={{
         ...style,
         width: `${isIndeterminate ? 100 : (percentage ?? 0)}%`,

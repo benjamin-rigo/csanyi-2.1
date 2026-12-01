@@ -1,0 +1,206 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T15:05:21.914688+00:00",
+  "title": "Design System: Színhang 2.1",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Mély erdőzöld",
+        "canonical": "#1f4d3a"
+      },
+      "background": {
+        "role": "neutral",
+        "displayName": "Krém papír",
+        "canonical": "#ede6df"
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Világos kártya",
+        "canonical": "#f6f1ec"
+      },
+      "foreground": {
+        "role": "neutral",
+        "displayName": "Tinta",
+        "canonical": "#111111"
+      },
+      "muted-foreground": {
+        "role": "neutral",
+        "displayName": "Meleg szürkésbarna",
+        "canonical": "#5a524c"
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Zöldes fátyol",
+        "canonical": "rgb(31 77 58 / 0.05)"
+      },
+      "destructive": {
+        "role": "error",
+        "displayName": "Téglavörös",
+        "canonical": "#992510"
+      },
+      "sand": {
+        "role": "neutral",
+        "displayName": "Homok",
+        "canonical": "#e2d9cf"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Csak a főoldal nyitócíme."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Oldalcím, a főoldal szakaszcímei, a gyerek ablakának címe."
+      },
+      "heading": {
+        "displayName": "Heading",
+        "purpose": "Alcím, ablakcím, panel részletcíme."
+      },
+      "subheading": {
+        "displayName": "Subheading",
+        "purpose": "Panel-, kártya- és szakaszcím."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Szövegtörzs; méretét a data-density adja (17 / 20 px)."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Mezőcímke."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "Segítő szöveg, időtartam."
+      }
+    },
+    "shadows": [
+      {
+        "name": "popover",
+        "value": "gyári shadcn árnyék",
+        "purpose": "Csak lebegő elemek (ablak, lenyíló); kártyán nincs árnyék."
+      }
+    ],
+    "motion": [
+      {
+        "name": "state",
+        "value": "transition: color, background-color, border-color, opacity, translate, transform",
+        "purpose": "Állapotváltás; a fókuszgyűrű (box-shadow) nem animál."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Fő gomb",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "A nézet egyetlen fő művelete.",
+      "html": "<button class=\"ds-btn-primary\">Megosztás</button>",
+      "css": ".ds-btn-primary{height:48px;padding:0 22px;border:2px solid transparent;border-radius:9999px;background:var(--primary,#1f4d3a);color:var(--primary-foreground,#ede6df);font:600 1rem/1 'Source Sans 3 Variable',sans-serif}.ds-btn-primary:hover{background:color-mix(in srgb,#1f4d3a 80%,transparent)}.ds-btn-primary:focus-visible{outline:none;box-shadow:0 0 0 3px #1f4d3a;border-color:#1f4d3a}"
+    },
+    {
+      "name": "Keretes gomb",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Másodlagos művelet.",
+      "html": "<button class=\"ds-btn-outline\">Előnézet</button>",
+      "css": ".ds-btn-outline{height:48px;padding:0 22px;border:2px solid #5a524c;border-radius:9999px;background:#ede6df;color:#111;font:600 1rem/1 'Source Sans 3 Variable',sans-serif}.ds-btn-outline:hover{background:rgb(31 77 58/.05)}.ds-btn-outline:focus-visible{outline:none;box-shadow:0 0 0 3px #1f4d3a}"
+    },
+    {
+      "name": "Kiválasztott fül",
+      "kind": "chip",
+      "refersTo": "tab-selected",
+      "description": "Kiválasztás: zöld keret és felirat, nem kitöltés.",
+      "html": "<div class=\"ds-tabs\"><span class=\"ds-tab\">Projekt</span><span class=\"ds-tab ds-on\">Hangok</span><span class=\"ds-tab\">Megosztás</span></div>",
+      "css": ".ds-tabs{display:inline-flex;gap:0;padding:4px;border-radius:9999px;background:rgb(31 77 58/.05)}.ds-tab{height:48px;display:inline-flex;align-items:center;padding:0 16px;border-radius:9999px;color:#5a524c;font:600 1rem 'Source Sans 3 Variable',sans-serif}.ds-on{background:#f6f1ec;color:#1f4d3a;box-shadow:inset 0 0 0 2px #1f4d3a}"
+    },
+    {
+      "name": "Mező",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "48 px, 8 px ív, input keret.",
+      "html": "<input class=\"ds-input\" placeholder=\"Róka\">",
+      "css": ".ds-input{height:48px;padding:8px 16px;border:1px solid #5a524c;border-radius:8px;background:transparent;font:400 1.0625rem 'Source Sans 3 Variable',sans-serif;color:#111}.ds-input:focus-visible{outline:none;border-color:#1f4d3a;box-shadow:0 0 0 3px #1f4d3a}"
+    },
+    {
+      "name": "Hangkártya",
+      "kind": "card",
+      "refersTo": "item",
+      "description": "Gyári Item: lejátszó, cím, leírás, művelet.",
+      "html": "<div class=\"ds-item\"><span class=\"ds-play\">▶</span><span class=\"ds-txt\"><b>Róka</b><small>Saját feltöltés · 2:17</small></span><span class=\"ds-btn-sm\">Csere</span></div>",
+      "css": ".ds-item{display:flex;align-items:center;gap:16px;padding:8px 16px;border:1px solid rgb(17 17 17/.1);border-radius:8px;font-family:'Source Sans 3 Variable',sans-serif}.ds-play{width:40px;height:40px;border:2px solid #5a524c;border-radius:9999px;display:grid;place-items:center}.ds-txt{display:flex;flex-direction:column;flex:1}.ds-txt small{color:#5a524c;font-size:.9375rem}.ds-btn-sm{height:40px;padding:0 18px;border:2px solid #5a524c;border-radius:9999px;display:inline-flex;align-items:center;font-weight:600}"
+    }
+  ],
+  "narrative": {
+    "northStar": "A hallható kép",
+    "overview": "A felület visszahúzódik: a főszereplő a kép és a hangja. Két közönség egy nyelven, két sűrűséggel (gyerek / pedagógus). A vezérlők nyugodtak és egyértelműek: pill alakúak, jól eltalálhatók, erős, azonnali fókusszal. Alap a gyári shadcn/ui; eltérés csak a témában és a cva-változatokban.",
+    "keyCharacteristics": [
+      "Krém alap, mély zöld fő szín, zöld felé hangolt fátyol, semleges szürke nincs",
+      "Egy betűskála hét szereppel, sűrűségréteg",
+      "Minden vezérlő pill, 40/48/56 px",
+      "Kiválasztás = zöld keret, a zöld kitöltés a fő gombé",
+      "Felolvasóval is érthető út"
+    ],
+    "rules": [
+      {
+        "name": "Az Egy Hang Szabály",
+        "body": "A kitöltött zöld nézetenként egyszer: a fő műveleten.",
+        "section": "colors"
+      },
+      {
+        "name": "A Nincs Szürke Szabály",
+        "body": "Halvány felület csak zöld felé hangolt átlátszó szín.",
+        "section": "colors"
+      },
+      {
+        "name": "A 15 px-es padló",
+        "body": "Ennél kisebb szöveg nincs.",
+        "section": "typography"
+      },
+      {
+        "name": "A Nincs Szemöldök Szabály",
+        "body": "Nagybetűs ritkított címke a cím fölött nincs.",
+        "section": "typography"
+      },
+      {
+        "name": "A Tónus, nem árnyék Szabály",
+        "body": "Kártyán nincs keret és árnyék; csak lebegő elem kap árnyékot.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do betűszerepet használj (Text / textVariants) és data-density-t",
+      "Do Field-családdal és Item-mel építs",
+      "Do data-icon jelölést adj az ikonos gombokban",
+      "Do mérj 1440/1024/768/390 px-en",
+      "Do írd le előre a felolvasó szövegét a gyerek-képernyőkön"
+    ],
+    "donts": [
+      "Don't írj oldalon méretet, színt, ívet, térközt",
+      "Don't használj abszolút pozíciót elrendezésre",
+      "Don't adj zöld kitöltést kiválasztásnak",
+      "Don't tegyél fátylat fátyolra, keretet vagy árnyékot kártyára",
+      "Don't hagyj 15 px alatti szöveget vagy animált fókuszt",
+      "Don't írj szemöldök-címkét"
+    ]
+  }
+}

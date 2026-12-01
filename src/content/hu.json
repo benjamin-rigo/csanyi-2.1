@@ -27,24 +27,21 @@
     "title": "Képek, amelyek megszólalnak.",
     "lead": "A képeken a dolgok hangot adnak: a macska dorombol, a madár csiripel, a patak csobog. Válassz egy témát, és keresd meg a hangokat az ujjaddal, az egérrel vagy a nyilakkal.",
     "ctaTopics": "Válassz témát",
-    "topicsEyebrow": "Témák",
     "topicsTitle": "Témák",
     "all": "Minden kép",
     "count": "{count} kép",
     "empty": "Hamarosan",
     "topicLabel": "{topic}, {count} kép",
     "topicSoon": "{topic}, hamarosan",
-    "howEyebrow": "Hogyan működik?",
-    "howTitle": "Így fedezel fel egy képet",
+    "howTitle": "Hogyan működik?",
     "steps": [
       { "title": "Válassz egy témát.", "text": "A képek egymás után jönnek, mint egy könyv lapjai." },
-      { "title": "Hallgasd meg, mi van a képen.", "text": "Elmondjuk a kép címét, és hogy hány hangot rejt." },
+      { "title": "Hallgasd meg, mi van a képen.", "text": "Elhangzik a kép címe, és hogy hány hang van rajta." },
       { "title": "Keresd meg a hangokat.", "text": "Húzd az ujjad, vidd az egeret vagy nyomd a nyilakat. Ahol hang van, ott megszólal." },
       { "title": "Lapozz tovább.", "text": "A Következő gombbal jön a következő kép." }
     ],
     "readerTitle": "Felolvasóval használod?",
-    "readerText": "Számítógépen hagyd bekapcsolva. iPaden a kép felfedezéséhez kapcsold ki, a képnél elmondjuk, hogyan.",
-    "teachersEyebrow": "Pedagógusoknak",
+    "readerText": "Számítógépen hagyd bekapcsolva. iPaden a felfedezés idejére kapcsold ki. A képnél elmondjuk, hogyan.",
     "teachersTitle": "Készíts hangos képet a diákjaidnak.",
     "teachersText": "Tölts fel egy képet, jelöld meg, hol szóljon rajta hang, és válassz hozzá hangot. Jóváhagyás után bárki meghallgathatja.",
     "login": "Belépés",
@@ -54,19 +51,25 @@
     "documentTitle": "{title} · {topic} · Színhang",
     "back": "Témák",
     "position": "{n} / {total}",
-    "positionLong": "{n}. kép a {total}-ből",
+    "positionLong": "{n}. kép a {total}-{suffix}",
     "shared": "Megosztott kép",
     "infoTitle": "{title}",
     "by": "{author} képe",
     "soundsList": "{count} hangot találsz rajta: {names}.",
     "soundsCount": "{count} hangot találsz rajta.",
     "howTo": {
-      "desktop": "Indítsd el a felfedezést. Mozogj a képen a nyilakkal vagy az egérrel, és ahol hang van, ott megszólal. Tab: a következő hang. Enter: újra meghallgatod. K: következő kép. Esc: vissza a témákhoz.",
+      "desktop": "Indítsd el a felfedezést. Mozogj a képen a nyilakkal vagy az egérrel, és ahol hang van, ott megszólal.",
       "ios": "Indítsd el a felfedezést, és húzd lassan az ujjad a képen. Ahol hang van, ott megszólal. Ha felolvasót használsz, előbb kapcsold ki: nyomd meg háromszor az oldalsó gombot.",
       "android": "Indítsd el a felfedezést, és húzd lassan az ujjad a képen. Ahol hang van, ott megszólal. Ha felolvasót használsz, előbb kapcsold ki."
     },
+    "keys": [
+      { "key": "Tab", "text": "a következő hang" },
+      { "key": "Enter", "text": "újra meghallgatod" },
+      { "key": "K", "text": "következő kép" },
+      { "key": "Esc", "text": "vissza a témákhoz" }
+    ],
     "descriptions": "Leírások",
-    "descriptionsHelp": "Bekapcsolva a hang után elhangzik, mi szól.",
+    "descriptionsHelp": "Ha be van kapcsolva, a hang után elhangzik, mi szól.",
     "descriptionsOn": "Leírások bekapcsolva.",
     "descriptionsOff": "Leírások kikapcsolva.",
     "start": "Felfedezés indítása",
@@ -74,12 +77,13 @@
     "stageLabel": "{title}. Mozogj a nyilakkal, és keresd a hangokat.",
     "hint": "Keresd a hangokat a képen.",
     "prev": "Előző",
-    "info": "Kép infó",
+    "info": "A képről",
     "next": "Következő",
+    "nextImage": "Következő kép",
     "reminder": "Mozogj a képen, és keresd a hangokat.",
-    "help": "Súgó. Nyilak: mozogsz a képen. Tab: a következő hang. Enter: újra meghallgatod. L: leírások be vagy ki. I: kép infó. K: következő kép. E: előző kép. Esc: vissza a témákhoz.",
+    "help": "Súgó. Nyilak: mozogsz a képen. Tab: a következő hang. Enter: újra meghallgatod. L: leírások be vagy ki. I: a képről. K: következő kép. E: előző kép. Esc: vissza a témákhoz.",
     "endTitle": "Ez volt az utolsó kép",
-    "endText": "Végignézted a(z) {topic} témát. Kezdheted elölről, vagy választhatsz másik témát.",
+    "endText": "A téma végére értél: {topic}. Kezdheted elölről, vagy választhatsz másik témát.",
     "restart": "Kezdd elölről",
     "notFound": "Ezt a képet nem találjuk.",
     "emptyTopic": "Ebben a témában még nincs kép."
@@ -96,7 +100,8 @@
     "documentTitle": "Súgó · Színhang",
     "title": "Súgó",
     "intro": "Itt megtalálod, hogyan fedezhetsz fel egy képet, és hogyan készíthetsz újat.",
-    "contact": "Nem találod, amit keresel? Írj nekünk:",
+    "contact": "Nem találod, amit keresel?",
+    "contactAction": "Írj nekünk",
     "sections": [
       {
         "id": "felfedezes",
@@ -106,15 +111,15 @@
           {
             "title": "Kép választása",
             "items": [
-              "Válassz egy képet a galériában, és nyisd meg.",
-              "A kategóriákkal leszűkítheted a listát."
+              "Válassz egy témát a főoldalon. A téma képei egymás után jönnek.",
+              "Minden képnél elhangzik, mi van rajta. Utána indítsd el a felfedezést, vagy lépj a következő képre."
             ]
           },
           {
             "title": "Táblagépen",
             "items": [
+              "A Felfedezés indítása gombra lassan elindul a kép háttérhangja.",
               "Tartsd az ujjad a képen, és húzd lassan. Ahol hang van, ott megszólal.",
-              "Az első érintésre rövid hangjel szól, utána indul a kép háttérhangja.",
               "Egy hang a terület szélétől befelé erősödik. Ha jó helyen jársz, elhangzik, mi van ott.",
               "A legjobb élményhez kapcsold ki a felolvasót, amíg felfedezed a képet."
             ]
@@ -123,14 +128,14 @@
             "title": "Számítógépen",
             "items": [
               "Vidd az egeret a képen. Ahol hang van, ott megszólal.",
-              "Billentyűzettel a Tab gombbal lépsz egyik hangról a másikra. A felolvasó elmondja, mi van ott.",
-              "A háttérhang az első kattintásra vagy billentyűre indul."
+              "A nyilakkal is mozoghatsz a képen. A Tab a következő hangra ugrik, az Enter újra lejátssza.",
+              "K: következő kép. E: előző kép. I: a kép leírása. L: leírások be és ki. S: súgó."
             ]
           },
           {
             "title": "Kilépés",
             "items": [
-              "Nyomd meg a Vissza gombot.",
+              "Nyomd meg a bal felső Témák gombot.",
               "Számítógépen nyomd meg az Esc billentyűt.",
               "iPaden bekapcsolt felolvasóval rajzolj két ujjal egy Z betűt.",
               "Androidon használd a vissza mozdulatot."
@@ -179,7 +184,7 @@
               "Adj háttérhangot a képhez. Végig szól, így a gyerek mindig hall valamit.",
               "Minden hangmezőnek adj nevet, leírást és hangot. Hangot a hangkönyvtárból választhatsz, vagy feltölthetsz sajátot.",
               "Ha több hang szóljon egyszerre, add hozzá mindet. Mindegyiknek saját hangereje van.",
-              "Vedd fel a leírást a saját hangodon is. Felolvasó nélkül ezt hallja a gyerek."
+              "Vedd fel minden hangmező leírását a saját hangodon. Felolvasó nélkül ezt hallja a gyerek, és enélkül a kép nem osztható meg."
             ]
           },
           {
@@ -384,6 +389,7 @@
         "reviewTitle": "Jóváhagyásra vár",
         "reviewText": "Elküldted a galériába. Amint az admin jóváhagyja, megjelenik ott. Linkkel addig is meghallgatható.",
         "notReady": "A galériába ez még hiányzik:",
+        "notReadyLink": "A megosztáshoz ez még hiányzik:",
         "moderated": "Az admin levette a galériáról",
         "moderatedReason": "Az ok: {reason} Javítás után újra kiteheted a galériába.",
         "moderatedNoReason": "Javítás után újra kiteheted a galériába.",
@@ -497,7 +503,8 @@
       "layers": {
         "title": "Hangok",
         "removeLabel": "{title} eltávolítása",
-        "count": "{n} hang egyszerre"
+        "count": "{n} hang egyszerre",
+        "soundCount": "{n} hang"
       },
       "sound": {
         "play": "{title} lejátszása",

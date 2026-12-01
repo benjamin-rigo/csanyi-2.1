@@ -1,5 +1,5 @@
+import { TextLink } from '@/components/ui/text-link';
 import { useState, type FormEvent } from 'react';
-import { Link as AriaLink } from 'react-aria-components';
 import { CircleCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
@@ -53,7 +53,7 @@ export function RequestAccess({ config }: { config: Config }) {
       footnote={t('auth.request.question', { email: config.contactEmail })}
     >
       {!sent && (
-        <form className="auth-form" onSubmit={submit} noValidate>
+        <form className="flex flex-col gap-6" onSubmit={submit} noValidate>
           <FieldGroup className="gap-6">
             <TextInputField
               label={t('auth.request.name')}
@@ -107,12 +107,11 @@ export function RequestAccess({ config }: { config: Config }) {
           </Alert>
         )}
       </div>
-<AriaLink
+<TextLink
         href="/belepes"
-        className="w-fit rounded-sm text-base font-semibold underline underline-offset-4 outline-none focus-visible:ring-4 focus-visible:ring-ring/25"
       >
         {t('auth.request.backToLogin')}
-      </AriaLink>
+      </TextLink>
     </AuthLayout>
   );
 }

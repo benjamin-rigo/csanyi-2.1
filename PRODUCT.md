@@ -27,8 +27,8 @@ A Színhang hozzáférhetővé teszi a képeket azoknak a gyerekeknek, akik nem 
 
 ## Operating Context
 
-- Gyerek oldal: galéria → képnézet. A hang Web Audio API-val szól; a feloldás a galéria kártyájára koppintáskor történik, mert felolvasóval a képnézetben már nincs koppintás. A felolvasós viselkedés (üdvözlés, indító hangjel, hangmezők, emlékeztető, kilépés) a döntésnaplóban rögzített, attól eltérni nem lehet.
-- Pedagógus oldal: belépés (meghívásos, hozzáférés kérhető) → Projektjeim → Szerkesztő (Hangok, Projekt, Megosztás fül; ecset, radír, pontok, nagyítás, visszavonás) → megosztás linkkel vagy galériába tétel. Első lépések: mintaprojekt és gyakorló projekt.
+- Gyerek oldal (2.1): főoldal témákkal → teljes képernyős lapozó. A hang Web Audio API-val szól; a „Felfedezés indítása” gomb vagy az első érintés oldja fel. A felolvasós viselkedés (Kép infó, indító hangjel, hangmezők, emlékeztető, kilépés) a döntésnaplóban rögzített, attól eltérni nem lehet.
+- Pedagógus oldal: belépés (meghívásos, hozzáférés kérhető) → Projektjeim → Szerkesztő (Hangok, Projekt, Megosztás fül; ecset, radír, pontok, nagyítás, visszavonás) → megosztás linkkel vagy galériába tétel. Első lépések (2.1, bevezetés alatt): vezetett túra az első saját projektnél a Megosztásig, utána buboréksúgós kiemelések.
 - Admin: Fiókok és Galéria fül.
 
 ## Core Problem (open, decides everything else)
@@ -43,17 +43,17 @@ A gond: **képernyőolvasóval (asztali gépen NVDA, JAWS vagy VoiceOver; iPaden
 
 Siker: a felolvasót használó gyerek a galériában megtalálja a kívánt képet, megnyitja, és minden hangmezőnél **előbb vagy tisztán elkülönítve hallja a hozzá rendelt hangot**, mint a beszédet; a felolvasót nem kell kikapcsolnia. A megoldásnak asztali gépen és iPaden is működnie kell, a látó és gyengénlátó gyerek érintéses vagy egeres simogatása nem romolhat.
 
-## Experience Structure (tervezet, `docs/gyerek-felolvaso-journey.md`)
+## Experience Structure (eldöntve 2026-12-01, részletek a döntésnaplóban)
 
 - **A hangkép az élmény, a beszéd csak kérésre.** Felfedezés közben a felolvasó hallgat; a leírás a „Mi ez?” kérésre szól.
-- **Kezdőoldal = témák** (néhány nagy elem, a képek számával), első látogatáskor elöl a **gyakorló kép**.
-- **Egy téma = lapozó:** a képek egyenként, teljes képernyőn jönnek („2. kép a 4-ből”), a hang a gyerek első mozdulatára indul. Gépen nyilakkal felfedez, K/E lapoz, Enter = Mi ez?, S = súgó, Esc = vissza. iPaden ujjal felfedez (felolvasó kikapcsolva a gyorsgombbal), lapozás nagy gombokkal alul vagy kétujjas húzással.
+- **Kezdőoldal = témák** (néhány nagy elem, a képek számával). Gyakorló kép most nincs; az eszközös teszt után újra döntünk.
+- **Egy téma = lapozó:** a képek egyenként, teljes képernyőn jönnek („2. kép a 4-ből”), a téma első képénél a Kép infó nyílik, a hang a „Felfedezés indítása” gombbal vagy az első érintéssel indul. Gépen nyilakkal (virtuális ujj) és Tabbal felfedez, K/E lapoz, I = Kép infó, S = súgó, L = Leírások, Esc = vissza. Gépi beszéd nincs. iPaden ujjal felfedez (felolvasó kikapcsolva a gyorsgombbal), lapozás nagy gombokkal alul vagy kétujjas húzással.
 - Minden bemondás: hol vagyok, mi ez, mit csináljak, hogyan tovább vagy át.
 
 ## Capabilities and Constraints
 
 - Web, natív burok nélkül. Táblagép (érintés) és asztali gép (egér, billentyűzet) egyenrangú. A szerkesztő telefonon nem használható (üzenet jelzi).
-- Stack: React 19, Vite, TypeScript, HeroUI v3 (React Aria), Tailwind 4, Supabase ingyenes csomag. GitHub Pages.
+- Stack: React 19, Vite, TypeScript, shadcn/ui (aria-nova, React Aria), Tailwind 4, Supabase ingyenes csomag (saját 2.1 projekt). GitHub Pages.
 - Csak ingyenes megoldások: fizetős API vagy havidíjas szolgáltatás nem.
 - Semmi nincs beégetve: szövegek `src/content/hu.json`, beállítások `public/data/config.json`, tokenek `src/styles/tokens.css`.
 - A jóváhagyott döntések forrása `docs/dontesnaplo.md`; ha egy javaslat eltér tőle, a napló az érvényes, és rá kell kérdezni.
@@ -62,8 +62,8 @@ Siker: a felolvasót használó gyerek a galériában megtalálja a kívánt ké
 ## Brand Commitments
 
 - **A név fix: Színhang** (a szín és a hang összecserélése). Minden más nyitott.
-- **A vizuális világ cserélhető** (2026-11-23): új arculat jöhet, a mostani kinézet (türkiz-menta, HeroUI alapkinézet, hanghullám logó) csak kiindulópont és bizonyíték, nem kötelező. A logó is újragondolható.
-- **A komponenskönyvtár cserélhető**, ha jobb van: a HeroUI v3 (React Aria) most az alap. Csere csak legalább ugyanolyan kipróbált akadálymentességgel (billentyűzet, felolvasó, fókuszkezelés).
+- **A vizuális világ cserélhető** (2026-11-23): új arculat jöhet, a mostani kinézet (a 2.0 türkiz-mentája, most gyári shadcn; az új arculat a `DESIGN.md`-ben, a design-körben) csak kiindulópont és bizonyíték, nem kötelező. A logó is újragondolható.
+- **A komponenskönyvtár cserélhető**, ha jobb van: a 2.1-ben a shadcn/ui aria-nova (React Aria) az alap, a HeroUI kikerült (2026-12-01). Csere csak legalább ugyanolyan kipróbált akadálymentességgel (billentyűzet, felolvasó, fókuszkezelés).
 - **Az arculatnak meg kell mutatnia, hogy ez látássérülteknek készült, és mégis szép, bárki számára egyértelmű.** Nem címkézéssel (nincs „vakoknak” felirat, nincs Braille-díszítés), hanem a felépítésével: nagy betű, erős kontraszt, kevés elem, nagy célterületek, jól látható fókusz. A galérián nincs automatikus hang.
 - Szövegezés: magyar, tegező, egy gondolat egy mondat, cselekvő igék, gondolatjel nélkül. A gyereknek szóló szövegek a `docs/gyerek-felolvaso-journey.md` szókincsét követik.
 

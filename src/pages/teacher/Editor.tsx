@@ -1,3 +1,6 @@
+import { cn } from '@/lib/utils';
+import { textVariants } from '@/components/ui/typography';
+import { FieldDescription } from '@/components/ui/field';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { Dialog as AriaDialog, Toolbar } from 'react-aria-components';
@@ -324,10 +327,12 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
   }
 
   useEffect(() => {
+    // Csak a főoldal témái választhatók (config.json home.featuredCategories), azok sorrendjében.
+    const featured = config.home.featuredCategories;
     void loadCategories()
-      .then(setCategories)
+      .then((all) => setCategories(featured.flatMap((id) => all.filter((c) => c.id === id))))
       .catch(() => undefined);
-  }, []);
+  }, [config.home.featuredCategories]);
 
   function onProjectText(patch: ProjectTextPatch) {
     recordProject(patch);
@@ -514,34 +519,42 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
       : project.title;
 
   return (
-    <div className="editor-page">
-      <header className="editor-header">
+    <div className="flex h-dvh flex-col">
+      <header className="flex h-16 shrink-0 items-center gap-4 border-b bg-card px-4 xl:gap-6 xl:px-6">
         {/* Vissza gomb és a projekt címe (a szerkesztőkben megszokott fejléc); a „Projekt” címke jelzi, hogy ez nem hangmező. */}
-        <LinkButton href="/projektjeim" variant="ghost" className="editor-back">
-          <Icon name="back" />
+        <LinkButton href="/projektjeim" variant="ghost" className="shrink-0">
+          <Icon name="back" data-icon="inline-start" />
           {t('teacher.editor.backToProjects')}
         </LinkButton>
-        <Separator orientation="vertical" className="editor-header-separator" />
-        <div className="editor-title">
-          <span className="editor-title-label">{t('teacher.editor.projectLabel')}</span>
-          <h1>{title || t('teacher.projects.untitled')}</h1>
+        <Separator orientation="vertical" className="h-8 self-center" />
+        <div className="flex min-w-24 flex-1 flex-col">
+          <span className="text-sm text-muted-foreground">{t('teacher.editor.projectLabel')}</span>
+          <h1 className={cn(textVariants({ role: 'subheading' }), 'truncate')}>{title || t('teacher.projects.untitled')}</h1>
         </div>
         {readOnly ? (
           // Minta: a Megosztás helyén „Csak megtekintés” címke (döntésnapló).
-          <Badge variant="secondary">{t('teacher.onboarding.readOnly')}</Badge>
+          <Badge variant="secondary" className="max-md:hidden">{t('teacher.onboarding.readOnly')}</Badge>
         ) : (
           <>
-            <span role="status" className={`save-status save-status--${status}`}>
+            {/* Táblagépen a mentés állapota csak ikon; a felolvasó a szöveget is hallja. */}
+            <span
+              role="status"
+              className={cn(
+                'flex items-center gap-2 text-sm whitespace-nowrap max-md:hidden',
+                status === 'saving' && 'text-muted-foreground',
+                status === 'error' && 'text-destructive',
+              )}
+            >
               <Icon name="cloud" />
-              {t(`teacher.editor.status.${status}`)}
+              <span className="max-xl:sr-only">{t(`teacher.editor.status.${status}`)}</span>
             </span>
-            <div className="editor-actions">
+            <div className="flex items-center gap-2 max-md:hidden">
               <Button variant="outline" className={guideClass('preview')} onPress={() => void openPreview()}>
-                <Icon name="eye" />
+                <Icon name="eye" data-icon="inline-start" />
                 {t('teacher.editor.preview')}
               </Button>
               <Button onPress={() => setTab('share')}>
-                <Icon name="link" />
+                <Icon name="link" data-icon="inline-start" />
                 {t('teacher.editor.shareButton')}
               </Button>
             </div>
@@ -550,16 +563,17 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
       </header>
 
       {/* Telefonon a szerkesztő nem használható (döntésnapló): csak ez az üzenet látszik. */}
-      <div className="editor-unsupported">
-        <h2>{t('teacher.editor.unsupported.title')}</h2>
-        <p>{t('teacher.editor.unsupported.text')}</p>
+      <div className="flex flex-col items-start gap-4 px-4 py-8 md:hidden">
+        <h2 className={textVariants({ role: 'heading' })}>{t('teacher.editor.unsupported.title')}</h2>
+        <p className="text-muted-foreground">{t('teacher.editor.unsupported.text')}</p>
         <LinkButton href="/projektjeim" variant="outline">
-          <Icon name="back" />
+          <Icon name="back" data-icon="inline-start" />
           {t('teacher.editor.backToProjects')}
         </LinkButton>
       </div>
 
-      <div className="editor-body">
+      {/* Rács: bal oszlopban felül az Első lépések (ha van), alatta a rajzterület; jobbra a panel teljes magasságban. */}
+      <div className="hidden min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] md:grid md:grid-cols-[minmax(0,1fr)_var(--editor-panel-w-narrow)] lg:grid-cols-[minmax(0,1fr)_var(--editor-panel-w)]">
         {showOnboarding && (
           <OnboardingPanel
             mode={sampleMode ? 'sample' : 'practice'}
@@ -570,7 +584,7 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
             startError={startError}
           />
         )}
-        <main className="editor-stage">
+        <main className="@container col-start-1 row-start-2 flex min-h-0 min-w-0 flex-col items-center gap-4 p-4 xl:p-8">
           <Toolbar aria-label={t('teacher.editor.toolbarLabel')} className="draw-toolbar">
             <ToggleGroup
               aria-label={t('teacher.editor.toolbarLabel')}
@@ -583,15 +597,15 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
               isDisabled={readOnly}
             >
               <ToggleGroupItem id="brush" aria-label={t('teacher.editor.brush')}>
-                <Icon name="brush" />
+                <Icon name="brush" data-icon="inline-start" />
                 <span className="tool-label">{t('teacher.editor.brush')}</span>
               </ToggleGroupItem>
               <ToggleGroupItem id="eraser" aria-label={t('teacher.editor.eraser')}>
-                <Icon name="eraser" />
+                <Icon name="eraser" data-icon="inline-start" />
                 <span className="tool-label">{t('teacher.editor.eraser')}</span>
               </ToggleGroupItem>
               <ToggleGroupItem id="points" aria-label={t('teacher.editor.points.tool')}>
-                <Icon name="points" />
+                <Icon name="points" data-icon="inline-start" />
                 <span className="tool-label">{t('teacher.editor.points.tool')}</span>
               </ToggleGroupItem>
             </ToggleGroup>
@@ -605,16 +619,16 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
                   aria-hidden="true"
                 />
                 <span className="tool-label">{t('teacher.editor.brushSettingsShort')}</span>
-                <Icon name="chevron-down" size="sm" />
+                <Icon name="chevron-down" size="sm" data-icon="inline-end" />
               </Button>
               <Popover placement="bottom" className="w-80">
                 <AriaDialog aria-label={t('teacher.editor.brushSettings')} className="brush-popover outline-none">
-                  <div className="volume-slider">
-                    <div className="volume-head">
+                  <div className="flex flex-col gap-2">
+                    <div className="flex justify-between">
                       <Label id="brush-size-label">{t('teacher.editor.sizeLabel')}</Label>
                       <span aria-hidden="true">{size}</span>
                     </div>
-                    <div className="slider-row">
+                    <div className="flex items-center gap-2 *:data-[slot=slider]:flex-1">
                       <span className="size-dot size-dot-sm" aria-hidden="true" />
                       <Slider
                         aria-labelledby="brush-size-label"
@@ -627,12 +641,12 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
                     </div>
                   </div>
                   {/* Él lágysága: a kijelölt hangmezőé; a rajzon a kitöltés a széltől befelé ennyi sávban erősödik. */}
-                  <div className="volume-slider">
-                    <div className="volume-head">
+                  <div className="flex flex-col gap-2">
+                    <div className="flex justify-between">
                       <Label id="softness-label">{t('teacher.editor.fields.softness')}</Label>
                       <span aria-hidden="true">{Math.round((selectedField?.softness ?? config.editor.softnessDefault) * 100)}%</span>
                     </div>
-                    <div className="slider-row">
+                    <div className="flex items-center gap-2 *:data-[slot=slider]:flex-1">
                       <span className="soft-dot soft-dot-hard" aria-hidden="true" />
                       <Slider
                         aria-labelledby="softness-label"
@@ -648,9 +662,9 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
                       <span className="soft-dot soft-dot-soft" aria-hidden="true" />
                     </div>
                   </div>
-                  <p id="softness-help" className="panel-help">
+                  <FieldDescription id="softness-help">
                     {selectedField ? t('teacher.editor.fields.softnessHelp') : t('teacher.editor.fields.softnessDisabled')}
-                  </p>
+                  </FieldDescription>
                 </AriaDialog>
               </Popover>
             </PopoverTrigger>
@@ -663,7 +677,7 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
                 isDisabled={view.zoom <= config.editor.zoomMin}
                 onPress={() => zoomBy(1 / config.editor.zoomStep)}
               >
-                <Icon name="minus" />
+                <Icon name="minus" data-icon="inline-end" />
               </Button>
               <Button
                 variant="ghost"
@@ -681,7 +695,7 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
                 isDisabled={view.zoom >= config.editor.zoomMax}
                 onPress={() => zoomBy(config.editor.zoomStep)}
               >
-                <Icon name="plus" />
+                <Icon name="plus" data-icon="inline-end" />
               </Button>
             </div>
             <Separator orientation="vertical" />
@@ -727,10 +741,10 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
           </div>
         </main>
 
-        <aside className="editor-panel" aria-label={t('teacher.editor.panelLabel')}>
-          <Tabs selectedKey={tab} onSelectionChange={(key) => setTab(key as typeof tab)}>
-            {/* Rögzített burkoló: a fülsor görgetéskor is fent marad. */}
-            <div className="panel-tabs-sticky">
+        <aside className="col-start-2 row-span-2 row-start-1 flex min-h-0 flex-col border-l bg-card" aria-label={t('teacher.editor.panelLabel')}>
+          {/* A fülsor fent marad, alatta a fül tartalma görgethető. */}
+          <Tabs selectedKey={tab} onSelectionChange={(key) => setTab(key as typeof tab)} className="min-h-0 flex-1">
+            <div className="shrink-0 px-4 pt-4 pb-2 lg:px-6 lg:pt-6">
               <TabsList aria-label={t('teacher.editor.tabsLabel')} className="w-full">
                 <TabsTrigger id="project">{t('teacher.editor.tabs.project')}</TabsTrigger>
                 <TabsTrigger id="sounds" className={guideClass('tab-sounds')}>
@@ -739,7 +753,7 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
                 <TabsTrigger id="share">{t('teacher.editor.tabs.share')}</TabsTrigger>
               </TabsList>
             </div>
-            <TabsContent id="project">
+            <TabsContent id="project" className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 lg:px-6 lg:pb-6">
               <ProjectPanel
                 readOnly={readOnly}
                 project={project}
@@ -750,7 +764,7 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
                 onDelete={() => setConfirmProjectDelete(true)}
               />
             </TabsContent>
-            <TabsContent id="sounds">
+            <TabsContent id="sounds" className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 lg:px-6 lg:pb-6">
               <SoundsPanel
                 readOnly={readOnly}
                 project={project}
@@ -771,7 +785,7 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
                 onDeleteField={setConfirmDelete}
               />
             </TabsContent>
-            <TabsContent id="share">
+            <TabsContent id="share" className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 lg:px-6 lg:pb-6">
               <SharePanel
                 readOnly={readOnly}
                 project={project}

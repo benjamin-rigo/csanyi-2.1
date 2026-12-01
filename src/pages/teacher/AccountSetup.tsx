@@ -62,7 +62,7 @@ export function AccountSetup({ config }: { config: Config }) {
       subtitle={session ? t('auth.setup.subtitle') : t('auth.setup.needsInvite')}
     >
       {session && (
-        <form className="auth-form" onSubmit={submit} noValidate>
+        <form className="flex flex-col gap-6" onSubmit={submit} noValidate>
           <FieldGroup className="gap-6">
           <EmailField value={session.user.email ?? ''} onChange={() => undefined} description={t('auth.setup.emailHelp')} isReadOnly />
           <TextInputField
@@ -82,7 +82,7 @@ export function AccountSetup({ config }: { config: Config }) {
             autoComplete="new-password"
           />
           <Field data-invalid={Boolean(errors.terms) || undefined}>
-            <div className="flex items-start gap-3">
+            <div className="flex items-start gap-4">
               <Checkbox
                 isSelected={terms}
                 onChange={setTerms}

@@ -21,8 +21,10 @@ function initials(name: string): string {
 }
 
 const item =
-  'flex h-12 w-full items-center gap-3 rounded-full px-4 text-base font-semibold outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background [&_svg]:size-5 [&_svg]:shrink-0';
-const active = 'bg-primary text-primary-foreground hover:bg-primary';
+  // Pill szabály: ikon felőli margó = (magasság - ikon) / 2, a másik oldalon a magasság fele.
+  'flex h-(--h) w-full items-center gap-4 rounded-full ps-[calc((var(--h)-var(--i))/2)] pe-[calc(var(--h)/2)] text-base font-semibold outline-none transition-colors [--h:--spacing(12)] [--i:--spacing(5)] hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background [&_svg]:size-(--i) [&_svg]:shrink-0';
+// Itt vagy: zöld keret és zöld felirat, ugyanúgy, mint a kiválasztott fül és eszköz (a zöld kitöltés a fő gombé).
+const active = 'bg-card text-primary ring-2 ring-inset ring-primary';
 
 /** A menü tartalma (oldalsáv gépen, kicsúszó panel telefonon). */
 function TeacherNav({ pathname }: { pathname: string }) {
@@ -68,7 +70,7 @@ function TeacherNav({ pathname }: { pathname: string }) {
         </Avatar>
         <span className="flex min-w-0 flex-col">
           <span className="truncate">{profile?.name || profile?.email}</span>
-          <span className="text-[0.9375rem] font-normal opacity-80">{t('teacher.profileLink')}</span>
+          <span className="text-sm font-normal opacity-80">{t('teacher.profileLink')}</span>
         </span>
       </AriaLink>
     </div>
@@ -90,20 +92,20 @@ export function TeacherLayout({ documentTitle, children }: { documentTitle: stri
   }, [documentTitle]);
 
   const wordmark = (
-    <AriaLink href="/projektjeim" className="flex flex-col rounded-sm outline-none focus-visible:ring-4 focus-visible:ring-ring/25">
+    <AriaLink href="/projektjeim" className="flex flex-col rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring">
       <span className="font-heading text-2xl font-extrabold tracking-tight">{t('app.name')}</span>
-      <span className="text-[0.9375rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{t('teacher.areaLabel')}</span>
+      <span className="text-sm font-semibold uppercase tracking-[0.12em] text-muted-foreground">{t('teacher.areaLabel')}</span>
     </AriaLink>
   );
 
   return (
     <div className="min-h-dvh bg-background text-foreground lg:grid lg:grid-cols-[18rem_1fr]">
-      <aside aria-label={t('teacher.sidebarLabel')} className="hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:gap-10 lg:p-6">
+      <aside aria-label={t('teacher.sidebarLabel')} className="hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:gap-8 lg:p-6">
         {wordmark}
         <TeacherNav pathname={pathname} />
       </aside>
 
-      <header className="flex items-center justify-between gap-4 px-5 py-4 lg:hidden">
+      <header className="flex items-center justify-between gap-4 px-4 sm:px-6 py-4 lg:hidden">
         {wordmark}
         <Button variant="outline" onPress={() => setMenuOpen(true)} aria-expanded={menuOpen}>
           <Menu data-icon="inline-start" aria-hidden="true" />
@@ -120,7 +122,7 @@ export function TeacherLayout({ documentTitle, children }: { documentTitle: stri
         </div>
       </Sheet>
 
-      <main className="min-w-0 px-5 pb-16 pt-4 lg:px-12 lg:pt-12">
+      <main className="min-w-0 px-4 sm:px-6 pb-16 pt-4 lg:px-12 lg:pt-12">
         <div className="mx-auto w-full max-w-6xl">{children}</div>
       </main>
     </div>

@@ -1,4 +1,6 @@
-# A gyerek útja felolvasóval: forgatókönyv (tervezet, jóváhagyásra vár)
+# A gyerek útja felolvasóval: forgatókönyv (részben jóváhagyva)
+
+> **Jóváhagyva 2026-12-01** (`docs/dontesi-lista-2.1.md` 1–9. és 16. pont, átvezetve a döntésnaplóba): témák és lapozó, indítás gombbal vagy első érintéssel, Kép infó csak a téma első képénél, billentyűzet és gyorsbillentyűk, kilépés a témákhoz. **Nem jóváhagyott:** a gyakorló kép (1.2, 2.1) most nincs, az eszközös teszt után újra; a gépi felolvasás (4.) elvetve, gépi beszéd nincs. Eltérés esetén a napló az érvényes.
 
 Ez a dokumentum szó szerint leírja, mit hall és mit csinál a vak vagy gyengénlátó, felolvasót használó gyerek a Színhangban, az első megérkezéstől a visszatérésig. Még nem döntés: a jóváhagyott részek kerülnek át a döntésnaplóba (`docs/dontesnaplo.md`), a szövegek a `src/content/hu.json`-ba.
 
@@ -255,6 +257,8 @@ A lapozó alján mindig ugyanaz a három gomb, ugyanabban a sorrendben: **Előz�
 | Iskolai gép, több gyerek | A „Gyakorló kép” link mindig ott van a galériában |
 
 ## 4. Gépi felolvasás kikapcsolt felolvasónál
+
+> **Elvetve (2026-12-01):** gépi beszéd nincs. Ha nincs felvett leíró hang, csak a hangmező hangja szól.
 
 Kikapcsolt felolvasónál (iPad, felfedezés és gyakorló) a szöveget a böngésző beépített beszédszintézise olvashatja fel (Web Speech API). Ingyenes, nincs plugin vagy kulcs, Safari, Chrome és Edge alatt is működik.
 

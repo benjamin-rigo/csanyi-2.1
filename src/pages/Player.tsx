@@ -3,9 +3,12 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { Button, LinkButton } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
+import { Field, FieldContent, FieldDescription, FieldLabel } from '@/components/ui/field';
+import { cn } from '@/lib/utils';
+import { useFocusRing } from 'react-aria';
 import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useSharedProject, type Config, type Gallery, type Point, type Project, type SoundField } from '../lib/data';
-import { t } from '../lib/i18n';
+import { fromSuffix, t, tList } from '../lib/i18n';
 import { detectPlatform } from '../lib/device';
 import { layerVoices, preload, SceneAudio } from '../lib/audio';
 import { distanceToEdge, edgeGain, inShape, shapePath } from '../lib/geometry';
@@ -69,7 +72,6 @@ export function Player({ gallery, config }: { gallery: Gallery; config: Config }
 }
 
 type Phase = 'intro' | 'explore' | 'end';
-type Input = 'keyboard' | 'pointer';
 
 /** A hangmező „legmélyebb” pontja (a széltől legtávolabbi belső pont): itt a hang teljes erővel szól. */
 function insidePoint(field: SoundField): Point {
@@ -117,6 +119,8 @@ function PlayerScene({
   const headingId = useId();
   const bodyId = useId();
   const stageRef = useRef<HTMLDivElement>(null);
+  // A kép fókuszkerete csak billentyűzetnél látszik, egérrel és érintéssel nem.
+  const { isFocusVisible, focusProps } = useFocusRing();
   const frameRef = useRef<HTMLDivElement>(null);
   const [phase, setPhase] = useState<Phase>('intro');
   const [descriptions, setDescriptions] = useState(() => localStorage.getItem(DESCRIPTIONS_KEY) !== 'off');
@@ -134,7 +138,6 @@ function PlayerScene({
   useEffect(() => {
     const audio = new SceneAudio({
       backgrounds: project.backgrounds,
-      startCue: v.startCue,
       fadeInMs: v.backgroundFadeInMs,
       fadeOutMs: v.backgroundFadeOutMs,
       duckLevel: v.backgroundDuckLevel,
@@ -144,15 +147,14 @@ function PlayerScene({
     return () => {
       audio.dispose();
       audioRef.current = null;
-      window.speechSynthesis?.cancel();
     };
   }, [project.backgrounds, v]);
 
   useEffect(() => {
     document.title = t('player.documentTitle', { title: project.title, topic: topicLabel });
-    preload([v.startCue, ...project.backgrounds, ...project.fields.flatMap((f) => f.sounds)]);
+    preload([...project.backgrounds, ...project.fields.flatMap((f) => f.sounds)]);
     if (showHow) sessionStorage.setItem(HOW_SHOWN_KEY, '1');
-  }, [project, topicLabel, v.startCue, showHow]);
+  }, [project, topicLabel, showHow]);
 
   // A felolvasó ugyanazt a szöveget is újra bemondja.
   const announce = useCallback((text: string) => {
@@ -160,43 +162,28 @@ function PlayerScene({
     window.setTimeout(() => setLive(text), 50);
   }, []);
 
-  /**
-   * Leírás: a pedagógus felvett hangja; ha nincs, billentyűzetnél a felolvasó mondja (élő régió),
-   * érintésnél és egérnél a böngésző magyar hangja. Közben a hangmező hangja lehalkul.
-   */
+  /** Leírás: a pedagógus felvett hangja (közben a hangmező hangja lehalkul); ha nincs, csak a felolvasónak a szöveg. Gépi beszéd nincs. */
   const describe = useCallback(
-    (field: SoundField, input: Input, again: boolean) => {
+    (field: SoundField, again: boolean) => {
       const audio = audioRef.current;
       if (!audio) return;
       spoken.current.add(field.id);
       if (field.descriptionSound) return audio.speak(field.id, field.descriptionSound, again);
-      const text = field.description || field.name;
-      const voice = window.speechSynthesis?.getVoices().find((vc) => vc.lang.toLowerCase().startsWith('hu'));
-      if (input === 'pointer' && voice) {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.voice = voice;
-        u.lang = voice.lang;
-        u.onstart = () => audio.duckForSpeech(v.backgroundDuckLevel);
-        u.onend = () => audio.duckForSpeech(1);
-        window.speechSynthesis.speak(u);
-        return;
-      }
-      announce(text);
+      announce(field.description || field.name);
     },
-    [announce, v.backgroundDuckLevel],
+    [announce],
   );
 
   /** A „megtalált” hangmező (lágy szélnél a küszöb fölött): felirat, és bekapcsolt leírásnál képenként egyszer a leírás. */
   const found = useCallback(
-    (field: SoundField | null, input: Input) => {
+    (field: SoundField | null) => {
       if (field?.id === activeRef.current?.id) return;
       activeRef.current = field;
       setActive(field);
       window.clearTimeout(describeTimer.current);
       if (!field) return;
       if (descriptionsRef.current && !spoken.current.has(field.id)) {
-        describeTimer.current = window.setTimeout(() => describe(field, input, false), v.descriptionDelayMs);
+        describeTimer.current = window.setTimeout(() => describe(field, false), v.descriptionDelayMs);
       }
     },
     [describe, v.descriptionDelayMs],
@@ -204,29 +191,29 @@ function PlayerScene({
 
   /** Egy pont a képen (kép koordinátában): a lágy szél szerint szólnak a hangmezők. */
   const touchAt = useCallback(
-    (x: number, y: number, input: Input) => {
+    (x: number, y: number) => {
       const edge = v.edgeMaxFraction * Math.min(imgW, imgH);
       const hits = project.fields.map((f) => ({ field: f, gain: edgeGain(x, y, f.polygons, f.softness * edge) })).filter((h) => h.gain > 0);
       audioRef.current?.setFields(hits.flatMap(({ field, gain }) => layerVoices(field.id, field.sounds, gain)));
       const strongest = hits.reduce<(typeof hits)[number] | null>((best, h) => (!best || h.gain > best.gain ? h : best), null);
-      found(strongest && strongest.gain >= v.descriptionThreshold ? strongest.field : null, input);
+      found(strongest && strongest.gain >= v.descriptionThreshold ? strongest.field : null);
     },
     [found, imgH, imgW, project.fields, v.descriptionThreshold, v.edgeMaxFraction],
   );
 
   const release = useCallback(() => {
     audioRef.current?.setFields([]);
-    found(null, 'pointer');
+    found(null);
   }, [found]);
 
   /** Újrahallgatás: a hang elölről, bekapcsolt leírásnál utána a leírás. */
   const replay = useCallback(
-    (input: Input) => {
+    () => {
       const field = activeRef.current;
       if (!field) return announce(t('player.hint'));
       audioRef.current?.restartFields(layerVoices(field.id, field.sounds, 1));
       window.clearTimeout(describeTimer.current);
-      if (descriptionsRef.current) describeTimer.current = window.setTimeout(() => describe(field, input, true), v.descriptionDelayMs);
+      if (descriptionsRef.current) describeTimer.current = window.setTimeout(() => describe(field, true), v.descriptionDelayMs);
     },
     [announce, describe, v.descriptionDelayMs],
   );
@@ -292,7 +279,7 @@ function PlayerScene({
         Math.min(imgH, Math.max(0, from[1] + arrows[e.key][1] * step)),
       ];
       setFinger(to);
-      touchAt(to[0], to[1], 'keyboard');
+      touchAt(to[0], to[1]);
     } else if (e.key === 'Tab' && project.fields.length) {
       e.preventDefault();
       const fields = project.fields;
@@ -300,10 +287,10 @@ function PlayerScene({
       const field = fields[(at + (e.shiftKey ? -1 : 1) + fields.length) % fields.length];
       const p = insidePoint(field);
       setFinger(p);
-      touchAt(p[0], p[1], 'keyboard');
+      touchAt(p[0], p[1]);
     } else if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      replay('keyboard');
+      replay();
     } else if (e.key === 'Escape') {
       e.preventDefault();
       onBack();
@@ -328,15 +315,15 @@ function PlayerScene({
     let lastTap = 0;
     const onStart = (e: TouchEvent) => {
       const now = performance.now();
-      if (now - lastTap < 300) replay('pointer');
+      if (now - lastTap < 300) replay();
       lastTap = now;
       const p = toImage(e.touches[0].clientX, e.touches[0].clientY);
-      if (p) touchAt(p[0], p[1], 'pointer');
+      if (p) touchAt(p[0], p[1]);
     };
     const onMove = (e: TouchEvent) => {
       e.preventDefault();
       const p = toImage(e.touches[0].clientX, e.touches[0].clientY);
-      if (p) touchAt(p[0], p[1], 'pointer');
+      if (p) touchAt(p[0], p[1]);
     };
     frame.addEventListener('touchstart', onStart, { passive: true });
     frame.addEventListener('touchmove', onMove, { passive: false });
@@ -359,21 +346,21 @@ function PlayerScene({
   const fingerR = Math.min(imgW, imgH) * 0.03;
 
   return (
-    <div className="player dark" style={{ '--ratio': `${imgW} / ${imgH}` } as React.CSSProperties}>
-      <header className="player-top">
+    // Rács három sorral (fejléc, kép, gombsor). A kép érintőfelülete mindhárom sort kitölti, a fejléc és a gombsor felette van:
+    // így a gyerek a készülék széléig keres, a gombok pedig minden képnél ugyanott vannak (a képernyőhöz igazodnak, nem a képhez).
+    <div data-density="kid" className="player dark grid h-dvh grid-rows-[auto_1fr_auto] overflow-hidden bg-background text-foreground" style={{ '--ratio': `${imgW} / ${imgH}` } as React.CSSProperties}>
+      <header className="pointer-events-none z-10 col-start-1 row-start-1 mx-auto flex w-full max-w-3xl flex-wrap items-center gap-4 p-4 *:pointer-events-auto">
         <Button variant="outline" onPress={onBack}>
-          <Icon name="back" />
+          <Icon name="back" data-icon="inline-start" />
           {t('player.back')}
         </Button>
-        <p className="player-where">
-          <span>{topicLabel}</span> <span className="player-pos">{position}</span>
+        <p className="order-last w-full truncate text-lg font-semibold sm:order-none sm:w-auto sm:flex-1">
+          {topicLabel} <span className="ms-2 font-normal text-muted-foreground">{position}</span>
         </p>
-        <div className="flex items-center gap-3">
-          <Switch isSelected={descriptions} onChange={toggleDescriptions} aria-labelledby="player-desc-label" />
-          <span id="player-desc-label" className="cursor-pointer text-lg font-semibold max-sm:sr-only" onClick={() => toggleDescriptions(!descriptions)}>
-            {t('player.descriptions')}
-          </span>
-        </div>
+        <Field orientation="horizontal" className="ms-auto w-auto">
+          <Switch id={`${headingId}-desc-top`} isSelected={descriptions} onChange={toggleDescriptions} />
+          <FieldLabel htmlFor={`${headingId}-desc-top`}>{t('player.descriptions')}</FieldLabel>
+        </Field>
       </header>
 
       <div className="sr-only">
@@ -383,7 +370,8 @@ function PlayerScene({
 
       <div
         ref={stageRef}
-        className="player-stage"
+        className={cn('player-stage col-start-1 row-span-full grid grid-rows-subgrid', isFocusVisible && 'ring-4 ring-ring ring-inset')}
+        {...focusProps}
         role="application"
         tabIndex={-1}
         aria-label={t('player.stageLabel', { title: project.title })}
@@ -391,11 +379,12 @@ function PlayerScene({
         onPointerMove={(e) => {
           if (e.pointerType !== 'mouse' || phase !== 'explore') return;
           const p = toImage(e.clientX, e.clientY);
-          if (p) touchAt(p[0], p[1], 'pointer');
+          if (p) touchAt(p[0], p[1]);
         }}
         onPointerLeave={(e) => e.pointerType === 'mouse' && release()}
-        onClick={() => phase === 'explore' && replay('pointer')}
+        onClick={() => phase === 'explore' && replay()}
       >
+        <div className="player-fit">
         <div ref={frameRef} className="player-frame">
           {project.image.src && <img src={project.image.src} alt="" draggable={false} />}
           <svg viewBox={`0 0 ${imgW} ${imgH}`} aria-hidden="true" focusable="false">
@@ -410,13 +399,15 @@ function PlayerScene({
             )}
           </svg>
         </div>
+        </div>
       </div>
 
-      <nav className="player-dock" aria-label={topicLabel}>
+      {/* Telefonon két sor (fent A képről, alatta Előző és Következő), hogy minden felirat elférjen; szélesebben egy sor. */}
+      <nav className="pointer-events-none z-10 col-start-1 row-start-3 mx-auto grid w-full max-w-3xl grid-cols-2 gap-2 p-4 *:pointer-events-auto sm:grid-cols-3" aria-label={topicLabel}>
         <Button variant="outline" isDisabled={!onPrev} onPress={onPrev}>
           {t('player.prev')}
         </Button>
-        <Button variant="outline" onPress={info}>
+        <Button variant="outline" onPress={info} className="order-first col-span-2 sm:order-none sm:col-span-1">
           {t('player.info')}
         </Button>
         <Button isDisabled={!onNext} onPress={next}>
@@ -428,14 +419,15 @@ function PlayerScene({
         {live}
       </p>
 
-      {/* Kép infó: felolvasóval ezt hallja, felolvasó nélkül ezt látja; innen indul a felfedezés. */}
+      {/* A képről ablak: felolvasóval ezt hallja, felolvasó nélkül ezt látja; innen indul a felfedezés. */}
       <Dialog
         isOpen={phase !== 'explore'}
         onOpenChange={(open) => !open && onBack()}
         showCloseButton={false}
-        className="sm:max-w-xl"
+        size="lg"
+        className="dark"
         aria-labelledby={headingId}
-        aria-describedby={bodyId}
+        aria-describedby={phase === 'end' ? bodyId : `${headingId}-meta ${bodyId}`}
       >
         {phase === 'end' ? (
           <>
@@ -447,11 +439,11 @@ function PlayerScene({
                 {t('player.endText', { topic: topicLabel })}
               </DialogDescription>
             </DialogHeader>
-            <DialogFooter>
-              <Button variant="outline" onPress={onBack}>
+            <DialogFooter className="grid grid-cols-1 md:grid-cols-2">
+              <Button variant="outline" size="lg" onPress={onBack}>
                 {t('player.backToTopics')}
               </Button>
-              <Button onPress={onRestart} autoFocus>
+              <Button size="lg" onPress={onRestart} autoFocus>
                 {t('player.restart')}
               </Button>
             </DialogFooter>
@@ -459,36 +451,53 @@ function PlayerScene({
         ) : (
           <>
             <DialogHeader>
-              <p className="text-base font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-                {topicLabel} · {t('player.positionLong', { n: index + 1, total })}
-              </p>
-              <DialogTitle id={headingId}>
-                {project.title}
-              </DialogTitle>
+              <DialogTitle id={headingId}>{project.title}</DialogTitle>
+              <DialogDescription id={`${headingId}-meta`}>
+                {project.author && (
+                  <>
+                    {t('player.by', { author: project.author })}
+                    <br />
+                  </>
+                )}
+                {topicLabel}, {t('player.positionLong', { n: index + 1, total, suffix: fromSuffix(total) })}
+              </DialogDescription>
             </DialogHeader>
-            <div id={bodyId} className="flex flex-col gap-3 text-lg">
-              {project.author && <p className="text-muted-foreground">{t('player.by', { author: project.author })}</p>}
+            <div id={bodyId} className="flex flex-col gap-4">
               {project.shortDescription && <p>{project.shortDescription}</p>}
               <p>{soundsText}</p>
-              {showHow && <p className="rounded-md bg-secondary p-4">{t(`player.howTo.${platform}`)}</p>}
+              {showHow && (
+                <div className="flex flex-col gap-2 rounded-md bg-secondary p-4">
+                  <p>{t(`player.howTo.${platform}`)}</p>
+                  {platform === 'desktop' && (
+                    <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+                      {tList<{ key: string; text: string }>('player.keys').map((k) => (
+                        <div key={k.key} className="contents">
+                          <dt className="font-semibold">{k.key}</dt>
+                          <dd>{k.text}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
+                </div>
+              )}
             </div>
-            <div className="flex items-start gap-3">
-              <Switch isSelected={descriptions} onChange={toggleDescriptions} aria-labelledby="dialog-desc-label" aria-describedby="dialog-desc-help" />
-              <div className="flex flex-col gap-1">
-                <span id="dialog-desc-label" className="cursor-pointer text-lg font-semibold" onClick={() => toggleDescriptions(!descriptions)}>
-                  {t('player.descriptions')}
-                </span>
-                <span id="dialog-desc-help" className="text-base text-muted-foreground">
-                  {t('player.descriptionsHelp')}
-                </span>
-              </div>
-            </div>
-            <DialogFooter>
-              <Button variant="outline" onPress={onBack}>
+            <Field orientation="horizontal">
+              <Switch id={`${headingId}-desc`} isSelected={descriptions} onChange={toggleDescriptions} aria-describedby={`${headingId}-desc-help`} />
+              <FieldContent>
+                <FieldLabel htmlFor={`${headingId}-desc`}>{t('player.descriptions')}</FieldLabel>
+                <FieldDescription id={`${headingId}-desc-help`}>{t('player.descriptionsHelp')}</FieldDescription>
+              </FieldContent>
+            </Field>
+            {/* Széles ablakban három egyforma oszlop; ha nem férne el, egymás alatt, ebben a sorrendben. */}
+            <DialogFooter className="grid grid-cols-1 md:grid-cols-3">
+              <Button variant="outline" size="lg" onPress={onBack}>
                 {t('player.backToTopics')}
               </Button>
               <Button size="lg" onPress={start} autoFocus>
                 {t('player.start')}
+              </Button>
+              <Button variant="outline" size="lg" isDisabled={!onNext} onPress={next}>
+                {t('player.nextImage')}
               </Button>
             </DialogFooter>
           </>

@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
+import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@/components/ui/item';
 import { assetUrl } from '../../lib/data';
 import type { EditorSound } from '../../lib/editor';
 import { t } from '../../lib/i18n';
@@ -51,6 +51,7 @@ export function PlayButton({ src, title }: { src: string; title: string }) {
   const { playing, toggle } = usePreview(src);
   return (
     <Button
+      variant="outline"
       size="icon-sm"
       aria-label={t(playing ? 'teacher.editor.sound.pause' : 'teacher.editor.sound.play', { title })}
       onPress={toggle}
@@ -68,13 +69,15 @@ export function SoundCard({ sound, loops, action }: { sound: EditorSound; loops?
     loops ? t('teacher.editor.sound.loops') : '',
   ].filter(Boolean);
   return (
-    <Card size="sm" className="sound-card">
-      <PlayButton src={assetUrl(sound.path)} title={sound.title} />
-      <span className="sound-card-text">
-        <span className="sound-card-title">{sound.title}</span>
-        <span className="sound-card-meta">{meta.join(' · ')}</span>
-      </span>
-      {action}
-    </Card>
+    <Item variant="outline" size="sm">
+      <ItemMedia>
+        <PlayButton src={assetUrl(sound.path)} title={sound.title} />
+      </ItemMedia>
+      <ItemContent className="min-w-0">
+        <ItemTitle>{sound.title}</ItemTitle>
+        <ItemDescription>{meta.join(' · ')}</ItemDescription>
+      </ItemContent>
+      {action && <ItemActions>{action}</ItemActions>}
+    </Item>
   );
 }

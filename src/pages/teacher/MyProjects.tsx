@@ -1,3 +1,4 @@
+import { textVariants } from '@/components/ui/typography';
 import { useEffect, useState } from 'react';
 import { Link as AriaLink } from 'react-aria-components';
 import { ArrowRight, Plus } from 'lucide-react';
@@ -49,10 +50,10 @@ export function MyProjects({ config }: { config: Config }) {
 
   return (
     <TeacherLayout documentTitle={t('teacher.projects.documentTitle')}>
-      <div className="flex flex-col gap-10">
+      <div className="flex flex-col gap-8">
         <header className="flex flex-wrap items-end justify-between gap-6">
-          <div className="flex max-w-2xl flex-col gap-3">
-            <h1 className="font-heading text-[clamp(2.25rem,4vw,3.5rem)] leading-none font-extrabold tracking-tight">
+          <div className="flex max-w-2xl flex-col gap-4">
+            <h1 className={textVariants({ role: 'title' })}>
               {t('teacher.projects.title')}
             </h1>
             <p className="text-lg text-muted-foreground">{t('teacher.projects.subtitle')}</p>
@@ -67,8 +68,8 @@ export function MyProjects({ config }: { config: Config }) {
         {onboarding && !onboarding.done && (
           <Card>
             <CardHeader>
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <Badge>{t('teacher.onboarding.cardBadge')}</Badge>
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <Badge variant="secondary">{t('teacher.onboarding.cardBadge')}</Badge>
                 <span className="text-sm text-muted-foreground">
                   {practiceDone
                     ? t('teacher.onboarding.cardProgress', { done: practiceDone, total: config.onboarding.steps })

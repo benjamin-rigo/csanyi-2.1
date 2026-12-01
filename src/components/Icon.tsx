@@ -84,8 +84,9 @@ const ICONS: Record<string, LucideIcon> = {
 /** Ikonméret tokenből (--icon-sm / -md / -lg), szám nem adható meg (döntésnapló, 2026-11-18). */
 export type IconSize = 'sm' | 'md' | 'lg';
 
-export function Icon({ name, size = 'md' }: { name: string; size?: IconSize }) {
+/** A `data-icon` (inline-start / inline-end) a shadcn gombnak szól: ezzel adja az ikon felőli kisebb margót. */
+export function Icon({ name, size = 'md', 'data-icon': dataIcon }: { name: string; size?: IconSize; 'data-icon'?: 'inline-start' | 'inline-end' }) {
   const Glyph = ICONS[name];
   if (!Glyph) return null;
-  return <Glyph className={`icon icon-${size}`} strokeWidth={2} aria-hidden="true" focusable="false" />;
+  return <Glyph className={`icon icon-${size}`} strokeWidth={2} aria-hidden="true" focusable="false" data-icon={dataIcon} />;
 }

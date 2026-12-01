@@ -1,3 +1,4 @@
+import { textVariants } from '@/components/ui/typography';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import {
@@ -39,8 +40,8 @@ export function Admin() {
 
   return (
     <TeacherLayout documentTitle={t('admin.documentTitle')}>
-      <header className="flex max-w-2xl flex-col gap-3">
-        <h1 className="font-heading text-[clamp(2.25rem,4vw,3.5rem)] leading-none font-extrabold tracking-tight">{t('admin.title')}</h1>
+      <header className="flex max-w-2xl flex-col gap-4">
+        <h1 className={textVariants({ role: 'title' })}>{t('admin.title')}</h1>
         {isAdmin === false && <p className="text-lg text-muted-foreground">{t('admin.notAdmin')}</p>}
       </header>
       {isAdmin && (

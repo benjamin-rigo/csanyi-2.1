@@ -42,7 +42,7 @@ export function NewPassword({ config }: { config: Config }) {
       subtitle={session?.user.email ?? t('auth.errors.linkExpired')}
     >
       {session ? (
-        <form className="auth-form" onSubmit={submit} noValidate>
+        <form className="flex flex-col gap-6" onSubmit={submit} noValidate>
           <FieldGroup className="gap-6">
           <PasswordField
             label={t('auth.newPassword.password')}

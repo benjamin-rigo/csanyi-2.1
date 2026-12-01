@@ -24,7 +24,8 @@ export interface AdminProject {
 }
 
 /** Az utolsó ismert válasz: oldalváltáskor az Admin menüpont nem tűnik el, amíg az új lekérés tart. */
-let knownAdmin: { userId: string; admin: boolean } | null = null;
+// A munkamenet idejére megjegyezve: oldalfrissítéskor sem ugrik a menü.
+let knownAdmin: { userId: string; admin: boolean } | null = JSON.parse(sessionStorage.getItem('szinhang.admin') ?? 'null');
 
 /** Admin-e a bejelentkezett pedagógus (null: még nem tudjuk). */
 export function useIsAdmin(): boolean | null {
@@ -36,6 +37,7 @@ export function useIsAdmin(): boolean | null {
     let alive = true;
     void supabase.rpc('is_admin').then(({ data }) => {
       knownAdmin = { userId, admin: data === true };
+      sessionStorage.setItem('szinhang.admin', JSON.stringify(knownAdmin));
       if (alive) setAdmin(data === true);
     });
     return () => {

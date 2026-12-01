@@ -1,6 +1,6 @@
+import { TextLink } from '@/components/ui/text-link';
 import { useState, type FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router';
-import { Link as AriaLink } from 'react-aria-components';
 import { CircleAlert, Eye, EyeOff } from 'lucide-react';
 import { AuthLayout } from '@/components/AuthLayout';
 import { authErrorMessage, isEmail, focusFirstInvalid } from '@/components/AuthFields';
@@ -49,7 +49,7 @@ export function Login({ config }: { config: Config }) {
 
   return (
     <AuthLayout documentTitle={t('auth.login.documentTitle')} title={t('auth.login.title')} subtitle={t('auth.login.subtitle')}>
-      <form className="auth-form" onSubmit={submit} noValidate>
+      <form className="flex flex-col gap-6" onSubmit={submit} noValidate>
         <FieldGroup className="gap-6">
           <Field data-invalid={Boolean(errors.email) || undefined}>
             <FieldLabel htmlFor="login-email">{t('auth.email')}</FieldLabel>
@@ -70,12 +70,11 @@ export function Login({ config }: { config: Config }) {
           <Field data-invalid={Boolean(errors.password) || undefined}>
             <div className="flex items-center justify-between gap-4">
               <FieldLabel htmlFor="login-password">{t('auth.password')}</FieldLabel>
-              <AriaLink
+              <TextLink
                 href="/elfelejtett-jelszo"
-                className="rounded-sm text-base font-semibold underline underline-offset-4 outline-none focus-visible:ring-4 focus-visible:ring-ring/25"
               >
                 {t('auth.login.forgot')}
-              </AriaLink>
+              </TextLink>
             </div>
             <InputGroup>
               <InputGroupInput
@@ -101,7 +100,7 @@ export function Login({ config }: { config: Config }) {
             {errors.password && <FieldError id="login-password-error">{errors.password}</FieldError>}
           </Field>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-4">
             <Checkbox isSelected={remember} onChange={setRemember} aria-labelledby="login-remember" />
             <span id="login-remember" className="cursor-pointer text-base font-semibold" onClick={() => setRemember((r) => !r)}>
               {t('auth.login.remember')}

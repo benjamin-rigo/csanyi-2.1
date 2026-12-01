@@ -213,6 +213,6 @@ export function FormError({ message }: { message: string }) {
 /** Sikertelen ellenőrzés után a fókusz az első hibás mezőre kerül, így a felolvasó azt mondja be. */
 export function focusFirstInvalid() {
   requestAnimationFrame(() => {
-    document.querySelector<HTMLElement>('.auth-form [aria-invalid="true"]')?.focus();
+    document.querySelector<HTMLElement>('form [aria-invalid="true"]')?.focus();
   });
 }

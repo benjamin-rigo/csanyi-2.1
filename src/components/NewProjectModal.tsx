@@ -84,7 +84,7 @@ export function NewProjectModal({
       <form onSubmit={submit} noValidate className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
           <DropZone
-            className="flex min-h-56 flex-col items-center justify-center gap-4 rounded-lg border-2 border-dashed border-foreground/40 bg-card p-6 text-center outline-none data-drop-target:border-accent data-drop-target:bg-accent/10 data-focus-visible:ring-4 data-focus-visible:ring-ring/25"
+            className="flex min-h-56 flex-col items-center justify-center gap-4 rounded-lg border-2 border-dashed border-foreground/40 bg-card p-6 text-center outline-none data-drop-target:border-accent data-drop-target:bg-accent/10 data-focus-visible:ring-3 data-focus-visible:ring-ring"
             getDropOperation={(types) => (IMAGE_TYPES.some((type) => types.has(type)) ? 'copy' : 'cancel')}
             onDrop={onDrop}
             aria-label={t('teacher.newProject.drop')}

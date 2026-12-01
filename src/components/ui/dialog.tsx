@@ -65,23 +65,34 @@ function Dialog({
   children,
   showCloseButton = true,
   isDismissable = true,
+  size = "default",
+  "aria-labelledby": labelledBy,
+  "aria-describedby": describedBy,
   ...props
 }: Omit<ModalOverlayPrimitiveProps, "className" | "children"> &
   Pick<React.ComponentProps<typeof ModalPrimitive>, "isDismissable"> & {
     className?: string
     children: React.ReactNode
     showCloseButton?: boolean
+    /** lg: a gyerek oldal ablaka (nagyobb betű és cím, szélesebb, a gyári szél megmarad). */
+    size?: "default" | "lg"
+    "aria-labelledby"?: string
+    "aria-describedby"?: string
   }) {
   return (
     <DialogOverlay isDismissable={isDismissable} {...props}>
       <ModalPrimitive
         data-slot="dialog-content"
+        data-size={size}
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-95 data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-95 sm:max-w-sm",
+          "group/dialog-content fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-base text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-95 data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-95 sm:max-w-sm data-[size=lg]:text-lg data-[size=lg]:sm:max-w-[min(48rem,calc(100%-2rem))]",
           className
         )}
       >
+        {/* A címke és a leírás magára a dialog szerepű elemre kerül, hogy a felolvasó megnyitáskor bemondja. */}
         <DialogPrimitive
+          aria-labelledby={labelledBy}
+          aria-describedby={describedBy}
           data-slot="dialog"
           className="[display:inherit] [gap:inherit] outline-none"
         >
@@ -94,7 +105,7 @@ function Dialog({
             >
               <XIcon
               />
-              <span className="sr-only">Close</span>
+              <span className="sr-only">Bezárás</span>
             </DialogClose>
           )}
         </DialogPrimitive>
@@ -131,7 +142,7 @@ function DialogFooter({
       {...props}
     >
       {children}
-      {showCloseButton && <DialogClose variant="outline">Close</DialogClose>}
+      {showCloseButton && <DialogClose variant="outline">Bezárás</DialogClose>}
     </div>
   )
 }
@@ -145,7 +156,7 @@ function DialogTitle({
       slot="title"
       data-slot="dialog-title"
       className={cn(
-        "font-heading text-base leading-none font-medium",
+        "font-heading text-heading font-bold text-balance group-data-[size=lg]/dialog-content:text-title",
         className
       )}
       {...props}
@@ -161,7 +172,7 @@ function DialogDescription({
     <div
       data-slot="dialog-description"
       className={cn(
-        "text-sm text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
+        "text-sm text-muted-foreground group-data-[size=lg]/dialog-content:text-base *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
         className
       )}
       {...props}

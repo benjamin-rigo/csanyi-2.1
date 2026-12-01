@@ -1,3 +1,4 @@
+import { textVariants } from '@/components/ui/typography';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import { CircleCheck } from 'lucide-react';
@@ -25,9 +26,9 @@ import { deleteAccount, inviteTeacher, revokeInvitation, updateProfileName, useI
 /** A Profil szakaszai: balra cím és magyarázat, jobbra a műveletek. */
 function Section({ id, title, help, children }: { id: string; title: string; help: string; children: ReactNode }) {
   return (
-    <section className="grid gap-6 py-10 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-12" aria-labelledby={id}>
+    <section className="grid gap-6 py-8 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-12" aria-labelledby={id}>
       <div className="flex flex-col gap-2">
-        <h2 id={id} className="font-heading text-2xl font-bold">
+        <h2 id={id} className={textVariants({ role: 'heading' })}>
           {title}
         </h2>
         <p className="text-base text-muted-foreground">{help}</p>
@@ -105,14 +106,14 @@ export function Profile() {
 
   return (
     <TeacherLayout documentTitle={t('teacher.profile.documentTitle')}>
-      <header className="flex max-w-2xl flex-col gap-3">
-        <h1 className="font-heading text-[clamp(2.25rem,4vw,3.5rem)] leading-none font-extrabold tracking-tight">{t('teacher.profile.title')}</h1>
+      <header className="flex max-w-2xl flex-col gap-4">
+        <h1 className={textVariants({ role: 'title' })}>{t('teacher.profile.title')}</h1>
         <p className="text-lg text-muted-foreground">{t('teacher.profile.subtitle')}</p>
       </header>
 
       <div className="mt-6 flex flex-col">
         <Section id="profile-data" title={t('teacher.profile.dataTitle')} help={t('teacher.profile.dataHelp')}>
-          <form className="auth-form" onSubmit={saveName} noValidate>
+          <form className="flex flex-col gap-6" onSubmit={saveName} noValidate>
             <FieldGroup className="gap-6">
               <TextInputField
                 label={t('teacher.profile.name')}
@@ -182,11 +183,11 @@ export function Profile() {
             </FieldGroup>
           </form>
           {invitations.length > 0 && (
-            <div className="flex flex-col gap-3">
-              <h3 className="font-heading text-xl font-bold">{t('teacher.profile.invitedTitle')}</h3>
+            <div className="flex flex-col gap-4">
+              <h3 className={textVariants({ role: 'subheading' })}>{t('teacher.profile.invitedTitle')}</h3>
               <ul className="flex flex-col gap-2">
                 {invitations.map((i) => (
-                  <li key={i.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-card px-5 py-4">
+                  <li key={i.id} className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-card px-6 py-4">
                     <div className="flex min-w-0 flex-col gap-1">
                       <span className="truncate font-semibold">{i.email}</span>
                       <span className="flex flex-wrap items-center gap-2 text-base text-muted-foreground">

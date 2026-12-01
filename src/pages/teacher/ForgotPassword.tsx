@@ -1,5 +1,5 @@
+import { TextLink } from '@/components/ui/text-link';
 import { useState, type FormEvent } from 'react';
-import { Link as AriaLink } from 'react-aria-components';
 import { CircleCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
@@ -44,7 +44,7 @@ export function ForgotPassword() {
 
   return (
     <AuthLayout documentTitle={t('auth.forgot.documentTitle')} title={t('auth.forgot.title')} subtitle={t('auth.forgot.subtitle')}>
-      <form className="auth-form" onSubmit={submit} noValidate>
+      <form className="flex flex-col gap-6" onSubmit={submit} noValidate>
         <FieldGroup className="gap-6">
           <EmailField value={email} onChange={setEmail} error={error} autoFocus />
           <Button type="submit" size="lg" className="w-full" isDisabled={pending}>
@@ -62,12 +62,11 @@ export function ForgotPassword() {
         )}
       </div>
       {formError && <FormError message={formError} />}
-<AriaLink
+<TextLink
         href="/belepes"
-        className="w-fit rounded-sm text-base font-semibold underline underline-offset-4 outline-none focus-visible:ring-4 focus-visible:ring-ring/25"
       >
         {t('auth.forgot.backToLogin')}
-      </AriaLink>
+      </TextLink>
     </AuthLayout>
   );
 }

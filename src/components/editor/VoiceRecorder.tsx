@@ -1,3 +1,4 @@
+import { FieldDescription, FieldError, FieldTitle } from '@/components/ui/field';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
@@ -84,22 +85,22 @@ export function VoiceRecorder({
   }
 
   const actions = (
-    <div className="voice-actions">
+    <div className="flex flex-wrap gap-2">
       {recording ? (
         <Button size="sm" onPress={stop}>
-          <Icon name="stop" />
+          <Icon name="stop" data-icon="inline-start" />
           {t('teacher.editor.voice.stop')}
         </Button>
       ) : (
         <Button size="sm" variant="outline" onPress={() => void start()} isDisabled={busy}>
-          {busy ? <Spinner data-icon="inline-start" /> : <Icon name="mic" />}
+          {busy ? <Spinner data-icon="inline-start" /> : <Icon name="mic" data-icon="inline-start" />}
           {sound ? t('teacher.editor.voice.rerecord') : t('teacher.editor.voice.record')}
         </Button>
       )}
       {!recording && (
         <FileTrigger acceptedFileTypes={AUDIO_TYPES} onSelect={(files) => files?.[0] && void save(files[0])}>
           <Button size="sm" variant="outline">
-            <Icon name="upload" />
+            <Icon name="upload" data-icon="inline-start" />
             {t('teacher.editor.voice.upload')}
           </Button>
         </FileTrigger>
@@ -113,26 +114,26 @@ export function VoiceRecorder({
   );
 
   return (
-    <div className="panel-field" role="group" aria-labelledby="voice-title">
-      <span id="voice-title" className="panel-label">
+    <div className="flex flex-col gap-2" role="group" aria-labelledby="voice-title">
+      <FieldTitle id="voice-title">
         {t('teacher.editor.voice.title')}
-      </span>
+      </FieldTitle>
       {sound && !recording && <SoundCard sound={sound} />}
-      <p className="recording-status" role="status">
+      <p className="flex items-center gap-2 text-sm font-semibold empty:hidden" role="status">
         {recording && (
           <>
-            <span className="recording-dot" aria-hidden="true" />
+            <span className="size-4 rounded-full bg-destructive" aria-hidden="true" />
             {t('teacher.editor.voice.recording', { time: formatDuration(elapsed) })}
           </>
         )}
       </p>
       {actions}
       {error && (
-        <p className="field-error-text" role="alert">
+        <FieldError>
           {error}
-        </p>
+        </FieldError>
       )}
-      <p className="panel-help">{t('teacher.editor.voice.help')}</p>
+      <FieldDescription>{t('teacher.editor.voice.help')}</FieldDescription>
     </div>
   );
 }

@@ -1,8 +1,10 @@
+import { textVariants } from '@/components/ui/typography';
+import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia } from '@/components/ui/item';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { FieldDescription, FieldLegend, FieldSet } from '@/components/ui/field';
+import { FieldDescription, FieldError, FieldLegend, FieldSet, FieldTitle } from '@/components/ui/field';
 import { TextAreaField, TextInputField } from '@/components/AuthFields';
 import { FileTrigger } from 'react-aria-components';
 import { assetUrl } from '../../lib/data';
@@ -49,32 +51,34 @@ export function ProjectPanel({
   }
 
   return (
-    <fieldset disabled={readOnly} className="plain-fieldset panel-sections">
+    <fieldset disabled={readOnly} className="m-0 flex min-w-0 flex-col gap-8 border-0 p-0 pt-4">
       <TextInputField id="project-title" label={t('teacher.editor.project.title')} value={project.title} onChange={(title) => onChange({ title })} />
 
-      <div className="panel-field" role="group" aria-labelledby="project-image">
-        <span id="project-image" className="panel-label">
+      <div className="flex flex-col gap-2" role="group" aria-labelledby="project-image">
+        <FieldTitle id="project-image">
           {t('teacher.editor.project.image')}
-        </span>
-        <div className="image-card">
-          <img src={assetUrl(project.imagePath)} alt="" />
-          <span className="sound-card-text">
-            <span className="sound-card-meta">
-              {t('teacher.editor.project.imageSize', { w: project.imageWidth, h: project.imageHeight })}
-            </span>
-          </span>
+        </FieldTitle>
+        <Item variant="outline" size="sm">
+          <ItemMedia variant="image">
+            <img src={assetUrl(project.imagePath)} alt="" />
+          </ItemMedia>
+          <ItemContent>
+            <ItemDescription>{t('teacher.editor.project.imageSize', { w: project.imageWidth, h: project.imageHeight })}</ItemDescription>
+          </ItemContent>
+          <ItemActions>
           <FileTrigger acceptedFileTypes={IMAGE_TYPES} onSelect={(files) => void replace(files?.[0])}>
             <Button size="sm" variant="outline" isDisabled={replacing}>
               {replacing && <Spinner data-icon="inline-start" />}
               {t('teacher.editor.project.replaceImage')}
             </Button>
           </FileTrigger>
-        </div>
-        <p className="panel-help">{t('teacher.editor.project.replaceHelp')}</p>
+          </ItemActions>
+        </Item>
+        <FieldDescription>{t('teacher.editor.project.replaceHelp')}</FieldDescription>
         {imageError && (
-          <p className="field-error-text" role="alert">
+          <FieldError>
             {t('teacher.editor.project.imageError')}
-          </p>
+          </FieldError>
         )}
       </div>
 
@@ -107,7 +111,7 @@ export function ProjectPanel({
         >
           {categories.map((c) => (
             <ToggleGroupItem key={c.id} id={c.id}>
-              {c.icon && <Icon name={c.icon} size="sm" />}
+              {c.icon && <Icon name={c.icon} data-icon="inline-start" />}
               {c.label}
             </ToggleGroupItem>
           ))}
@@ -115,11 +119,11 @@ export function ProjectPanel({
         <FieldDescription>{t('teacher.editor.project.themesHelp')}</FieldDescription>
       </FieldSet>
 
-      <section className="panel-danger-zone" aria-labelledby="project-delete">
-        <h2 id="project-delete" className="panel-section-title">
+      <section className="flex flex-col items-start gap-4 pt-8" aria-labelledby="project-delete">
+        <h2 id="project-delete" className={textVariants({ role: 'subheading' })}>
           {t('teacher.editor.project.deleteTitle')}
         </h2>
-        <p className="panel-help">{t('teacher.editor.project.deleteText')}</p>
+        <FieldDescription>{t('teacher.editor.project.deleteText')}</FieldDescription>
         <Button size="sm" variant="destructive" onPress={onDelete}>
           {t('teacher.editor.project.deleteButton')}
         </Button>

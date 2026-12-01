@@ -147,7 +147,7 @@ export function SoundPicker({
                   {picked ? picked.file.name : t('teacher.editor.picker.fileHelp', { mb: maxMb })}
                 </p>
               </DropZone>
-              <p id="sound-error" className="field-error-text" role={errors.file ? 'alert' : undefined}>
+              <p id="sound-error" className="text-sm text-destructive empty:hidden" role={errors.file ? 'alert' : undefined}>
                 {errors.file}
               </p>
             </div>

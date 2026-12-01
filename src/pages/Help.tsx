@@ -1,8 +1,9 @@
+import { textVariants } from '@/components/ui/typography';
 import { useEffect } from 'react';
 import { Link as AriaLink } from 'react-aria-components';
 import type { Config } from '@/lib/data';
 import { t, tList } from '@/lib/i18n';
-import { LinkButton } from '@/components/ui/button';
+import { LinkButton, buttonVariants } from '@/components/ui/button';
 import { DocLink } from '@/components/SiteHeader';
 import { cn } from '@/lib/utils';
 
@@ -18,13 +19,13 @@ export function Help({ config }: { config: Config }) {
   }, []);
 
   return (
-    <div className="min-h-dvh bg-background text-foreground">
+    <div data-density="kid" className="min-h-dvh bg-background text-foreground">
       <header className={cn(page, 'flex items-center justify-between gap-6 py-6')}>
-        <AriaLink href="/" className="rounded-sm font-heading text-2xl font-extrabold tracking-tight outline-none focus-visible:ring-4 focus-visible:ring-ring/25">
+        <AriaLink href="/" className="rounded-sm font-heading text-2xl font-extrabold tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-ring">
           {t('app.name')}
         </AriaLink>
         <nav aria-label={t('nav.label')}>
-          <LinkButton href={config.links.help} variant="ghost" aria-current="page">
+          <LinkButton href={config.links.help} aria-current="page">
             {t('nav.help')}
           </LinkButton>
         </nav>
@@ -32,23 +33,23 @@ export function Help({ config }: { config: Config }) {
 
       <main className={cn(page, 'flex flex-col gap-16 lg:gap-24 pb-16 md:pb-24 lg:pb-32 pt-8 md:pt-16')}>
         <div className="flex max-w-3xl flex-col gap-6">
-          <h1 className="font-heading text-section font-extrabold text-balance">{t('help.title')}</h1>
-          <p className="text-lead">{t('help.intro')}</p>
+          <h1 className={textVariants({ role: 'title' })}>{t('help.title')}</h1>
+          <p className={textVariants({ role: 'body' })}>{t('help.intro')}</p>
         </div>
 
         {tList<Section>('help.sections').map((section) => (
           <section key={section.id} aria-labelledby={section.id} className="flex flex-col gap-8">
-            <div className="flex max-w-3xl flex-col gap-3">
-              <h2 id={section.id} className="font-heading text-[clamp(2rem,4vw,3rem)] leading-none font-extrabold tracking-tight">
+            <div className="flex max-w-3xl flex-col gap-4">
+              <h2 id={section.id} className={textVariants({ role: 'heading' })}>
                 {section.title}
               </h2>
               <p className="text-lg text-muted-foreground">{section.lead}</p>
             </div>
             {/* Kiegyensúlyozott hasábok: nincs üres lyuk és árva sor. */}
-            <div className="columns-1 gap-10 md:columns-2 xl:columns-3">
+            <div className="columns-1 gap-8 md:columns-2 xl:columns-3">
               {section.topics.map((topic) => (
-                <div key={topic.title} className="mb-10 break-inside-avoid">
-                  <h3 className="mb-3 font-heading text-xl font-bold">{topic.title}</h3>
+                <div key={topic.title} className="mb-8 break-inside-avoid">
+                  <h3 className={cn(textVariants({ role: 'subheading' }), 'mb-2')}>{topic.title}</h3>
                   <ul className="flex list-disc flex-col gap-2 pl-6 text-body marker:text-muted-foreground">
                     {topic.items.map((item) => (
                       <li key={item}>{item.replace('{email}', config.contactEmail)}</li>
@@ -60,15 +61,16 @@ export function Help({ config }: { config: Config }) {
           </section>
         ))}
 
-        <p className="text-lg">
-          {t('help.contact')}{' '}
-          <a href={`mailto:${config.contactEmail}`} className="font-semibold underline underline-offset-4">
-            {config.contactEmail}
+        <div className="flex flex-col items-start gap-4">
+          <p className="text-lg">{t('help.contact')}</p>
+          {/* Sima link: a router a mailto: címet belső útvonalnak venné. */}
+          <a href={`mailto:${config.contactEmail}`} className={buttonVariants({ variant: 'outline' })}>
+            {t('help.contactAction')}
           </a>
-        </p>
+        </div>
       </main>
 
-      <footer className={cn(page, 'dark flex flex-wrap items-center justify-between gap-6 bg-background py-10 text-foreground')}>
+      <footer className={cn(page, 'dark flex flex-wrap items-center justify-between gap-6 bg-background py-8 text-foreground')}>
         <span className="font-heading text-xl font-extrabold">{t('app.name')}</span>
         <nav aria-label={t('footer.legalLabel')} className="flex flex-wrap gap-x-6 gap-y-2 text-body">
           <DocLink href={config.links.accessibility}>{t('footer.accessibility')}</DocLink>

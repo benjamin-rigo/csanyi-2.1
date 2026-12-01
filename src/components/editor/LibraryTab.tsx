@@ -1,3 +1,6 @@
+import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from '@/components/ui/item';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { CircleAlert } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { TextInputField } from '@/components/AuthFields';
@@ -11,15 +14,19 @@ function ResultRow({ result, onSelect }: { result: LibraryResult; onSelect: () =
   const title = libraryTitle(result.name);
   const { playing } = usePreview(result.preview);
   return (
-    <li className={`library-row${playing ? ' is-playing' : ''}`}>
-      <PlayButton src={result.preview} title={title} />
-      <span className="sound-card-text">
-        <span className="sound-card-title">{title}</span>
-        <span className="sound-card-meta">
+    // A lejátszott sor halvány felületet kap, a többi keretes: ugyanaz az Item, mint a kiválasztott hang kártyája.
+    <Item role="listitem" variant={playing ? 'muted' : 'outline'} size="sm">
+      <ItemMedia>
+        <PlayButton src={result.preview} title={title} />
+      </ItemMedia>
+      <ItemContent className="min-w-0">
+        <ItemTitle>{title}</ItemTitle>
+        <ItemDescription>
           {formatDuration(result.durationMs)}
           {playing && ` · ${t('teacher.editor.picker.playing')}`}
-        </span>
-      </span>
+        </ItemDescription>
+      </ItemContent>
+      <ItemActions>
       <Button
         size="sm"
         variant={playing ? 'default' : 'outline'}
@@ -28,7 +35,8 @@ function ResultRow({ result, onSelect }: { result: LibraryResult; onSelect: () =
       >
         {t('teacher.editor.picker.select')}
       </Button>
-    </li>
+      </ItemActions>
+    </Item>
   );
 }
 
@@ -135,14 +143,18 @@ export function LibraryTab({
         description={t('teacher.editor.picker.searchHelp')}
         autoFocus
       />
-      <p className="library-status" role="status">
-        {empty
+      {status === 'error' && !empty && (
+        <Alert variant="destructive" role="alert">
+          <CircleAlert />
+          <AlertDescription>{t('teacher.editor.picker.libraryError')}</AlertDescription>
+        </Alert>
+      )}
+      <p className="text-sm text-muted-foreground empty:hidden" role="status">
+        {empty || status === 'error'
           ? ''
           : status === 'loading'
             ? t('teacher.editor.picker.searching')
-            : status === 'error'
-              ? t('teacher.editor.picker.libraryError')
-              : count === 0
+            : count === 0
                 ? t('teacher.editor.picker.noResults')
                 : count !== null
                   ? [
@@ -156,14 +168,14 @@ export function LibraryTab({
                   : ''}
       </p>
       {shown.length > 0 && (
-        <ul className="library-list" aria-label={t('teacher.editor.picker.resultsLabel')}>
+        <ItemGroup className="max-h-[50dvh] overflow-y-auto" aria-label={t('teacher.editor.picker.resultsLabel')}>
           {shown.map((r) => (
             <ResultRow key={r.id} result={r} onSelect={() => select(r)} />
           ))}
-        </ul>
+        </ItemGroup>
       )}
       {!empty && next && (
-        <div ref={sentinel} className="library-more">
+        <div ref={sentinel} className="min-h-8 text-center text-sm text-muted-foreground">
           {loadingMore && t('teacher.editor.picker.loadingMore')}
         </div>
       )}
