@@ -1,4 +1,3 @@
-import { useDarkMode } from '@/lib/theme';
 import { Logo } from './Logo';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useLocation } from 'react-router';
@@ -81,7 +80,6 @@ function TeacherNav({ pathname }: { pathname: string }) {
 
 /** Pedagógus oldal (2.1): visszafogott keret. Gépen bal oldalsáv, telefonon fejléc és kicsúszó menü. */
 export function TeacherLayout({ documentTitle, children }: { documentTitle: string; children: ReactNode }) {
-  useDarkMode();
   const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuPath, setMenuPath] = useState(pathname);
