@@ -169,7 +169,8 @@ export function Profile() {
                   {t('teacher.profile.inviteSend')}
                 </Button>
               </div>
-              <div role="status">
+              {/* Élő régió: üresen nem foglal helyet az elrendezésben (display: contents), a bejelentés megmarad. */}
+              <div role="status" className="contents">
                 {inviteState.sent && (
                   <Alert>
                     <CircleCheck aria-hidden="true" />

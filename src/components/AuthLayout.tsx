@@ -26,18 +26,18 @@ export function AuthLayout({
 
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground">
-      <header className="flex items-center justify-between gap-4 px-4 sm:px-8 lg:px-12 py-6">
+      <header className="flex items-center justify-between gap-related px-page py-related">
         <AriaLink href="/" className="rounded-sm font-heading text-2xl font-extrabold tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-ring">
           <Logo />
         </AriaLink>
-        <LinkButton href="/" variant="ghost">
+        <LinkButton href="/" variant="outline">
           <ArrowLeft aria-hidden="true" data-icon="inline-start" />
           {t('auth.backToHome')}
         </LinkButton>
       </header>
-      <main className="flex flex-1 items-start justify-center px-4 pb-16 pt-8 sm:px-6 md:pt-16">
-        <div className="flex w-full max-w-md flex-col gap-8">
-          <div className="flex flex-col gap-4">
+      <main className="flex flex-1 items-start justify-center px-page pt-group pb-section">
+        <div className="flex w-full max-w-md flex-col gap-group">
+          <div className="flex flex-col gap-tight">
             <h1 className={textVariants({ role: 'title' })}>{title}</h1>
             {subtitle && <p className="text-lg text-muted-foreground">{subtitle}</p>}
           </div>

@@ -53,7 +53,8 @@ export function ForgotPassword() {
           </Button>
         </FieldGroup>
       </form>
-      <div role="status">
+      {/* Élő régió: üresen nem foglal helyet az elrendezésben (display: contents), a bejelentés megmarad. */}
+              <div role="status" className="contents">
         {sent && (
 <Alert>
             <CircleCheck aria-hidden="true" />

@@ -106,7 +106,8 @@ export function MyProjects({ config }: { config: Config }) {
                 <EmptyTitle>{t('teacher.projects.empty')}</EmptyTitle>
               </EmptyHeader>
               <EmptyContent>
-                <Button onPress={() => setCreating(true)}>
+                {/* Az oldal fő gombja a fejlécben van; itt ugyanaz a lépés keretes gombként (egy nézetben egy fő gomb). */}
+                <Button variant="outline" onPress={() => setCreating(true)}>
                   <Plus data-icon="inline-start" aria-hidden="true" />
                   {t('teacher.projects.newProject')}
                 </Button>

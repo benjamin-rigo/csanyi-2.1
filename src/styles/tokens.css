@@ -36,13 +36,14 @@
   --field-color-6: #0d9488;
   --field-color-7: #ea580c;
   --field-color-8: #dc2626;
-  /* Hangmező a rajzon: egyenletes alap az egész alakon + lágy szélű réteg rajta; a kijelölt erősebb */
-  --field-base-alpha: 40%;
-  /* A szerkesztőben a kép fehér alapon halványítva, hogy a hangmezők jól látszódjanak (a képnézetben nem) */
-  --editor-image-opacity: 0.5;
-  --field-fill-alpha: 55%;
-  --field-base-alpha-selected: 55%;
-  --field-fill-alpha-selected: 75%;
+  /* Hangmező a rajzon: egyenletes alap az egész alakon + lágy szélű réteg rajta; a kijelölt erősebb.
+     A két réteg együtt: 1 − (1 − alap)(1 − kitöltés) ≈ 50%, a kijelölt ≈ 65%: a hangmező látszik, a kép átlátszik. */
+  --field-base-alpha: 18%;
+  /* A kép a szerkesztőben is teljes erővel látszik (a halvány kitöltés mellett nem kell halványítani). */
+  --editor-image-opacity: 1;
+  --field-fill-alpha: 40%;
+  --field-base-alpha-selected: 25%;
+  --field-fill-alpha-selected: 55%;
 
   /* Térköz: csak a konvencionális skála */
   --space-0-5: 2px;

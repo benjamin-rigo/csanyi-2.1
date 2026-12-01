@@ -249,13 +249,13 @@ body {
 }
 
 @container (max-width: 560px) {
-  /* Itt az eszköztár két sorba törhet: a sor végén lógó elválasztó helyett nagyobb köz a csoportok között */
+  /* Keskeny helyen az elválasztó helyett kis köz a csoportok között, hogy az eszköztár egy sorban maradjon; ha mégsem fér el, egész csoportonként tör. */
   .draw-toolbar > [data-slot="separator"] {
     display: none;
   }
 
   .draw-toolbar {
-    column-gap: var(--space-6);
+    column-gap: var(--space-2);
   }
 }
 

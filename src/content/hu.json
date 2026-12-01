@@ -551,8 +551,7 @@
       "zoom": {
         "out": "Kicsinyítés",
         "in": "Nagyítás",
-        "fit": "Igazítás a kép méretéhez, most {n}%",
-        "hint": "Nagyítás: Ctrl vagy Cmd + görgő. Mozgatás: görgetés vagy szóköz + húzás."
+                "hint": "Nagyítás: Ctrl vagy Cmd + görgő. Mozgatás: görgetés vagy szóköz + húzás."
       },
       "project": {
         "title": "Cím",

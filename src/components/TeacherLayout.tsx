@@ -95,7 +95,7 @@ export function TeacherLayout({ documentTitle, children }: { documentTitle: stri
   const wordmark = (
     <AriaLink href="/projektjeim" className="flex flex-col rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring">
       <span className="font-heading text-2xl font-extrabold tracking-tight"><Logo /></span>
-      <span className="text-sm font-semibold uppercase tracking-[0.12em] text-muted-foreground">{t('teacher.areaLabel')}</span>
+      <span className="text-sm font-semibold text-muted-foreground">{t('teacher.areaLabel')}</span>
     </AriaLink>
   );
 

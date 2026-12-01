@@ -1,5 +1,4 @@
-import { TextLink } from '@/components/ui/text-link';
-import { Logo, PartnerLogo } from '../components/Logo';
+import { Logo } from '../components/Logo';
 import { textVariants } from '@/components/ui/typography';
 import { useEffect, useLayoutEffect } from 'react';
 import { Link as AriaLink } from 'react-aria-components';
@@ -7,7 +6,7 @@ import { ArrowRight } from 'lucide-react';
 import { ALL_CATEGORY, assetUrl, type Config, type Gallery } from '@/lib/data';
 import { t, tList } from '@/lib/i18n';
 import { LinkButton, buttonVariants } from '@/components/ui/button';
-import { DocLink } from '@/components/SiteHeader';
+import { SiteFooterBar } from '@/components/SiteHeader';
 import { cn } from '@/lib/utils';
 import { useSession } from '@/lib/supabase';
 
@@ -73,7 +72,7 @@ export function Home({ gallery, config }: { gallery: Gallery; config: Config }) 
               <Logo />
             </AriaLink>
             <nav aria-label={t('nav.label')} className="flex items-center gap-tight">
-              <LinkButton href={config.links.help} variant="ghost">
+              <LinkButton href={config.links.help} variant="outline">
                 {t('nav.help')}
               </LinkButton>
             </nav>
@@ -187,19 +186,8 @@ export function Home({ gallery, config }: { gallery: Gallery; config: Config }) 
             ))}
           </div>
         </div>
-        <div className="mt-section flex flex-wrap items-center justify-between gap-related">
-          <span className="flex items-center gap-group font-heading text-xl font-extrabold">
-            <Logo />
-            <PartnerLogo href={config.links.foundation} src={assetUrl('media/csanyi-alapitvany-logo.svg')} />
-          </span>
-          <nav aria-label={t('footer.legalLabel')} className="flex flex-wrap gap-x-related gap-y-tight text-body">
-            <TextLink href={config.links.help}>
-              {t('nav.help')}
-            </TextLink>
-            <DocLink href={config.links.accessibility}>{t('footer.accessibility')}</DocLink>
-            <DocLink href={config.links.privacy}>{t('footer.privacy')}</DocLink>
-            <DocLink href={config.links.terms}>{t('footer.terms')}</DocLink>
-          </nav>
+        <div className="mt-section">
+          <SiteFooterBar config={config} />
         </div>
       </footer>
     </div>

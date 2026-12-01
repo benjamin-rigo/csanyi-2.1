@@ -680,14 +680,6 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
                 <Icon name="minus" data-icon="inline-end" />
               </Button>
               <Button
-                variant="ghost"
-                aria-label={t('teacher.editor.zoom.fit', { n: Math.round(view.zoom * 100) })}
-                aria-describedby="zoom-hint"
-                onPress={() => setView(FIT)}
-              >
-                {Math.round(view.zoom * 100)}%
-              </Button>
-              <Button
                 size="icon"
                 variant="ghost"
                 aria-label={t('teacher.editor.zoom.in')}
