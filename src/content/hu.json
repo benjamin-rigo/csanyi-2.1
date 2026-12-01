@@ -45,7 +45,7 @@
     "documentTitle": "{title} · {topic} · Színhang",
     "back": "Témák",
     "position": "{n} / {total}",
-    "positionLong": "{n}. kép a {total}-{suffix}",
+    "positionLong": "{n}. kép {article} {total}-{suffix}",
     "shared": "Megosztott kép",
     "infoTitle": "{title}",
     "by": "{author} képe",

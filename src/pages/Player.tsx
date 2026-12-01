@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 import { useFocusRing } from 'react-aria';
 import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useSharedProject, type Config, type Gallery, type Point, type Project, type SoundField } from '../lib/data';
-import { fromSuffix, t, tList } from '../lib/i18n';
+import { articleFor, fromSuffix, t, tList } from '../lib/i18n';
 import { detectPlatform } from '../lib/device';
 import { layerVoices, preload, SceneAudio } from '../lib/audio';
 import { distanceToEdge, edgeGain, inShape, shapePath } from '../lib/geometry';
@@ -454,7 +454,7 @@ function PlayerScene({
               <DialogTitle id={headingId}>{project.title}</DialogTitle>
               {/* Egy halk sor a cím alatt: ki készítette, hol tartunk. A felolvasó vesszővel tagolva hallja. */}
               <DialogDescription id={`${headingId}-meta`}>
-                {[project.author && t('player.by', { author: project.author }), `${topicLabel}, ${t('player.positionLong', { n: index + 1, total, suffix: fromSuffix(total) })}`]
+                {[project.author && t('player.by', { author: project.author }), `${topicLabel}, ${t('player.positionLong', { n: index + 1, total, article: articleFor(total), suffix: fromSuffix(total) })}`]
                   .filter(Boolean)
                   .join(', ')}
               </DialogDescription>

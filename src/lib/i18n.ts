@@ -25,6 +25,13 @@ export function fromSuffix(n: number): 'ból' | 'ből' {
   return 'ből';
 }
 
+/** Névelő szám előtt, a kiejtés szerint: „az” ha magánhangzóval kezdődik (egy, öt, ötven, ötszáz, ezer), különben „a”. */
+export function articleFor(n: number): 'a' | 'az' {
+  const s = String(n);
+  if (n === 1 || (n >= 1000 && n < 2000)) return 'az';
+  return s[0] === '5' && s.length <= 3 ? 'az' : 'a';
+}
+
 /** Lista vagy összetett szöveg a tartalomfájlból (pl. lépések), változatlan formában. */
 export function tList<T>(key: string): T[] {
   const value = key.split('.').reduce<unknown>((node, part) => (node && typeof node === 'object' ? (node as Record<string, unknown>)[part] : undefined), hu);
