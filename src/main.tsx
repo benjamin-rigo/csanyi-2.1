@@ -20,6 +20,8 @@ const Editor = lazy(() => import('./pages/teacher/Editor').then((m) => ({ defaul
 const Admin = lazy(() => import('./pages/teacher/Admin').then((m) => ({ default: m.Admin })));
 const RequestAccess = lazy(() => import('./pages/teacher/RequestAccess').then((m) => ({ default: m.RequestAccess })));
 const Profile = lazy(() => import('./pages/teacher/Profile').then((m) => ({ default: m.Profile })));
+// Design system oldal: csak fejlesztéskor (a buildből kimarad, mert az ág a DEV=false miatt halott)
+const DesignSystem = import.meta.env.DEV ? lazy(() => import('./pages/DesignSystem').then((m) => ({ default: m.DesignSystem }))) : null;
 
 function StatusPage({ error }: { error?: boolean }) {
   return error ? (
@@ -69,7 +71,7 @@ function AuthLinkRedirect() {
 
 function App() {
   const config = useConfig();
-  // A HeroUI (react-aria) linkjei is a routerrel navigálnak, újratöltés nélkül.
+  // A React Aria linkjei (shadcn) is a routerrel navigálnak, újratöltés nélkül.
   const navigate = useNavigate();
   if (!config) return <StatusPage />;
   return (
@@ -77,6 +79,7 @@ function App() {
       <AuthLinkRedirect />
       <Suspense fallback={<StatusPage />}>
         <Routes>
+          {DesignSystem && <Route path="/design-system" element={<DesignSystem />} />}
           <Route path="/sugo" element={<Help config={config} />} />
           <Route path="/belepes" element={<Login config={config} />} />
           <Route path="/elfelejtett-jelszo" element={<ForgotPassword />} />

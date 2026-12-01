@@ -79,7 +79,7 @@ test('admin: levétel okkal, a pedagógus látja, visszatétel, kategóriák', a
   await page.getByRole('link', { name: 'Admin', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Admin', level: 1 })).toBeVisible();
   await page.getByRole('tab', { name: 'Galéria' }).click();
-  const card = page.locator('.project-card', { hasText: TITLE });
+  const card = page.getByRole('listitem').filter({ hasText: TITLE });
   await expect(card).toBeVisible();
   await expectNoAxeViolations(page);
 
@@ -91,7 +91,7 @@ test('admin: levétel okkal, a pedagógus látja, visszatétel, kategóriák', a
   await dialog.getByRole('button', { name: 'Levétel' }).click();
   await expect(dialog).toBeHidden();
   await expect(page.getByRole('heading', { name: /Levett képek/ })).toBeVisible();
-  await expect(page.locator('.project-card', { hasText: TITLE })).toContainText('Kérlek, javítsd a leírást.');
+  await expect(page.getByRole('listitem').filter({ hasText: TITLE })).toContainText('Kérlek, javítsd a leírást.');
 
   // A pedagógus a Megosztás fülön látja az okot.
   await page.goto(`/szerkeszto/${projectId}`);
@@ -101,16 +101,16 @@ test('admin: levétel okkal, a pedagógus látja, visszatétel, kategóriák', a
 
   // Visszatétel, majd kategóriák.
   await page.goto('/galeria-kezelese');
-  const removed = page.locator('.project-card', { hasText: TITLE });
+  const removed = page.getByRole('listitem').filter({ hasText: TITLE });
   await removed.getByRole('button', { name: 'Visszatétel' }).click();
   // Visszakerült a galériás képek közé (ott Levétel gomb van, nem Visszatétel).
-  await expect(page.locator('.project-card', { hasText: TITLE }).getByRole('button', { name: 'Levétel' })).toBeVisible();
-  await page.locator('.project-card', { hasText: TITLE }).getByRole('button', { name: 'Kategóriák' }).click();
+  await expect(page.getByRole('listitem').filter({ hasText: TITLE }).getByRole('button', { name: 'Levétel' })).toBeVisible();
+  await page.getByRole('listitem').filter({ hasText: TITLE }).getByRole('button', { name: 'Kategóriák' }).click();
   const cats = page.getByRole('dialog');
   await cats.getByRole('row', { name: 'Gyermekrajzok' }).or(cats.getByText('Gyermekrajzok')).first().click();
   await cats.getByRole('button', { name: 'Mentés' }).click();
   await expect(cats).toBeHidden();
-  await expect(page.locator('.project-card', { hasText: TITLE })).toContainText('Gyermekrajzok');
+  await expect(page.getByRole('listitem').filter({ hasText: TITLE })).toContainText('Gyermekrajzok');
 
   const { data } = await db.from('projects').select('visibility, moderation_note').eq('id', projectId).single();
   expect(data).toEqual({ visibility: 'gallery', moderation_note: null });
@@ -121,16 +121,16 @@ test('admin: jóváhagyásra váró kép jóváhagyása és visszaküldése okka
   await login(page);
   await page.goto('/admin?ful=galeria');
   await expect(page.getByRole('heading', { name: /Jóváhagyásra vár \(/ })).toBeVisible();
-  const card = page.locator('.project-card', { hasText: TITLE });
+  const card = page.getByRole('listitem').filter({ hasText: TITLE });
   await expectNoAxeViolations(page);
   await card.getByRole('button', { name: 'Jóváhagyás' }).click();
-  await expect(page.locator('.project-card', { hasText: TITLE }).getByRole('button', { name: 'Levétel' })).toBeVisible();
+  await expect(page.getByRole('listitem').filter({ hasText: TITLE }).getByRole('button', { name: 'Levétel' })).toBeVisible();
   expect((await db.from('projects').select('visibility').eq('id', projectId).single()).data).toEqual({ visibility: 'gallery' });
 
   // Visszaküldés okkal: linkkel elérhető marad, a pedagógus látja az okot.
   await db.from('projects').update({ visibility: 'review' }).eq('id', projectId);
   await page.reload();
-  await page.locator('.project-card', { hasText: TITLE }).getByRole('button', { name: 'Visszaküldés' }).click();
+  await page.getByRole('listitem').filter({ hasText: TITLE }).getByRole('button', { name: 'Visszaküldés' }).click();
   const dialog = page.getByRole('alertdialog');
   await dialog.getByLabel('Az ok').fill('Kérlek, adj leírást.');
   await dialog.getByRole('button', { name: 'Visszaküldés' }).click();
@@ -146,7 +146,7 @@ test('admin: jóváhagyásra váró kép jóváhagyása és visszaküldése okka
 test('admin: levett kép végleges törlése, csak indokkal', async ({ page }) => {
   await login(page);
   await page.goto('/admin?ful=galeria');
-  await page.locator('.project-card', { hasText: TITLE }).getByRole('button', { name: 'Levétel' }).click();
+  await page.getByRole('listitem').filter({ hasText: TITLE }).getByRole('button', { name: 'Levétel' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Levétel' }).click();
   await expect(page.getByRole('heading', { name: /Levett képek/ })).toBeVisible();
 
@@ -158,7 +158,7 @@ test('admin: levett kép végleges törlése, csak indokkal', async ({ page }) =
   await dialog.getByLabel('Az ok').fill('E2E teszt törlés.');
   await dialog.getByRole('button', { name: 'Végleges törlés' }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.locator('.project-card', { hasText: TITLE })).toHaveCount(0);
+  await expect(page.getByRole('listitem').filter({ hasText: TITLE })).toHaveCount(0);
 
   const { data } = await db.from('projects').select('id').eq('id', projectId);
   expect(data).toEqual([]);
@@ -172,7 +172,7 @@ test('admin, Fiókok: lista, a törléshez indok kell, saját és admin fiók ne
   await expectNoAxeViolations(page);
 
   // A saját sor (Te) mellett nincs törlés gomb.
-  const own = page.locator('.account-row', { hasText: email! });
+  const own = page.getByRole('listitem').filter({ hasText: email! });
   await expect(own.getByText('Te', { exact: true })).toBeVisible();
   await expect(own.getByRole('button')).toHaveCount(0);
 

@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
-import { Button, Form } from '@heroui/react';
+import { Button, LinkButton } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
+import { FieldGroup } from '@/components/ui/field';
 import { AuthLayout } from '../../components/AuthLayout';
-import { ButtonLink } from '../../components/SiteHeader';
 import { authErrorMessage, FormError, PasswordField, focusFirstInvalid } from '../../components/AuthFields';
 import type { Config } from '../../lib/data';
 import { t } from '../../lib/i18n';
@@ -41,7 +42,8 @@ export function NewPassword({ config }: { config: Config }) {
       subtitle={session?.user.email ?? t('auth.errors.linkExpired')}
     >
       {session ? (
-        <Form className="auth-form" onSubmit={submit} validationBehavior="aria">
+        <form className="auth-form" onSubmit={submit} noValidate>
+          <FieldGroup className="gap-6">
           <PasswordField
             label={t('auth.newPassword.password')}
             value={password}
@@ -52,14 +54,16 @@ export function NewPassword({ config }: { config: Config }) {
             autoFocus
           />
           {formError && <FormError message={formError} />}
-          <Button type="submit" size="lg" fullWidth isPending={pending}>
+          <Button type="submit" size="lg" className="w-full" isDisabled={pending}>
+            {pending && <Spinner data-icon="inline-start" />}
             {t('auth.newPassword.submit')}
           </Button>
-        </Form>
+          </FieldGroup>
+        </form>
       ) : (
-        <ButtonLink href="/elfelejtett-jelszo" variant="primary" className="button--lg button--full-width">
+        <LinkButton href="/elfelejtett-jelszo" size="lg" className="w-full">
           {t('auth.errors.requestNewLink')}
-        </ButtonLink>
+        </LinkButton>
       )}
     </AuthLayout>
   );

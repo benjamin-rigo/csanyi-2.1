@@ -1,21 +1,38 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
-import { Alert, Button, Chip, Description, FieldError, Form, Input, Label, Modal, Separator, TextField } from '@heroui/react';
-import { FormError } from '../../components/AuthFields';
+import { CircleCheck } from 'lucide-react';
+import { FormError, TextInputField } from '../../components/AuthFields';
+import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
+import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
+import { FieldGroup } from '@/components/ui/field';
+import { Alert, AlertTitle } from '@/components/ui/alert';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { TeacherLayout } from '../../components/TeacherLayout';
 import { t } from '../../lib/i18n';
 import { supabase, useSession } from '../../lib/supabase';
 import { deleteAccount, inviteTeacher, revokeInvitation, updateProfileName, useInvitations, useProfile, type AccountError } from '../../lib/teacher';
 
-/** A Profil szakaszai: balra cím és magyarázat, jobbra a műveletek (terv). */
+/** A Profil szakaszai: balra cím és magyarázat, jobbra a műveletek. */
 function Section({ id, title, help, children }: { id: string; title: string; help: string; children: ReactNode }) {
   return (
-    <section className="profile-section" aria-labelledby={id}>
-      <div className="profile-section-text">
-        <h2 id={id}>{title}</h2>
-        <p>{help}</p>
+    <section className="grid gap-6 py-10 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-12" aria-labelledby={id}>
+      <div className="flex flex-col gap-2">
+        <h2 id={id} className="font-heading text-2xl font-bold">
+          {title}
+        </h2>
+        <p className="text-base text-muted-foreground">{help}</p>
       </div>
-      <div className="profile-section-body">{children}</div>
+      <div className="flex min-w-0 flex-col gap-6">{children}</div>
     </section>
   );
 }
@@ -88,105 +105,105 @@ export function Profile() {
 
   return (
     <TeacherLayout documentTitle={t('teacher.profile.documentTitle')}>
-      <div className="page-heading">
-        <h1>{t('teacher.profile.title')}</h1>
-        <p>{t('teacher.profile.subtitle')}</p>
-      </div>
+      <header className="flex max-w-2xl flex-col gap-3">
+        <h1 className="font-heading text-[clamp(2.25rem,4vw,3.5rem)] leading-none font-extrabold tracking-tight">{t('teacher.profile.title')}</h1>
+        <p className="text-lg text-muted-foreground">{t('teacher.profile.subtitle')}</p>
+      </header>
 
-      <div className="profile-sections">
+      <div className="mt-6 flex flex-col">
         <Section id="profile-data" title={t('teacher.profile.dataTitle')} help={t('teacher.profile.dataHelp')}>
-          <Form className="profile-form" onSubmit={saveName} validationBehavior="aria">
-            <TextField
-              value={name}
-              onChange={(v) => {
-                setName(v);
-                setNameState('idle');
-              }}
-              isInvalid={nameState === 'empty'}
-              autoComplete="name"
-              fullWidth
-            >
-              <Label>{t('teacher.profile.name')}</Label>
-              <Input />
-              <FieldError>{t('teacher.profile.nameRequired')}</FieldError>
-            </TextField>
-            {/* Letiltva a helyén, mellette az ok (döntésnapló): a cím módosításához megerősítő levél kell. */}
-            <TextField value={profile?.email ?? ''} isDisabled fullWidth>
-              <Label>{t('teacher.profile.email')}</Label>
-              <Input />
-              <Description>{t('teacher.profile.emailLocked')}</Description>
-            </TextField>
-            <div className="profile-actions">
-              <Button type="submit" isPending={nameState === 'saving'}>
-                {t('teacher.profile.save')}
-              </Button>
-              <span role="status" className="profile-status">
-                {nameState === 'saved' && t('teacher.profile.saved')}
-              </span>
-            </div>
-            {nameState === 'error' && <FormError message={t('teacher.profile.saveError')} />}
-          </Form>
+          <form className="auth-form" onSubmit={saveName} noValidate>
+            <FieldGroup className="gap-6">
+              <TextInputField
+                label={t('teacher.profile.name')}
+                value={name}
+                onChange={(v) => {
+                  setName(v);
+                  setNameState('idle');
+                }}
+                error={nameState === 'empty' ? t('teacher.profile.nameRequired') : undefined}
+                autoComplete="name"
+              />
+              {/* Letiltva a helyén, mellette az ok: a cím módosításához megerősítő levél kell. */}
+              <TextInputField
+                label={t('teacher.profile.email')}
+                value={profile?.email ?? ''}
+                onChange={() => undefined}
+                description={t('teacher.profile.emailLocked')}
+                isReadOnly
+              />
+              <div className="flex flex-wrap items-center gap-4">
+                <Button type="submit" isDisabled={nameState === 'saving'}>
+                  {nameState === 'saving' && <Spinner data-icon="inline-start" />}
+                  {t('teacher.profile.save')}
+                </Button>
+                <span role="status" className="text-base font-semibold text-accent-text">
+                  {nameState === 'saved' && t('teacher.profile.saved')}
+                </span>
+              </div>
+              {nameState === 'error' && <FormError message={t('teacher.profile.saveError')} />}
+            </FieldGroup>
+          </form>
         </Section>
 
         <Separator />
 
         <Section id="profile-invite" title={t('teacher.profile.inviteTitle')} help={t('teacher.profile.inviteHelp')}>
-          <Form className="profile-form" onSubmit={invite} validationBehavior="aria">
-            <TextField
-              type="email"
-              value={inviteEmail}
-              onChange={(v) => {
-                setInviteEmail(v);
-                setInviteState({});
-              }}
-              isInvalid={inviteState.error === 'invalid_email'}
-              fullWidth
-            >
-              <Label>{t('teacher.profile.inviteEmail')}</Label>
-              <Input placeholder={t('auth.emailPlaceholder')} />
-              <FieldError>{t('teacher.profile.inviteErrors.invalid_email')}</FieldError>
-            </TextField>
-            <div className="profile-actions">
-              <Button type="submit" variant="outline" isPending={inviteState.pending}>
-                {t('teacher.profile.inviteSend')}
-              </Button>
-            </div>
-            <div role="status">
-              {inviteState.sent && (
-                <Alert status="success">
-                  <Alert.Indicator />
-                  <Alert.Content>
-                    <Alert.Description>{t('teacher.profile.inviteSent', { email: inviteState.sent })}</Alert.Description>
-                  </Alert.Content>
-                </Alert>
+          <form onSubmit={invite} noValidate>
+            <FieldGroup className="gap-6">
+              <TextInputField
+                label={t('teacher.profile.inviteEmail')}
+                type="email"
+                placeholder={t('auth.emailPlaceholder')}
+                value={inviteEmail}
+                onChange={(v) => {
+                  setInviteEmail(v);
+                  setInviteState({});
+                }}
+                error={inviteState.error === 'invalid_email' ? t('teacher.profile.inviteErrors.invalid_email') : undefined}
+              />
+              <div>
+                <Button type="submit" variant="outline" isDisabled={inviteState.pending}>
+                  {inviteState.pending && <Spinner data-icon="inline-start" />}
+                  {t('teacher.profile.inviteSend')}
+                </Button>
+              </div>
+              <div role="status">
+                {inviteState.sent && (
+                  <Alert>
+                    <CircleCheck aria-hidden="true" />
+                    <AlertTitle>{t('teacher.profile.inviteSent', { email: inviteState.sent })}</AlertTitle>
+                  </Alert>
+                )}
+              </div>
+              {inviteState.error && inviteState.error !== 'invalid_email' && (
+                <FormError message={t(`teacher.profile.inviteErrors.${inviteState.error}`)} />
               )}
-            </div>
-            {inviteState.error && inviteState.error !== 'invalid_email' && (
-              <FormError message={t(`teacher.profile.inviteErrors.${inviteState.error}`)} />
-            )}
-          </Form>
+            </FieldGroup>
+          </form>
           {invitations.length > 0 && (
-            <div className="profile-invited">
-              <h3>{t('teacher.profile.invitedTitle')}</h3>
-              <ul>
+            <div className="flex flex-col gap-3">
+              <h3 className="font-heading text-xl font-bold">{t('teacher.profile.invitedTitle')}</h3>
+              <ul className="flex flex-col gap-2">
                 {invitations.map((i) => (
-                  <li key={i.id}>
-                    <div className="invited-text">
-                      <span className="invited-email">{i.email}</span>
-                      <span className="invited-meta">
-                        <span className="panel-help">{new Date(i.createdAt).toLocaleDateString('hu-HU')}</span>
-                        <Chip size="sm" color={i.accepted ? 'success' : 'default'} variant="soft">
+                  <li key={i.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-card px-5 py-4">
+                    <div className="flex min-w-0 flex-col gap-1">
+                      <span className="truncate font-semibold">{i.email}</span>
+                      <span className="flex flex-wrap items-center gap-2 text-base text-muted-foreground">
+                        {new Date(i.createdAt).toLocaleDateString('hu-HU')}
+                        <Badge variant={i.accepted ? 'default' : 'secondary'}>
                           {i.accepted ? t('teacher.profile.invitedAccepted') : t('teacher.profile.invitedPending')}
-                        </Chip>
+                        </Badge>
                       </span>
                     </div>
                     {!i.accepted && (
                       <Button
                         variant="ghost"
-                        isPending={revoking === i.id}
+                        isDisabled={revoking === i.id}
                         aria-label={t('teacher.profile.invitedRevokeLabel', { email: i.email })}
                         onPress={() => revoke(i.id)}
                       >
+                        {revoking === i.id && <Spinner data-icon="inline-start" />}
                         {t('teacher.profile.invitedRevoke')}
                       </Button>
                     )}
@@ -201,7 +218,7 @@ export function Profile() {
         <Separator />
 
         <Section id="profile-onboarding" title={t('teacher.profile.onboardingTitle')} help={t('teacher.profile.onboardingHelp')}>
-          <div className="profile-actions">
+          <div>
             <Button variant="outline" onPress={() => navigate('/minta')}>
               {t('teacher.profile.onboardingButton')}
             </Button>
@@ -211,7 +228,7 @@ export function Profile() {
         <Separator />
 
         <Section id="profile-signout" title={t('teacher.profile.signOutTitle')} help={t('teacher.profile.signOutHelp')}>
-          <div className="profile-actions">
+          <div>
             <Button variant="outline" onPress={() => void supabase.auth.signOut()}>
               {t('teacher.profile.signOut')}
             </Button>
@@ -221,8 +238,8 @@ export function Profile() {
         <Separator />
 
         <Section id="profile-delete" title={t('teacher.profile.deleteTitle')} help={t('teacher.profile.deleteHelp')}>
-          <div className="profile-actions">
-            <Button variant="danger-soft" onPress={() => setConfirmDelete(true)}>
+          <div>
+            <Button variant="destructive" onPress={() => setConfirmDelete(true)}>
               {t('teacher.profile.deleteButton')}
             </Button>
           </div>
@@ -230,35 +247,18 @@ export function Profile() {
         </Section>
       </div>
 
-      <Modal>
-        <Modal.Backdrop isOpen={confirmDelete} onOpenChange={setConfirmDelete}>
-          <Modal.Container size="sm">
-            <Modal.Dialog role="alertdialog">
-              <Modal.Header>
-                <div className="modal-heading">
-                  <Modal.Heading>{t('teacher.profile.deleteConfirmTitle')}</Modal.Heading>
-                  <p>{t('teacher.profile.deleteConfirmText')}</p>
-                </div>
-              </Modal.Header>
-              <Modal.Footer>
-                <Button variant="outline" slot="close">
-                  {t('teacher.profile.cancel')}
-                </Button>
-                <Button
-                  variant="danger"
-                  isPending={deleting}
-                  onPress={() => {
-                    setConfirmDelete(false);
-                    void removeAccount();
-                  }}
-                >
-                  {t('teacher.profile.deleteConfirm')}
-                </Button>
-              </Modal.Footer>
-            </Modal.Dialog>
-          </Modal.Container>
-        </Modal.Backdrop>
-      </Modal>
+      <AlertDialog isOpen={confirmDelete} onOpenChange={setConfirmDelete} size="sm">
+        <AlertDialogHeader>
+          <AlertDialogTitle>{t('teacher.profile.deleteConfirmTitle')}</AlertDialogTitle>
+          <AlertDialogDescription>{t('teacher.profile.deleteConfirmText')}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>{t('teacher.profile.cancel')}</AlertDialogCancel>
+          <AlertDialogAction variant="destructive" isDisabled={deleting} onPress={() => void removeAccount()}>
+            {t('teacher.profile.deleteConfirm')}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialog>
     </TeacherLayout>
   );
 }

@@ -1,5 +1,9 @@
 import { useState } from 'react';
-import { Button, Description, Input, Label, Tag, TagGroup, TextArea, TextField } from '@heroui/react';
+import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { FieldDescription, FieldLegend, FieldSet } from '@/components/ui/field';
+import { TextAreaField, TextInputField } from '@/components/AuthFields';
 import { FileTrigger } from 'react-aria-components';
 import { assetUrl } from '../../lib/data';
 import type { CategoryOption, EditorProject } from '../../lib/editor';
@@ -46,10 +50,7 @@ export function ProjectPanel({
 
   return (
     <fieldset disabled={readOnly} className="plain-fieldset panel-sections">
-      <TextField id="project-title" value={project.title} onChange={(title) => onChange({ title })} fullWidth>
-        <Label>{t('teacher.editor.project.title')}</Label>
-        <Input />
-      </TextField>
+      <TextInputField id="project-title" label={t('teacher.editor.project.title')} value={project.title} onChange={(title) => onChange({ title })} />
 
       <div className="panel-field" role="group" aria-labelledby="project-image">
         <span id="project-image" className="panel-label">
@@ -63,7 +64,8 @@ export function ProjectPanel({
             </span>
           </span>
           <FileTrigger acceptedFileTypes={IMAGE_TYPES} onSelect={(files) => void replace(files?.[0])}>
-            <Button size="sm" variant="outline" isPending={replacing}>
+            <Button size="sm" variant="outline" isDisabled={replacing}>
+              {replacing && <Spinner data-icon="inline-start" />}
               {t('teacher.editor.project.replaceImage')}
             </Button>
           </FileTrigger>
@@ -76,46 +78,49 @@ export function ProjectPanel({
         )}
       </div>
 
-      <TextField
+      <TextAreaField
         id="project-short-description"
+        label={t('teacher.editor.project.shortDescription')}
         value={project.shortDescription}
         onChange={(shortDescription) => onChange({ shortDescription })}
-        fullWidth
-      >
-        <Label>{t('teacher.editor.project.shortDescription')}</Label>
-        <TextArea rows={3} />
-        <Description>{t('teacher.editor.project.shortDescriptionHelp')}</Description>
-      </TextField>
+        description={t('teacher.editor.project.shortDescriptionHelp')}
+      />
 
-      <TextField value={project.author} onChange={(author) => onChange({ author })} fullWidth>
-        <Label>{t('teacher.editor.project.author')}</Label>
-        <Input />
-        <Description>{t('teacher.editor.project.authorHelp')}</Description>
-      </TextField>
+      <TextInputField
+        label={t('teacher.editor.project.author')}
+        value={project.author}
+        onChange={(author) => onChange({ author })}
+        description={t('teacher.editor.project.authorHelp')}
+      />
 
-      <TagGroup
-        selectionMode="multiple"
-        selectedKeys={new Set(project.categories)}
-        onSelectionChange={(keys) => !readOnly && onCategories([...keys].map(String))}
-      >
-        <Label>{t('teacher.editor.project.themes')}</Label>
-        <TagGroup.List>
+      <FieldSet>
+        <FieldLegend>{t('teacher.editor.project.themes')}</FieldLegend>
+        <ToggleGroup
+          aria-label={t('teacher.editor.project.themes')}
+          selectionMode="multiple"
+          variant="outline"
+          size="sm"
+          className="flex-wrap"
+          isDisabled={readOnly}
+          selectedKeys={new Set(project.categories)}
+          onSelectionChange={(keys) => onCategories([...keys].map(String))}
+        >
           {categories.map((c) => (
-            <Tag key={c.id} id={c.id} textValue={c.label}>
+            <ToggleGroupItem key={c.id} id={c.id}>
               {c.icon && <Icon name={c.icon} size="sm" />}
               {c.label}
-            </Tag>
+            </ToggleGroupItem>
           ))}
-        </TagGroup.List>
-        <Description>{t('teacher.editor.project.themesHelp')}</Description>
-      </TagGroup>
+        </ToggleGroup>
+        <FieldDescription>{t('teacher.editor.project.themesHelp')}</FieldDescription>
+      </FieldSet>
 
       <section className="panel-danger-zone" aria-labelledby="project-delete">
         <h2 id="project-delete" className="panel-section-title">
           {t('teacher.editor.project.deleteTitle')}
         </h2>
         <p className="panel-help">{t('teacher.editor.project.deleteText')}</p>
-        <Button size="sm" variant="danger-soft" onPress={onDelete}>
+        <Button size="sm" variant="destructive" onPress={onDelete}>
           {t('teacher.editor.project.deleteButton')}
         </Button>
       </section>

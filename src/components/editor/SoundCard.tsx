@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Button, Card } from '@heroui/react';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { assetUrl } from '../../lib/data';
 import type { EditorSound } from '../../lib/editor';
 import { t } from '../../lib/i18n';
@@ -50,8 +51,7 @@ export function PlayButton({ src, title }: { src: string; title: string }) {
   const { playing, toggle } = usePreview(src);
   return (
     <Button
-      isIconOnly
-      size="sm"
+      size="icon-sm"
       aria-label={t(playing ? 'teacher.editor.sound.pause' : 'teacher.editor.sound.play', { title })}
       onPress={toggle}
     >
@@ -68,7 +68,7 @@ export function SoundCard({ sound, loops, action }: { sound: EditorSound; loops?
     loops ? t('teacher.editor.sound.loops') : '',
   ].filter(Boolean);
   return (
-    <Card variant="secondary" className="sound-card">
+    <Card size="sm" className="sound-card">
       <PlayButton src={assetUrl(sound.path)} title={sound.title} />
       <span className="sound-card-text">
         <span className="sound-card-title">{sound.title}</span>

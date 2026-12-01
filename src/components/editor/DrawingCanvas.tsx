@@ -1,4 +1,4 @@
-import { Button } from '@heroui/react';
+import { Button } from '@/components/ui/button';
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { addPolygon, drawShape, maskSize, traceMask } from '../../lib/contour';
 import { assetUrl, type Point } from '../../lib/data';
@@ -471,8 +471,9 @@ export function DrawingCanvas({
           )}
         </div>
       </div>
-      {pointsMode && (
-        <div className="points-bar">
+      {/* A sáv helye mindig foglalt (csak láthatatlan): eszközváltáskor a kép mérete nem ugrik. */}
+      {!readOnly && (
+        <div className={`points-bar${pointsMode ? '' : ' is-hidden'}`}>
           <span role="status" className="points-count">
             {t('teacher.editor.points.count', { n: points.length })}
           </span>

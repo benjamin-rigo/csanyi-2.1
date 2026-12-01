@@ -22,7 +22,7 @@ Webes alkalmazás, amelyben pedagógusok képekhez **hangmezőket** (a kép hang
 ## Stack
 
 - React 19, Vite, TypeScript, react-router 7.
-- **HeroUI v3** (`@heroui/react`, `@heroui/styles`, React Aria alapon) és Tailwind 4. Ahol van HeroUI komponens, azt használd, alapértelmezett kinézettel; saját komponens csak ha nincs.
+- **shadcn/ui** (React Aria alapú „aria-nova” stílus, `src/components/ui/`, `components.json`) és Tailwind 4. A 2.1-ben a HeroUI teljesen kikerült (2026-12-01). Ahol van shadcn komponens, azt használd (a projekt `.claude/skills/shadcn` szabályai szerint); ahol nincs (lista, eszköztár), a `react-aria-components` elemét. Szöveges mező: `TextInputField` / `TextAreaField` (`src/components/AuthFields.tsx`).
 - Backend: **Supabase** (ingyenes csomag, Frankfurt). A böngésző a publikus kulccsal közvetlenül hívja (`.env`, `src/lib/supabase.ts`); a hozzáférést az RLS szabályok védik. A `service_role` kulcs soha nem kerül a repóba.
 - Séma: `supabase/migrations/` (időbélyeges fájlnév). Új változás mindig új migrációs fájl, a régit nem írjuk át. Futtatás előtt PGlite-tal helyben kipróbálható. A gyerek oldal a `gallery()` és `shared_project(id)` függvényekből olvas, a `src/lib/data.ts` felülete ugyanaz maradt.
 - Deploy: egyelőre **GitHub Pages** (`.github/workflows/deploy.yml`), Vercel most nem. Az alapcímet (`/<repó neve>/`) a workflow adja át `BASE_PATH`-ként; ezért minden fájlra `assetUrl()`-lel (`src/lib/data.ts`) hivatkozz, az adatfájlokban az utak relatívak, a router `basename`-et kap. Közvetlen útvonalakhoz a build `dist/404.html`-t is készít.
@@ -31,19 +31,14 @@ Webes alkalmazás, amelyben pedagógusok képekhez **hangmezőket** (a kép hang
 
 - **Szövegek:** `src/content/hu.json`, a `t('kulcs', {változó})` függvénnyel (`src/lib/i18n.ts`).
 - **Adatok:** Supabase. **Beállítások:** `public/data/config.json` (hangerők, időzítések, linkek, jelszó minimális hossza). A `/`-rel kezdődő link az alkalmazáson belüli (a router kezeli).
-- **Kinézet:** a HeroUI alap témája; `src/styles/tokens.css` csak a néhány eltérést és az elrendezés tokenjeit tartalmazza. A saját CSS-ben nem lehet nyers px vagy szín, csak token.
+- **Kinézet:** `DESIGN.md` → shadcn téma (`src/index.css`); `src/styles/tokens.css` csak az elrendezés tokenjei. A saját CSS-ben nem lehet nyers px vagy szín, csak token.
 
-## Vizuális szabályok (részletesen a naplóban)
+## Vizuális szabályok
 
-- **HeroUI v3 alapértelmezett megjelenés mindenhol.** Ahol van HeroUI komponens, azt használd, és ne írd felül a kinézetét (szín, méret, lekerekítés, árnyék, állapotok). Gombnak látszó linkhez: `ButtonLink` (`buttonVariants`), szöveges linkhez HeroUI `Link`; a router a react-aria `RouterProvider`-en át kezeli őket.
-- A témától eltérő színek a `src/styles/tokens.css`-ben, mérve: a Színhang arculata (türkiz `--accent`, fehér felirat rajta 5,74:1; mentás `--background`; halványmenta `--default` a szürke helyett; a logó hanghullámainak színei `--brand-*`), sötétebb `--muted` és `--danger`, a legkisebb szöveg 15 px (`--text-xs`). Új eltérés csak így, mérve. Másodlagos gomb: `variant="outline"` (2 px-es fő színű keret és felirat); sötét háttéren (képnézet) `secondary`. A logó: `LogoMark` (`src/components/SiteHeader.tsx`), a böngészőfül ikonja `public/favicon.svg`.
-- Saját CSS (`src/index.css`) csak elrendezés (térköz, rács, oldalszerkezet) és a HeroUI-ban nem létező elemek: képnézet, rajzterület, feltöltő mező, hangmező-színek. A saját színek a HeroUI változóiból jönnek (`--hs-*`).
-- Szürke nincs: a HeroUI semleges szürkéi menta-türkiz tokenekre vannak cserélve (`src/styles/tokens.css`); új elemnél se használj semleges szürkét.
-- Keret: ha egy elemnek keret kell (kártya fehér felületen, másodlagos gomb), az 2 px fő szín (`--border-strong`, `--accent`). Vékony szürke keret elemen soha.
-- Méretek: gomb alapból md (oldalon, kártyán, listában, ablakban), sm csak a szerkesztő paneljein, lg csak a belépési oldalak küldés gombja. Ikon csak `size="sm" | "md" | "lg"` (tokenek: `--icon-*`), szám nem.
-- Térköz csak a skálából: 2, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64 (`--space-*`).
-- Ami átmenetileg nem használható, az letiltva látszik a helyén (HeroUI `isDisabled`, mellette rövid ok), nem tűnik el.
-- Betű: Source Sans 3, saját tárhelyről (`@fontsource-variable/source-sans-3`, nem Google Fonts), a címekhez is. Betűskála: 15 / 17 / 19 / 24 / 30 / 38 px, szerepek szerint (`--type-*`, napló).
+- **A forrás a `DESIGN.md`** (2.1). A shadcn témája (`src/index.css`: `:root`, `.dark`, `@theme inline`) ezt képezi le; a komponensek (`src/components/ui`) csak a `cva` receptjeikben térnek el a gyáritól. Új szín, ív, méret vagy térköz előbb a `DESIGN.md`-be kerül, mérve, utána a témába; oldalon vagy komponensben egyedi érték tilos.
+- Ellenőrzés: a `/design-system` oldal (csak `npm run dev` alatt) minden komponenst rögzített állapotokkal és mért kontraszttal mutat.
+- A saját CSS (`src/index.css` eleje) csak elrendezés és a shadcn-ben nem létező elemek (képnézet, rajzterület, feltöltő mező). Összerakott osztálynév (pl. `icon-${size}`) szabályát ne töröld halottnak.
+- Szöveg legalább 15 px; térköz csak a skálán (2–128 px), folyékony `clamp()` térköz nincs.
 
 ## Akadálymentesség
 
@@ -85,7 +80,7 @@ docs/design/             a képernyők tervei
 - **Galéria szabályai:** a feltételeket a kliens (`projectMissing`) és az adatbázis (`project_missing()`) is ellenőrzi, a kettőt együtt kell módosítani. Levett kép = linkkel elérhető projekt levételi okkal; a pedagógus javítás után maga is visszateheti.
 - **Hang:** a hangmező alakja `multipolygon`; hangrétegek (`sound_layers`, `background_layers`); lágy szél (`fields.edge_softness`, `SceneAudio.setFields`).
 - **Kísérlet:** töltelék az üres részen (`?mod=kitoltes`, `kitoltes2`, `kitoltes3`, `src/pages/Viewer.tsx`); az iPades felolvasós teszt után dönteni, marad-e.
-- **HeroUI stílusok:** csak a használt komponenseké töltődik be (`src/index.css` eleje); **új HeroUI komponens használatakor a CSS-ét is fel kell venni oda**. A pedagógus oldal külön töltődik be (`React.lazy`, `src/main.tsx`).
+- **Komponensek:** shadcn, a változatok a `src/components/ui/*.tsx` `cva` soraiban (pl. `sm` gomb 40 px a szerkesztő paneljein, halvány piros 5%-os alapon a kontraszt miatt). A `--muted` a shadcn-ben háttérszín; halvány szöveghez `--muted-foreground` (`--hs-muted`). A pedagógus oldal külön töltődik be (`React.lazy`, `src/main.tsx`).
 - **Jogi linkek:** amíg a `config.json`-ban `#`, letiltva látszanak „(hamarosan)” felirattal (`DocLink`).
 
 ## Hátra van (átadás előtt és után)

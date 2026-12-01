@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Button, Card, Chip, EmptyState, ProgressBar } from '@heroui/react';
 import { Link as AriaLink } from 'react-aria-components';
-import { Icon } from '../../components/Icon';
+import { ArrowRight, Plus } from 'lucide-react';
 import { Thumb } from '../../components/Thumb';
 import { NewProjectModal } from '../../components/NewProjectModal';
-import { ButtonLink } from '../../components/SiteHeader';
+import { Button, LinkButton } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Progress } from '@/components/ui/progress';
+import { Empty, EmptyContent, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import { loadProject } from '../../lib/editor';
 import { practiceSteps, useOnboarding } from '../../lib/onboarding';
 import { TeacherLayout } from '../../components/TeacherLayout';
@@ -46,70 +49,74 @@ export function MyProjects({ config }: { config: Config }) {
 
   return (
     <TeacherLayout documentTitle={t('teacher.projects.documentTitle')}>
-      <div className="page-head">
-        <div className="page-heading">
-          <h1>{t('teacher.projects.title')}</h1>
-          <p>{t('teacher.projects.subtitle')}</p>
-        </div>
-        <div className="new-project-action">
-          {/* Az oldal fő gombja (egy nézetben egy fő gomb, döntésnapló); az Első lépések mellette másodlagos. */}
-          <Button onPress={() => setCreating(true)}>
-            <Icon name="plus" />
+      <div className="flex flex-col gap-10">
+        <header className="flex flex-wrap items-end justify-between gap-6">
+          <div className="flex max-w-2xl flex-col gap-3">
+            <h1 className="font-heading text-[clamp(2.25rem,4vw,3.5rem)] leading-none font-extrabold tracking-tight">
+              {t('teacher.projects.title')}
+            </h1>
+            <p className="text-lg text-muted-foreground">{t('teacher.projects.subtitle')}</p>
+          </div>
+          {/* Az oldal egyetlen fő gombja. */}
+          <Button size="lg" onPress={() => setCreating(true)}>
+            <Plus data-icon="inline-start" aria-hidden="true" />
             {t('teacher.projects.newProject')}
           </Button>
-        </div>
+        </header>
+
+        {onboarding && !onboarding.done && (
+          <Card>
+            <CardHeader>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <Badge>{t('teacher.onboarding.cardBadge')}</Badge>
+                <span className="text-sm text-muted-foreground">
+                  {practiceDone
+                    ? t('teacher.onboarding.cardProgress', { done: practiceDone, total: config.onboarding.steps })
+                    : t('teacher.onboarding.stepsCount', { total: config.onboarding.steps })}
+                </span>
+              </div>
+              <CardTitle>
+                <h2>{t('teacher.onboarding.cardTitle')}</h2>
+              </CardTitle>
+              <CardDescription>{t('teacher.onboarding.cardText')}</CardDescription>
+            </CardHeader>
+            {/* Üres csík hibának hatna: a haladás az első kész lépéstől látszik. */}
+            {practiceDone > 0 && (
+              <CardContent>
+                <Progress aria-label={t('teacher.onboarding.progressLabel')} value={(practiceDone / config.onboarding.steps) * 100} />
+              </CardContent>
+            )}
+            <CardFooter>
+              <LinkButton href={practiceId ? `/szerkeszto/${practiceId}` : '/minta'} variant="outline">
+                {practiceId ? t('teacher.onboarding.cardContinue') : t('teacher.onboarding.cardStart')}
+                <ArrowRight data-icon="inline-end" aria-hidden="true" />
+              </LinkButton>
+            </CardFooter>
+          </Card>
+        )}
+
+        {projects.status === 'error' && <p role="alert">{t('teacher.projects.loadError')}</p>}
+        {projects.status === 'ready' &&
+          (projects.data.length === 0 ? (
+            <Empty>
+              <EmptyHeader>
+                <EmptyTitle>{t('teacher.projects.empty')}</EmptyTitle>
+              </EmptyHeader>
+              <EmptyContent>
+                <Button onPress={() => setCreating(true)}>
+                  <Plus data-icon="inline-start" aria-hidden="true" />
+                  {t('teacher.projects.newProject')}
+                </Button>
+              </EmptyContent>
+            </Empty>
+          ) : (
+            <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3" aria-label={t('teacher.projects.listLabel')}>
+              {projects.data.map((p) => (
+                <ProjectTile key={p.id} project={p} />
+              ))}
+            </ul>
+          ))}
       </div>
-
-      {onboarding && !onboarding.done && (
-        <Card className="onboarding-card">
-          <div className="onboarding-head-row">
-            <Chip size="sm" color="accent" variant="soft">
-              {t('teacher.onboarding.cardBadge')}
-            </Chip>
-            <span className="panel-help">
-              {practiceDone
-                ? t('teacher.onboarding.cardProgress', { done: practiceDone, total: config.onboarding.steps })
-                : t('teacher.onboarding.stepsCount', { total: config.onboarding.steps })}
-            </span>
-          </div>
-          <div className="onboarding-card-body">
-            <div className="onboarding-card-text">
-              <Card.Title render={(props) => <h2 {...props} />}>{t('teacher.onboarding.cardTitle')}</Card.Title>
-              <Card.Description>{t('teacher.onboarding.cardText')}</Card.Description>
-            </div>
-            <ButtonLink href={practiceId ? `/szerkeszto/${practiceId}` : '/minta'} variant="outline">
-              {practiceId ? t('teacher.onboarding.cardContinue') : t('teacher.onboarding.cardStart')}
-              <Icon name="forward" />
-            </ButtonLink>
-          </div>
-          {/* Üres csík hibának hatna: a haladás az első kész lépéstől látszik. */}
-          {practiceDone > 0 && (
-            <ProgressBar aria-label={t('teacher.onboarding.progressLabel')} value={(practiceDone / config.onboarding.steps) * 100} size="sm">
-              <ProgressBar.Track>
-                <ProgressBar.Fill />
-              </ProgressBar.Track>
-            </ProgressBar>
-          )}
-        </Card>
-      )}
-
-      {projects.status === 'error' && <p role="alert">{t('teacher.projects.loadError')}</p>}
-      {projects.status === 'ready' &&
-        (projects.data.length === 0 ? (
-          <EmptyState className="projects-empty">
-            <p>{t('teacher.projects.empty')}</p>
-            <Button onPress={() => setCreating(true)}>
-              <Icon name="plus" />
-              {t('teacher.projects.newProject')}
-            </Button>
-          </EmptyState>
-        ) : (
-          <ul className="project-grid" aria-label={t('teacher.projects.listLabel')}>
-            {projects.data.map((p) => (
-              <ProjectTile key={p.id} project={p} />
-            ))}
-          </ul>
-        ))}
 
       {session && (
         <NewProjectModal isOpen={creating} onOpenChange={setCreating} userId={session.user.id} maxMb={config.upload.imageMaxMb} />
@@ -122,27 +129,33 @@ function ProjectTile({ project }: { project: ProjectSummary }) {
   const title = project.title || t('teacher.projects.untitled');
   return (
     <li>
-      <Card className="project-card">
-        <Thumb src={project.imagePath ? assetUrl(project.imagePath) : null} />
-        <Card.Header>
-          <Card.Title render={(props) => <h2 {...props} />}>
-            {/* Az egész kártya egy link a szerkesztőbe. */}
-            <AriaLink href={`/szerkeszto/${project.id}`} className="card-link" aria-label={t('teacher.projects.editLabel', { title })}>
-              {title}
-            </AriaLink>
-          </Card.Title>
-          <Card.Description>
+      <Card className="relative h-full">
+        <CardContent>
+          <Thumb src={project.imagePath ? assetUrl(project.imagePath) : null} />
+        </CardContent>
+        <CardHeader>
+          <CardTitle>
+            <h2>
+              {/* Az egész kártya egy link a szerkesztőbe. */}
+              <AriaLink
+                href={`/szerkeszto/${project.id}`}
+                className="outline-none after:absolute after:inset-0 after:content-['']"
+                aria-label={t('teacher.projects.editLabel', { title })}
+              >
+                {title}
+              </AriaLink>
+            </h2>
+          </CardTitle>
+          <CardDescription>
             {t('teacher.projects.fieldCount', { count: project.fieldCount })} · {timeAgo(project.updatedAt)}
-          </Card.Description>
-        </Card.Header>
-        <Card.Footer className="chips">
-          <Chip size="sm">{t(`teacher.projects.visibility.${project.visibility}`)}</Chip>
-          {project.isPractice && (
-            <Chip size="sm" color="warning" variant="soft">
-              {t('teacher.projects.sample')}
-            </Chip>
-          )}
-        </Card.Footer>
+          </CardDescription>
+        </CardHeader>
+        <CardFooter className="mt-auto flex-wrap gap-2">
+          <Badge variant={project.visibility === 'gallery' ? 'default' : 'secondary'}>
+            {t(`teacher.projects.visibility.${project.visibility}`)}
+          </Badge>
+          {project.isPractice && <Badge variant="outline">{t('teacher.projects.sample')}</Badge>}
+        </CardFooter>
       </Card>
     </li>
   );

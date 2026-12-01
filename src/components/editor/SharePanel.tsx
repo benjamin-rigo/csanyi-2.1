@@ -1,5 +1,11 @@
 import { useState, type CSSProperties } from 'react';
-import { Alert, Button, Description, Input, Label, Link, Radio, RadioGroup, TextField } from '@heroui/react';
+import { CircleAlert, Info } from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { TextLink } from '@/components/ui/text-link';
+import { TextInputField } from '@/components/AuthFields';
 import { projectMissing, type EditorProject, type Missing, type Visibility } from '../../lib/editor';
 import { moderationReason } from '../../lib/admin';
 import { fieldColorVar } from './DrawingCanvas';
@@ -58,53 +64,51 @@ export function SharePanel({
         <Label>{t('teacher.editor.share.title')}</Label>
         {OPTIONS.map(({ value, icon }) => (
           // A galéria letiltva látszik, amíg valami hiányzik (döntésnapló); a hiányzó tételek alatta.
-          <Radio
-            key={value}
-            value={value}
-            isDisabled={value === 'gallery' && missing.length > 0}
-            aria-describedby={value === 'gallery' && missing.length > 0 ? 'share-missing' : undefined}
-          >
-            <Radio.Content>
-              <Radio.Control>
-                <Radio.Indicator />
-              </Radio.Control>
-              <Icon name={icon} />
-              {t(`teacher.editor.share.${value}`)}
-            </Radio.Content>
-            <Description>{t(`teacher.editor.share.${value}Help`)}</Description>
-          </Radio>
+          <div key={value} className="flex items-start gap-3">
+            <RadioGroupItem
+              value={value}
+              isDisabled={value === 'gallery' && missing.length > 0}
+              aria-labelledby={`share-${value}`}
+              aria-describedby={[`share-${value}-help`, value === 'gallery' && missing.length > 0 ? 'share-missing' : ''].filter(Boolean).join(' ')}
+            />
+            <div className="flex flex-col gap-1">
+              <span id={`share-${value}`} className="flex items-center gap-2 font-medium">
+                <Icon name={icon} />
+                {t(`teacher.editor.share.${value}`)}
+              </span>
+              <span id={`share-${value}-help`} className="text-sm text-muted-foreground">
+                {t(`teacher.editor.share.${value}Help`)}
+              </span>
+            </div>
+          </div>
         ))}
       </RadioGroup>
 
       {project.visibility === 'review' && (
-        <Alert status="accent">
-          <Alert.Indicator />
-          <Alert.Content>
-            <Alert.Title>{t('teacher.editor.share.reviewTitle')}</Alert.Title>
-            <Alert.Description>{t('teacher.editor.share.reviewText')}</Alert.Description>
-          </Alert.Content>
+        <Alert role="status">
+          <Info />
+          <AlertTitle>{t('teacher.editor.share.reviewTitle')}</AlertTitle>
+          <AlertDescription>{t('teacher.editor.share.reviewText')}</AlertDescription>
         </Alert>
       )}
 
       {project.moderationNote && project.visibility !== 'gallery' && project.visibility !== 'review' && (
-        <Alert status="warning">
-          <Alert.Indicator />
-          <Alert.Content>
-            <Alert.Title>{t('teacher.editor.share.moderated')}</Alert.Title>
-            <Alert.Description>
+        <Alert role="status">
+          <CircleAlert />
+          <AlertTitle>{t('teacher.editor.share.moderated')}</AlertTitle>
+          <AlertDescription>
               {moderationReason(project.moderationNote)
                 ? t('teacher.editor.share.moderatedReason', { reason: moderationReason(project.moderationNote)! })
                 : t('teacher.editor.share.moderatedNoReason')}
-            </Alert.Description>
-          </Alert.Content>
+          </AlertDescription>
         </Alert>
       )}
 
       {missing.length > 0 && (
-        <Alert status="warning" id="share-missing">
-          <Alert.Indicator />
-          <Alert.Content>
-            <Alert.Title>{t('teacher.editor.share.notReady')}</Alert.Title>
+        <Alert role="status" id="share-missing">
+          <CircleAlert />
+          <AlertTitle>{t('teacher.editor.share.notReady')}</AlertTitle>
+          <AlertDescription>
             {/* Fülek szerint csoportosítva, hangmezőnként egy sor: mi hiányzik belőle (ne ismétlődjön ugyanaz a név). */}
             {projectItems.length > 0 && (
               <div className="missing-group">
@@ -112,7 +116,7 @@ export function SharePanel({
                 <ul className="missing-list">
                   {projectItems.map((m) => (
                     <li key={m.kind}>
-                      <Link onPress={() => onGoToMissing(m)}>{t(`teacher.editor.share.missing.${m.kind}`)}</Link>
+                      <TextLink onPress={() => onGoToMissing(m)}>{t(`teacher.editor.share.missing.${m.kind}`)}</TextLink>
                     </li>
                   ))}
                 </ul>
@@ -124,16 +128,16 @@ export function SharePanel({
                 <ul className="missing-list">
                   {soundItems.map((m) => (
                     <li key={m.kind}>
-                      <Link onPress={() => onGoToMissing(m)}>{t(`teacher.editor.share.missing.${m.kind}`)}</Link>
+                      <TextLink onPress={() => onGoToMissing(m)}>{t(`teacher.editor.share.missing.${m.kind}`)}</TextLink>
                     </li>
                   ))}
                   {byField.map(({ field, index, kinds }) => (
                     <li key={field.id} className="missing-field">
                       <span className="field-swatch" style={{ '--c': fieldColorVar(index) } as CSSProperties} aria-hidden="true" />
                       <span className="missing-field-text">
-                        <Link onPress={() => onGoToMissing({ kind: kinds[0], fieldId: field.id })}>
+                        <TextLink onPress={() => onGoToMissing({ kind: kinds[0], fieldId: field.id })}>
                           {field.name.trim() || t('teacher.editor.share.untitledField', { n: index + 1 })}
-                        </Link>
+                        </TextLink>
                         <span className="panel-help">
                           {t('teacher.editor.share.fieldMissing', { items: kinds.map((k) => t(`teacher.editor.share.missing.${k}`)).join(', ') })}
                         </span>
@@ -143,7 +147,7 @@ export function SharePanel({
                 </ul>
               </div>
             )}
-          </Alert.Content>
+          </AlertDescription>
         </Alert>
       )}
 
@@ -154,22 +158,24 @@ export function SharePanel({
       )}
 
       <div className="panel-field">
-        <TextField value={url} isReadOnly fullWidth>
-          <Label>{t('teacher.editor.share.linkLabel')}</Label>
-          <div className="share-link-row">
-            <Input />
-            <Button variant="outline" onPress={() => void copy()}>
-              {copied ? t('teacher.editor.share.copied') : t('teacher.editor.share.copy')}
-            </Button>
-          </div>
-          <Description>
-            {project.visibility === 'private'
+        <TextInputField
+          label={t('teacher.editor.share.linkLabel')}
+          value={url}
+          onChange={() => {}}
+          isReadOnly
+          description={
+            project.visibility === 'private'
               ? t('teacher.editor.share.linkHelpPrivate')
               : project.visibility === 'link' || project.visibility === 'review'
                 ? t('teacher.editor.share.linkHelpLink')
-                : t('teacher.editor.share.linkHelpGallery')}
-          </Description>
-        </TextField>
+                : t('teacher.editor.share.linkHelpGallery')
+          }
+          labelAction={
+            <Button size="sm" variant="outline" onPress={() => void copy()}>
+              {copied ? t('teacher.editor.share.copied') : t('teacher.editor.share.copy')}
+            </Button>
+          }
+        />
         <p className="sr-only" role="status">
           {copied ? t('teacher.editor.share.copied') : ''}
         </p>

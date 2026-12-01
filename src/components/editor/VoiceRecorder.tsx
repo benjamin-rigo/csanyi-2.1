@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button } from '@heroui/react';
+import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
 import { FileTrigger } from 'react-aria-components';
 import { AUDIO_TYPES, uploadSound, type EditorSound } from '../../lib/editor';
 import { t } from '../../lib/i18n';
@@ -90,21 +91,21 @@ export function VoiceRecorder({
           {t('teacher.editor.voice.stop')}
         </Button>
       ) : (
-        <Button size="sm" variant="outline" onPress={() => void start()} isPending={busy}>
-          <Icon name="mic" />
+        <Button size="sm" variant="outline" onPress={() => void start()} isDisabled={busy}>
+          {busy ? <Spinner data-icon="inline-start" /> : <Icon name="mic" />}
           {sound ? t('teacher.editor.voice.rerecord') : t('teacher.editor.voice.record')}
         </Button>
       )}
       {!recording && (
         <FileTrigger acceptedFileTypes={AUDIO_TYPES} onSelect={(files) => files?.[0] && void save(files[0])}>
-          <Button size="sm" variant="ghost">
+          <Button size="sm" variant="outline">
             <Icon name="upload" />
             {t('teacher.editor.voice.upload')}
           </Button>
         </FileTrigger>
       )}
       {sound && !recording && (
-        <Button size="sm" variant="danger-soft" onPress={() => onChange(null)}>
+        <Button size="sm" variant="destructive" onPress={() => onChange(null)}>
           {t('teacher.editor.voice.remove')}
         </Button>
       )}

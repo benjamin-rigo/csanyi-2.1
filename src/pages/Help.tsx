@@ -1,53 +1,81 @@
 import { useEffect } from 'react';
-import { Card, Link } from '@heroui/react';
-import type { Config } from '../lib/data';
-import { t, tList } from '../lib/i18n';
-import { SiteFooter, SiteHeader } from '../components/SiteHeader';
+import { Link as AriaLink } from 'react-aria-components';
+import type { Config } from '@/lib/data';
+import { t, tList } from '@/lib/i18n';
+import { LinkButton } from '@/components/ui/button';
+import { DocLink } from '@/components/SiteHeader';
+import { cn } from '@/lib/utils';
 
 type Topic = { title: string; items: string[] };
 type Section = { id: string; title: string; lead: string; topics: Topic[] };
 
-/** Súgó: a gyerek oldal és a pedagógus oldal használata, szakaszonként egy kártyán. */
+const page = 'px-4 sm:px-8 lg:px-12';
+
+/** Súgó (2.1): a gyerek oldal és a pedagógus oldal használata, szakaszonként. */
 export function Help({ config }: { config: Config }) {
   useEffect(() => {
     document.title = t('help.documentTitle');
   }, []);
 
   return (
-    <div className="kid-page">
-      <SiteHeader config={config} />
-      <main className="kid-main help-main">
-        <div className="help-intro">
-          <h1>{t('help.title')}</h1>
-          <p>{t('help.intro')}</p>
+    <div className="min-h-dvh bg-background text-foreground">
+      <header className={cn(page, 'flex items-center justify-between gap-6 py-6')}>
+        <AriaLink href="/" className="rounded-sm font-heading text-2xl font-extrabold tracking-tight outline-none focus-visible:ring-4 focus-visible:ring-ring/25">
+          {t('app.name')}
+        </AriaLink>
+        <nav aria-label={t('nav.label')}>
+          <LinkButton href={config.links.help} variant="ghost" aria-current="page">
+            {t('nav.help')}
+          </LinkButton>
+        </nav>
+      </header>
+
+      <main className={cn(page, 'flex flex-col gap-16 lg:gap-24 pb-16 md:pb-24 lg:pb-32 pt-8 md:pt-16')}>
+        <div className="flex max-w-3xl flex-col gap-6">
+          <h1 className="font-heading text-section font-extrabold text-balance">{t('help.title')}</h1>
+          <p className="text-lead">{t('help.intro')}</p>
         </div>
 
         {tList<Section>('help.sections').map((section) => (
-          <Card key={section.id} className="help-card" render={(props) => <section {...props} aria-labelledby={section.id} />}>
-            <Card.Header>
-              <Card.Title render={(props) => <h2 {...props} id={section.id} />}>{section.title}</Card.Title>
-              <Card.Description>{section.lead}</Card.Description>
-            </Card.Header>
-            <Card.Content className="help-topics">
+          <section key={section.id} aria-labelledby={section.id} className="flex flex-col gap-8">
+            <div className="flex max-w-3xl flex-col gap-3">
+              <h2 id={section.id} className="font-heading text-[clamp(2rem,4vw,3rem)] leading-none font-extrabold tracking-tight">
+                {section.title}
+              </h2>
+              <p className="text-lg text-muted-foreground">{section.lead}</p>
+            </div>
+            {/* Kiegyensúlyozott hasábok: nincs üres lyuk és árva sor. */}
+            <div className="columns-1 gap-10 md:columns-2 xl:columns-3">
               {section.topics.map((topic) => (
-                <div key={topic.title} className="help-topic">
-                  <h3>{topic.title}</h3>
-                  <ul>
+                <div key={topic.title} className="mb-10 break-inside-avoid">
+                  <h3 className="mb-3 font-heading text-xl font-bold">{topic.title}</h3>
+                  <ul className="flex list-disc flex-col gap-2 pl-6 text-body marker:text-muted-foreground">
                     {topic.items.map((item) => (
                       <li key={item}>{item.replace('{email}', config.contactEmail)}</li>
                     ))}
                   </ul>
                 </div>
               ))}
-            </Card.Content>
-          </Card>
+            </div>
+          </section>
         ))}
 
-        <p className="help-contact">
-          {t('help.contact')} <Link href={`mailto:${config.contactEmail}`}>{config.contactEmail}</Link>
+        <p className="text-lg">
+          {t('help.contact')}{' '}
+          <a href={`mailto:${config.contactEmail}`} className="font-semibold underline underline-offset-4">
+            {config.contactEmail}
+          </a>
         </p>
       </main>
-      <SiteFooter config={config} />
+
+      <footer className={cn(page, 'dark flex flex-wrap items-center justify-between gap-6 bg-background py-10 text-foreground')}>
+        <span className="font-heading text-xl font-extrabold">{t('app.name')}</span>
+        <nav aria-label={t('footer.legalLabel')} className="flex flex-wrap gap-x-6 gap-y-2 text-body">
+          <DocLink href={config.links.accessibility}>{t('footer.accessibility')}</DocLink>
+          <DocLink href={config.links.privacy}>{t('footer.privacy')}</DocLink>
+          <DocLink href={config.links.terms}>{t('footer.terms')}</DocLink>
+        </nav>
+      </footer>
     </div>
   );
 }

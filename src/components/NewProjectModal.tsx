@@ -1,11 +1,14 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
-import { Button, FieldError, Form, Input, Label, Modal, TextField } from '@heroui/react';
+import { Upload } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
+import { FieldGroup } from '@/components/ui/field';
+import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { DropZone, FileTrigger, type DropZoneProps, type FileDropItem } from 'react-aria-components';
 import { t } from '../lib/i18n';
 import { createProject, IMAGE_TYPES } from '../lib/teacher';
-import { FormError } from './AuthFields';
-import { Icon } from './Icon';
+import { FormError, TextInputField } from './AuthFields';
 
 type DropEvent = Parameters<NonNullable<DropZoneProps['onDrop']>>[0];
 type Errors = { image?: string; title?: string; form?: string };
@@ -73,79 +76,67 @@ export function NewProjectModal({
   }
 
   return (
-    <Modal>
-      <Modal.Backdrop isOpen={isOpen} onOpenChange={onOpenChange}>
-        <Modal.Container size="lg">
-          <Modal.Dialog className="new-project">
-            <Modal.Header>
-              <div className="modal-heading">
-                <Modal.Heading>{t('teacher.newProject.title')}</Modal.Heading>
-                <p>{t('teacher.newProject.subtitle')}</p>
-              </div>
-              <Modal.CloseTrigger aria-label={t('teacher.newProject.close')} />
-            </Modal.Header>
-            <Form onSubmit={submit} validationBehavior="aria">
-              <Modal.Body>
-                <div className="dropzone-field">
-                  <DropZone
-                    className="dropzone"
-                    getDropOperation={(types) => (IMAGE_TYPES.some((type) => types.has(type)) ? 'copy' : 'cancel')}
-                    onDrop={onDrop}
-                    aria-label={t('teacher.newProject.drop')}
-                  >
-                    {preview ? (
-                      <img src={preview} alt="" className="dropzone-preview" />
-                    ) : (
-                      <>
-                        <Icon name="upload" size="lg" />
-                        <p>
-                          <strong>{t('teacher.newProject.drop')}</strong>
-                          {t('teacher.newProject.or')}
-                        </p>
-                      </>
-                    )}
-                    <FileTrigger acceptedFileTypes={IMAGE_TYPES} onSelect={(files) => pick(files?.[0])}>
-                      <Button variant="outline" className="dropzone-browse" aria-describedby="image-help image-error">
-                        {preview ? t('teacher.newProject.change') : t('teacher.newProject.browse')}
-                      </Button>
-                    </FileTrigger>
-                    <p id="image-help" className="dropzone-help">
-                      {file ? file.name : t('teacher.newProject.fileHelp', { mb: maxMb })}
-                    </p>
-                  </DropZone>
-                  <p id="image-error" className="field-error-text" role={errors.image ? 'alert' : undefined}>
-                    {errors.image}
-                  </p>
-                </div>
-                <TextField
-                  name="title"
-                  value={title}
-                  onChange={(v) => {
-                    setTitle(v);
-                    setErrors((e) => ({ ...e, title: undefined }));
-                  }}
-                  isInvalid={Boolean(errors.title)}
-                  fullWidth
-                >
-                  <Label>{t('teacher.newProject.titleLabel')}</Label>
-                  <Input placeholder={t('teacher.newProject.titlePlaceholder')} />
-                  <FieldError>{errors.title}</FieldError>
-                </TextField>
-                <p className="modal-note">{t('teacher.newProject.privateNote')}</p>
-                {errors.form && <FormError message={errors.form} />}
-              </Modal.Body>
-              <Modal.Footer>
-                <Button variant="outline" slot="close">
-                  {t('teacher.newProject.cancel')}
-                </Button>
-                <Button type="submit" isPending={pending}>
-                  {t('teacher.newProject.create')}
-                </Button>
-              </Modal.Footer>
-            </Form>
-          </Modal.Dialog>
-        </Modal.Container>
-      </Modal.Backdrop>
-    </Modal>
+    <Dialog isOpen={isOpen} onOpenChange={onOpenChange} className="new-project sm:max-w-2xl" aria-describedby="new-project-desc">
+      <DialogHeader>
+        <DialogTitle>{t('teacher.newProject.title')}</DialogTitle>
+        <DialogDescription id="new-project-desc">{t('teacher.newProject.subtitle')}</DialogDescription>
+      </DialogHeader>
+      <form onSubmit={submit} noValidate className="flex flex-col gap-6">
+        <div className="flex flex-col gap-2">
+          <DropZone
+            className="flex min-h-56 flex-col items-center justify-center gap-4 rounded-lg border-2 border-dashed border-foreground/40 bg-card p-6 text-center outline-none data-drop-target:border-accent data-drop-target:bg-accent/10 data-focus-visible:ring-4 data-focus-visible:ring-ring/25"
+            getDropOperation={(types) => (IMAGE_TYPES.some((type) => types.has(type)) ? 'copy' : 'cancel')}
+            onDrop={onDrop}
+            aria-label={t('teacher.newProject.drop')}
+          >
+            {preview ? (
+              <img src={preview} alt="" className="max-h-48 rounded-sm object-contain" />
+            ) : (
+              <>
+                <Upload aria-hidden="true" className="size-8" />
+                <p className="text-lg">
+                  <strong>{t('teacher.newProject.drop')}</strong>
+                  {t('teacher.newProject.or')}
+                </p>
+              </>
+            )}
+            <FileTrigger acceptedFileTypes={IMAGE_TYPES} onSelect={(files) => pick(files?.[0])}>
+              <Button variant="outline" className="dropzone-browse" aria-describedby="image-help image-error">
+                {preview ? t('teacher.newProject.change') : t('teacher.newProject.browse')}
+              </Button>
+            </FileTrigger>
+            <p id="image-help" className="text-base text-muted-foreground">
+              {file ? file.name : t('teacher.newProject.fileHelp', { mb: maxMb })}
+            </p>
+          </DropZone>
+          <p id="image-error" className="text-base font-medium text-destructive" role={errors.image ? 'alert' : undefined}>
+            {errors.image}
+          </p>
+        </div>
+        <FieldGroup>
+          <TextInputField
+            label={t('teacher.newProject.titleLabel')}
+            placeholder={t('teacher.newProject.titlePlaceholder')}
+            value={title}
+            onChange={(v) => {
+              setTitle(v);
+              setErrors((e) => ({ ...e, title: undefined }));
+            }}
+            error={errors.title}
+          />
+        </FieldGroup>
+        <p className="text-base text-muted-foreground">{t('teacher.newProject.privateNote')}</p>
+        {errors.form && <FormError message={errors.form} />}
+        <DialogFooter>
+          <Button variant="outline" slot="close">
+            {t('teacher.newProject.cancel')}
+          </Button>
+          <Button type="submit" isDisabled={pending}>
+            {pending && <Spinner data-icon="inline-start" />}
+            {t('teacher.newProject.create')}
+          </Button>
+        </DialogFooter>
+      </form>
+    </Dialog>
   );
 }

@@ -1,6 +1,18 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { Button, Chip, Description, EmptyState, Label, Modal, Tabs, TextArea, TextField } from '@heroui/react';
+import {
+  AlertDialog,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
+import { Badge } from '@/components/ui/badge';
+import { Empty, EmptyDescription } from '@/components/ui/empty';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { TextAreaField } from '../../components/AuthFields';
 import { TeacherLayout } from '../../components/TeacherLayout';
 import {
   deleteAccountAsAdmin,
@@ -15,6 +27,7 @@ import { t } from '../../lib/i18n';
 import { useSession } from '../../lib/supabase';
 import { inviteTeacher } from '../../lib/teacher';
 import { ErrorAlert, GalleryAdminPanel } from './GalleryAdmin';
+import { EMPTY, H2, ROW, SECTION } from './adminStyles';
 
 type Tab = 'accounts' | 'gallery';
 
@@ -26,34 +39,26 @@ export function Admin() {
 
   return (
     <TeacherLayout documentTitle={t('admin.documentTitle')}>
-      <div className="page-heading">
-        <h1>{t('admin.title')}</h1>
-        {isAdmin === false && <p>{t('admin.notAdmin')}</p>}
-      </div>
+      <header className="flex max-w-2xl flex-col gap-3">
+        <h1 className="font-heading text-[clamp(2.25rem,4vw,3.5rem)] leading-none font-extrabold tracking-tight">{t('admin.title')}</h1>
+        {isAdmin === false && <p className="text-lg text-muted-foreground">{t('admin.notAdmin')}</p>}
+      </header>
       {isAdmin && (
         <Tabs
-          className="admin-tabs"
+          className="mt-8 gap-8"
           selectedKey={tab}
           onSelectionChange={(key) => setParams(key === 'gallery' ? { ful: 'galeria' } : {}, { replace: true })}
         >
-          <Tabs.ListContainer>
-            <Tabs.List aria-label={t('admin.tabsLabel')}>
-              <Tabs.Tab id="accounts">
-                {t('admin.tabs.accounts')}
-                <Tabs.Indicator />
-              </Tabs.Tab>
-              <Tabs.Tab id="gallery">
-                {t('admin.tabs.gallery')}
-                <Tabs.Indicator />
-              </Tabs.Tab>
-            </Tabs.List>
-          </Tabs.ListContainer>
-          <Tabs.Panel id="accounts">
+          <TabsList aria-label={t('admin.tabsLabel')}>
+            <TabsTrigger id="accounts">{t('admin.tabs.accounts')}</TabsTrigger>
+            <TabsTrigger id="gallery">{t('admin.tabs.gallery')}</TabsTrigger>
+          </TabsList>
+          <TabsContent id="accounts" className="flex flex-col gap-12">
             <AccountsPanel />
-          </Tabs.Panel>
-          <Tabs.Panel id="gallery">
+          </TabsContent>
+          <TabsContent id="gallery" className="flex flex-col gap-12">
             <GalleryAdminPanel />
-          </Tabs.Panel>
+          </TabsContent>
         </Tabs>
       )}
     </TeacherLayout>
@@ -110,19 +115,15 @@ function AccountsPanel() {
   const row = (a: AdminAccount) => {
     const self = a.id === session?.user.id;
     return (
-      <li key={a.id} className="account-row">
-        <div className="account-text">
-          <span className="account-name">
+      <li key={a.id} className={ROW}>
+        <div className="flex min-w-0 flex-col gap-1">
+          <span className="flex flex-wrap items-center gap-2 font-semibold">
             {a.name || a.email}
-            {a.isAdmin && (
-              <Chip size="sm" color="accent" variant="soft">
-                {t('admin.accounts.adminChip')}
-              </Chip>
-            )}
-            {self && <Chip size="sm">{t('admin.accounts.youChip')}</Chip>}
+            {a.isAdmin && <Badge>{t('admin.accounts.adminChip')}</Badge>}
+            {self && <Badge variant="secondary">{t('admin.accounts.youChip')}</Badge>}
           </span>
-          {a.name && <span className="account-email">{a.email}</span>}
-          <span className="panel-help">
+          {a.name && <span className="truncate text-base">{a.email}</span>}
+          <span className="text-base text-muted-foreground">
             {a.pending
               ? t('admin.accounts.pendingMeta', { date: date(a.createdAt), by: a.invitedBy ?? t('admin.accounts.unknown') })
               : t('admin.accounts.activeMeta', {
@@ -135,11 +136,12 @@ function AccountsPanel() {
         </div>
         {!a.isAdmin && !self && (
           <Button
-            variant={a.pending ? 'ghost' : 'danger-soft'}
-            isPending={busy === a.id}
+            variant={a.pending ? 'ghost' : 'destructive'}
+            isDisabled={busy === a.id}
             aria-label={t(a.pending ? 'admin.accounts.revokeLabel' : 'admin.accounts.deleteLabel', { name: label(a) })}
             onPress={() => (a.pending ? void remove(a, '') : openDelete(a))}
           >
+            {busy === a.id && <Spinner data-icon="inline-start" />}
             {t(a.pending ? 'admin.accounts.revoke' : 'admin.accounts.delete')}
           </Button>
         )}
@@ -149,24 +151,28 @@ function AccountsPanel() {
 
   return (
     <>
-      <p className="admin-intro">{t('admin.accounts.intro')}</p>
+      <p className="max-w-3xl text-lg text-muted-foreground">{t('admin.accounts.intro')}</p>
       {error && !target && <ErrorAlert message={error} />}
 
       <RequestsSection onInvited={reload} onStatus={setStatus} />
 
-      <section className="admin-section" aria-labelledby="admin-active">
-        <h2 id="admin-active">{t('admin.accounts.activeTitle', { count: active.length })}</h2>
-        <ul className="account-list">{active.map(row)}</ul>
+      <section className={SECTION} aria-labelledby="admin-active">
+        <h2 id="admin-active" className={H2}>
+          {t('admin.accounts.activeTitle', { count: active.length })}
+        </h2>
+        <ul className="flex flex-col gap-2">{active.map(row)}</ul>
       </section>
 
-      <section className="admin-section" aria-labelledby="admin-pending">
-        <h2 id="admin-pending">{t('admin.accounts.pendingTitle', { count: pending.length })}</h2>
+      <section className={SECTION} aria-labelledby="admin-pending">
+        <h2 id="admin-pending" className={H2}>
+          {t('admin.accounts.pendingTitle', { count: pending.length })}
+        </h2>
         {pending.length === 0 ? (
-          <EmptyState>
-            <p>{t('admin.accounts.pendingEmpty')}</p>
-          </EmptyState>
+          <Empty className={EMPTY}>
+            <EmptyDescription>{t('admin.accounts.pendingEmpty')}</EmptyDescription>
+          </Empty>
         ) : (
-          <ul className="account-list">{pending.map(row)}</ul>
+          <ul className="flex flex-col gap-2">{pending.map(row)}</ul>
         )}
       </section>
 
@@ -174,54 +180,36 @@ function AccountsPanel() {
         {status}
       </p>
 
-      <Modal>
-        <Modal.Backdrop isOpen={target !== null} onOpenChange={(o) => !o && setTarget(null)}>
-          <Modal.Container size="sm">
-            <Modal.Dialog role="alertdialog">
-              {target && (
-                <>
-                  <Modal.Header>
-                    <div className="modal-heading">
-                      <Modal.Heading>{t('admin.accounts.deleteTitle', { name: label(target) })}</Modal.Heading>
-                      <p>{t('admin.accounts.deleteText', { count: target.projectCount })}</p>
-                    </div>
-                  </Modal.Header>
-                  <Modal.Body>
-                    <TextField
-                      value={reason}
-                      onChange={(v) => {
-                        setReason(v);
-                        setReasonMissing(false);
-                      }}
-                      isRequired
-                      isInvalid={reasonMissing}
-                      fullWidth
-                    >
-                      <Label>{t('admin.accounts.reason')}</Label>
-                      <TextArea rows={3} />
-                      <Description>{t('admin.accounts.reasonHelp')}</Description>
-                    </TextField>
-                    {reasonMissing && (
-                      <p className="field-error-text" role="alert">
-                        {t('admin.accounts.reasonMissing')}
-                      </p>
-                    )}
-                    {error && <ErrorAlert message={error} />}
-                  </Modal.Body>
-                  <Modal.Footer>
-                    <Button variant="outline" slot="close">
-                      {t('admin.cancel')}
-                    </Button>
-                    <Button variant="danger" isPending={busy === target.id} onPress={confirmDelete}>
-                      {t('admin.accounts.deleteConfirm')}
-                    </Button>
-                  </Modal.Footer>
-                </>
-              )}
-            </Modal.Dialog>
-          </Modal.Container>
-        </Modal.Backdrop>
-      </Modal>
+      <AlertDialog isOpen={target !== null} onOpenChange={(o) => !o && setTarget(null)}>
+        {target && (
+          <>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{t('admin.accounts.deleteTitle', { name: label(target) })}</AlertDialogTitle>
+              <AlertDialogDescription>{t('admin.accounts.deleteText', { count: target.projectCount })}</AlertDialogDescription>
+            </AlertDialogHeader>
+            <TextAreaField
+              label={t('admin.accounts.reason')}
+              value={reason}
+              onChange={(v) => {
+                setReason(v);
+                setReasonMissing(false);
+              }}
+              description={t('admin.accounts.reasonHelp')}
+              error={reasonMissing ? t('admin.accounts.reasonMissing') : undefined}
+            />
+            {error && <ErrorAlert message={error} />}
+            <AlertDialogFooter>
+              <Button variant="outline" slot="close">
+                {t('admin.cancel')}
+              </Button>
+              <Button variant="destructive" isDisabled={busy === target.id} onPress={confirmDelete}>
+                {busy === target.id && <Spinner data-icon="inline-start" />}
+                {t('admin.accounts.deleteConfirm')}
+              </Button>
+            </AlertDialogFooter>
+          </>
+        )}
+      </AlertDialog>
     </>
   );
 }
@@ -260,33 +248,35 @@ function RequestsSection({ onInvited, onStatus }: { onInvited: () => void; onSta
   const date = (iso: string) => new Date(iso).toLocaleDateString('hu-HU');
 
   return (
-    <section className="admin-section" aria-labelledby="admin-requests">
-      <h2 id="admin-requests">{t('admin.accounts.requestsTitle', { count })}</h2>
+    <section className={SECTION} aria-labelledby="admin-requests">
+      <h2 id="admin-requests" className={H2}>
+        {t('admin.accounts.requestsTitle', { count })}
+      </h2>
       {error && <ErrorAlert message={error} />}
       {requests.status === 'error' ? (
         <p role="alert">{t('admin.accounts.requestsLoadError')}</p>
       ) : count === 0 ? (
-        <EmptyState>
-          <p>{t('admin.accounts.requestsEmpty')}</p>
-        </EmptyState>
+        <Empty className={EMPTY}>
+          <EmptyDescription>{t('admin.accounts.requestsEmpty')}</EmptyDescription>
+        </Empty>
       ) : (
-        <ul className="account-list">
+        <ul className="flex flex-col gap-2">
           {requests.data.map((r) => (
-            <li key={r.id} className="account-row">
-              <div className="account-text">
-                <span className="account-name">
+            <li key={r.id} className={ROW}>
+              <div className="flex min-w-0 flex-col gap-1">
+                <span className="flex flex-wrap items-center gap-2 font-semibold">
                   {r.name}
-                  {r.hasAccount && <Chip size="sm">{t('admin.accounts.hasAccountChip')}</Chip>}
+                  {r.hasAccount && <Badge variant="secondary">{t('admin.accounts.hasAccountChip')}</Badge>}
                 </span>
-                <span className="account-email">{r.email}</span>
-                <span className="panel-help">{t('admin.accounts.requestMeta', { school: r.school, date: date(r.createdAt) })}</span>
-                {r.message && <p className="request-message">{r.message}</p>}
+                <span className="truncate text-base">{r.email}</span>
+                <span className="text-base text-muted-foreground">{t('admin.accounts.requestMeta', { school: r.school, date: date(r.createdAt) })}</span>
+                {r.message && <p className="mt-1 max-w-prose text-base">{r.message}</p>}
               </div>
-              <div className="admin-actions">
+              <div className="flex flex-wrap gap-2">
                 {r.hasAccount ? (
                   <Button
                     variant="ghost"
-                    isPending={busy === r.id}
+                    isDisabled={busy === r.id}
                     aria-label={t('admin.accounts.closeLabel', { name: r.name })}
                     onPress={() => void handle(r, false)}
                   >
@@ -304,10 +294,11 @@ function RequestsSection({ onInvited, onStatus }: { onInvited: () => void; onSta
                     </Button>
                     <Button
                       variant="outline"
-                      isPending={busy === r.id}
+                      isDisabled={busy === r.id}
                       aria-label={t('admin.accounts.inviteLabel', { name: r.name })}
                       onPress={() => void handle(r, true)}
                     >
+                      {busy === r.id && <Spinner data-icon="inline-start" />}
                       {t('admin.accounts.invite')}
                     </Button>
                   </>

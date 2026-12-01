@@ -1,7 +1,11 @@
 import { useState } from 'react';
-import { Alert, Button, Chip, ProgressBar } from '@heroui/react';
+import { CircleAlert } from 'lucide-react';
+import { Alert, AlertTitle } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button, LinkButton } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
+import { Spinner } from '@/components/ui/spinner';
 import { t, tList } from '../../lib/i18n';
-import { ButtonLink } from '../SiteHeader';
 import { Icon } from '../Icon';
 
 type Step = { title: string; text: string; points?: string[]; hint?: string };
@@ -35,9 +39,7 @@ export function OnboardingPanel({
     <aside className="onboarding" aria-labelledby="onboarding-title">
       <div className="onboarding-head">
         <div className="onboarding-head-row">
-          <Chip size="sm" color="accent" variant="soft">
-            {t('teacher.onboarding.label')}
-          </Chip>
+          <Badge variant="secondary">{t('teacher.onboarding.label')}</Badge>
           <span className="panel-help">
             {done ? t('teacher.onboarding.progress', { done, total: steps.length }) : t('teacher.onboarding.stepsCount', { total: steps.length })}
           </span>
@@ -45,11 +47,7 @@ export function OnboardingPanel({
         <h2 id="onboarding-title">{t('teacher.onboarding.title')}</h2>
         {/* Üres csík hibának hatna: a haladás az első kész lépéstől látszik. */}
         {done > 0 && (
-          <ProgressBar aria-label={t('teacher.onboarding.progressLabel')} value={(done / steps.length) * 100} size="sm">
-            <ProgressBar.Track>
-              <ProgressBar.Fill />
-            </ProgressBar.Track>
-          </ProgressBar>
+          <Progress aria-label={t('teacher.onboarding.progressLabel')} value={(done / steps.length) * 100} />
         )}
       </div>
 
@@ -57,9 +55,9 @@ export function OnboardingPanel({
         <div className="onboarding-current" role="status">
           <h3>{t('teacher.onboarding.doneTitle')}</h3>
           <p>{t('teacher.onboarding.doneText')}</p>
-          <ButtonLink href="/projektjeim" variant="primary">
+          <LinkButton href="/projektjeim" size="sm">
             {t('teacher.onboarding.doneButton')}
-          </ButtonLink>
+          </LinkButton>
         </div>
       ) : (
         <ol className="onboarding-steps">
@@ -110,17 +108,16 @@ export function OnboardingPanel({
                         <Icon name="chevron" />
                       </Button>
                       {mode === 'sample' && onStart && (
-                        <Button onPress={onStart} isPending={starting}>
+                        <Button size="sm" onPress={onStart} isDisabled={starting}>
+                          {starting && <Spinner data-icon="inline-start" />}
                           {t('teacher.onboarding.start')}
                           <Icon name="forward" />
                         </Button>
                       )}
                       {startError && (
-                        <Alert status="danger" role="alert">
-                          <Alert.Indicator />
-                          <Alert.Content>
-                            <Alert.Title>{t('teacher.onboarding.startError')}</Alert.Title>
-                          </Alert.Content>
+                        <Alert variant="destructive">
+                          <CircleAlert />
+                          <AlertTitle>{t('teacher.onboarding.startError')}</AlertTitle>
                         </Alert>
                       )}
                     </>
@@ -135,12 +132,14 @@ export function OnboardingPanel({
       {!finished && (
         <div className="onboarding-foot">
           {mode === 'practice' && (
-            <ButtonLink href="/minta" variant="outline">
+            <LinkButton href="/minta" variant="outline" size="sm">
               <Icon name="eye" />
               {t('teacher.onboarding.openSample')}
-            </ButtonLink>
+            </LinkButton>
           )}
-          <ButtonLink href="/projektjeim">{t('teacher.onboarding.later')}</ButtonLink>
+          <LinkButton href="/projektjeim" variant="ghost" size="sm">
+            {t('teacher.onboarding.later')}
+          </LinkButton>
         </div>
       )}
     </aside>

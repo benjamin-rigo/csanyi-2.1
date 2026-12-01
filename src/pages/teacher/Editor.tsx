@@ -1,12 +1,29 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { Button, Chip, Label, Link, Modal, Popover, Separator, Slider, Tabs, ToggleButton, ToggleButtonGroup, Toolbar } from '@heroui/react';
+import { Dialog as AriaDialog, Toolbar } from 'react-aria-components';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { Badge } from '@/components/ui/badge';
+import { Button, LinkButton } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Popover, PopoverTrigger } from '@/components/ui/popover';
+import { Separator } from '@/components/ui/separator';
+import { Slider } from '@/components/ui/slider';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { TextLink } from '@/components/ui/text-link';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { DrawingCanvas, FIT, zoomAt, type Tool, type View } from '../../components/editor/DrawingCanvas';
 import { SoundPicker } from '../../components/editor/SoundPicker';
 import { SoundsPanel, type Selection } from '../../components/editor/SoundsPanel';
 import { stopPreview } from '../../components/editor/SoundCard';
 import { Icon } from '../../components/Icon';
-import { ButtonLink } from '../../components/SiteHeader';
 import type { Config, Point } from '../../lib/data';
 import { OnboardingPanel } from '../../components/editor/OnboardingPanel';
 import { ProjectPanel, type ProjectTextPatch } from '../../components/editor/ProjectPanel';
@@ -440,7 +457,7 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
               ? t('teacher.editor.loadError')
               : t('teacher.editor.loading')}
         </p>
-        {state !== 'loading' && <Link href="/projektjeim">{t('teacher.editor.backToProjects')}</Link>}
+        {state !== 'loading' && <TextLink href="/projektjeim">{t('teacher.editor.backToProjects')}</TextLink>}
       </main>
     );
   }
@@ -500,10 +517,10 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
     <div className="editor-page">
       <header className="editor-header">
         {/* Vissza gomb és a projekt címe (a szerkesztőkben megszokott fejléc); a „Projekt” címke jelzi, hogy ez nem hangmező. */}
-        <ButtonLink href="/projektjeim" className="editor-back">
+        <LinkButton href="/projektjeim" variant="ghost" className="editor-back">
           <Icon name="back" />
           {t('teacher.editor.backToProjects')}
-        </ButtonLink>
+        </LinkButton>
         <Separator orientation="vertical" className="editor-header-separator" />
         <div className="editor-title">
           <span className="editor-title-label">{t('teacher.editor.projectLabel')}</span>
@@ -511,7 +528,7 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
         </div>
         {readOnly ? (
           // Minta: a Megosztás helyén „Csak megtekintés” címke (döntésnapló).
-          <Chip>{t('teacher.onboarding.readOnly')}</Chip>
+          <Badge variant="secondary">{t('teacher.onboarding.readOnly')}</Badge>
         ) : (
           <>
             <span role="status" className={`save-status save-status--${status}`}>
@@ -536,10 +553,10 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
       <div className="editor-unsupported">
         <h2>{t('teacher.editor.unsupported.title')}</h2>
         <p>{t('teacher.editor.unsupported.text')}</p>
-        <ButtonLink href="/projektjeim" variant="outline">
+        <LinkButton href="/projektjeim" variant="outline">
           <Icon name="back" />
           {t('teacher.editor.backToProjects')}
-        </ButtonLink>
+        </LinkButton>
       </div>
 
       <div className="editor-body">
@@ -555,32 +572,33 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
         )}
         <main className="editor-stage">
           <Toolbar aria-label={t('teacher.editor.toolbarLabel')} className="draw-toolbar">
-            <ToggleButtonGroup
+            <ToggleGroup
               aria-label={t('teacher.editor.toolbarLabel')}
               selectionMode="single"
               disallowEmptySelection
+              size="sm"
+              spacing={1}
               selectedKeys={new Set([tool])}
               onSelectionChange={(keys) => setTool([...keys][0] as Tool)}
               isDisabled={readOnly}
-              isDetached
             >
-              <ToggleButton id="brush" aria-label={t('teacher.editor.brush')}>
+              <ToggleGroupItem id="brush" aria-label={t('teacher.editor.brush')}>
                 <Icon name="brush" />
                 <span className="tool-label">{t('teacher.editor.brush')}</span>
-              </ToggleButton>
-              <ToggleButton id="eraser" aria-label={t('teacher.editor.eraser')}>
+              </ToggleGroupItem>
+              <ToggleGroupItem id="eraser" aria-label={t('teacher.editor.eraser')}>
                 <Icon name="eraser" />
                 <span className="tool-label">{t('teacher.editor.eraser')}</span>
-              </ToggleButton>
-              <ToggleButton id="points" aria-label={t('teacher.editor.points.tool')}>
+              </ToggleGroupItem>
+              <ToggleGroupItem id="points" aria-label={t('teacher.editor.points.tool')}>
                 <Icon name="points" />
                 <span className="tool-label">{t('teacher.editor.points.tool')}</span>
-              </ToggleButton>
-            </ToggleButtonGroup>
+              </ToggleGroupItem>
+            </ToggleGroup>
             <Separator orientation="vertical" />
             {/* Az ecset beállításai egy lenyílóban, hogy az eszköztár egy sorban elférjen (döntésnapló, 2026-11-18). */}
-            <Popover>
-              <Button variant="ghost" isDisabled={readOnly} aria-label={t('teacher.editor.brushSettings')} className="brush-button">
+            <PopoverTrigger>
+              <Button variant="ghost" size="sm" isDisabled={readOnly} aria-label={t('teacher.editor.brushSettings')} className="brush-button">
                 <span
                   className="brush-preview"
                   style={{ '--t': (size - config.editor.brushMin) / (config.editor.brushMax - config.editor.brushMin) } as CSSProperties}
@@ -589,64 +607,57 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
                 <span className="tool-label">{t('teacher.editor.brushSettingsShort')}</span>
                 <Icon name="chevron-down" size="sm" />
               </Button>
-              <Popover.Content placement="bottom">
-                <Popover.Dialog className="brush-popover">
-                  <Popover.Heading className="sr-only">{t('teacher.editor.brushSettings')}</Popover.Heading>
-                  <Slider
-                    value={size}
-                    minValue={config.editor.brushMin}
-                    maxValue={config.editor.brushMax}
-                    onChange={(v) => setSize(v as number)}
-                    className="volume-slider"
-                  >
+              <Popover placement="bottom" className="w-80">
+                <AriaDialog aria-label={t('teacher.editor.brushSettings')} className="brush-popover outline-none">
+                  <div className="volume-slider">
                     <div className="volume-head">
-                      <Label>{t('teacher.editor.sizeLabel')}</Label>
-                      <Slider.Output />
+                      <Label id="brush-size-label">{t('teacher.editor.sizeLabel')}</Label>
+                      <span aria-hidden="true">{size}</span>
                     </div>
                     <div className="slider-row">
                       <span className="size-dot size-dot-sm" aria-hidden="true" />
-                      <Slider.Track>
-                        <Slider.Fill />
-                        <Slider.Thumb />
-                      </Slider.Track>
+                      <Slider
+                        aria-labelledby="brush-size-label"
+                        value={size}
+                        minValue={config.editor.brushMin}
+                        maxValue={config.editor.brushMax}
+                        onChange={(v) => setSize(v as number)}
+                      />
                       <span className="size-dot size-dot-lg" aria-hidden="true" />
                     </div>
-                  </Slider>
+                  </div>
                   {/* Él lágysága: a kijelölt hangmezőé; a rajzon a kitöltés a széltől befelé ennyi sávban erősödik. */}
-                  <Slider
-                    value={Math.round((selectedField?.softness ?? config.editor.softnessDefault) * 100)}
-                    minValue={0}
-                    maxValue={100}
-                    step={5}
-                    onChange={(v) => selectedField && changeField(selectedField.id, { softness: (v as number) / 100 })}
-                    formatOptions={{ style: 'unit', unit: 'percent' }}
-                    aria-describedby="softness-help"
-                    className="volume-slider"
-                    isDisabled={!selectedField}
-                  >
+                  <div className="volume-slider">
                     <div className="volume-head">
-                      <Label>{t('teacher.editor.fields.softness')}</Label>
-                      <Slider.Output />
+                      <Label id="softness-label">{t('teacher.editor.fields.softness')}</Label>
+                      <span aria-hidden="true">{Math.round((selectedField?.softness ?? config.editor.softnessDefault) * 100)}%</span>
                     </div>
                     <div className="slider-row">
                       <span className="soft-dot soft-dot-hard" aria-hidden="true" />
-                      <Slider.Track>
-                        <Slider.Fill />
-                        <Slider.Thumb />
-                      </Slider.Track>
+                      <Slider
+                        aria-labelledby="softness-label"
+                        aria-describedby="softness-help"
+                        value={Math.round((selectedField?.softness ?? config.editor.softnessDefault) * 100)}
+                        minValue={0}
+                        maxValue={100}
+                        step={5}
+                        onChange={(v) => selectedField && changeField(selectedField.id, { softness: (v as number) / 100 })}
+                        formatOptions={{ style: 'unit', unit: 'percent' }}
+                        isDisabled={!selectedField}
+                      />
                       <span className="soft-dot soft-dot-soft" aria-hidden="true" />
                     </div>
-                  </Slider>
+                  </div>
                   <p id="softness-help" className="panel-help">
                     {selectedField ? t('teacher.editor.fields.softnessHelp') : t('teacher.editor.fields.softnessDisabled')}
                   </p>
-                </Popover.Dialog>
-              </Popover.Content>
-            </Popover>
+                </AriaDialog>
+              </Popover>
+            </PopoverTrigger>
             <Separator orientation="vertical" />
             <div className="toolbar-group">
               <Button
-                isIconOnly
+                size="icon-sm"
                 variant="ghost"
                 aria-label={t('teacher.editor.zoom.out')}
                 isDisabled={view.zoom <= config.editor.zoomMin}
@@ -664,7 +675,7 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
                 {Math.round(view.zoom * 100)}%
               </Button>
               <Button
-                isIconOnly
+                size="icon-sm"
                 variant="ghost"
                 aria-label={t('teacher.editor.zoom.in')}
                 isDisabled={view.zoom >= config.editor.zoomMax}
@@ -675,10 +686,10 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
             </div>
             <Separator orientation="vertical" />
             <div className="toolbar-group">
-              <Button isIconOnly variant="ghost" aria-label={t('teacher.editor.undo')} isDisabled={!history.done.length} onPress={undo}>
+              <Button size="icon-sm" variant="ghost" aria-label={t('teacher.editor.undo')} isDisabled={!history.done.length} onPress={undo}>
                 <Icon name="undo" />
               </Button>
-              <Button isIconOnly variant="ghost" aria-label={t('teacher.editor.redo')} isDisabled={!history.undone.length} onPress={redo}>
+              <Button size="icon-sm" variant="ghost" aria-label={t('teacher.editor.redo')} isDisabled={!history.undone.length} onPress={redo}>
                 <Icon name="redo" />
               </Button>
             </div>
@@ -718,26 +729,17 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
 
         <aside className="editor-panel" aria-label={t('teacher.editor.panelLabel')}>
           <Tabs selectedKey={tab} onSelectionChange={(key) => setTab(key as typeof tab)}>
-            {/* Rögzített burkoló: a fülsor görgetéskor is fent marad, a HeroUI-elem kinézete érintetlen. */}
+            {/* Rögzített burkoló: a fülsor görgetéskor is fent marad. */}
             <div className="panel-tabs-sticky">
-              <Tabs.ListContainer>
-                <Tabs.List aria-label={t('teacher.editor.tabsLabel')}>
-                  <Tabs.Tab id="project">
-                    {t('teacher.editor.tabs.project')}
-                    <Tabs.Indicator />
-                  </Tabs.Tab>
-                  <Tabs.Tab id="sounds" className={guideClass('tab-sounds')}>
-                    {t('teacher.editor.tabs.sounds')}
-                    <Tabs.Indicator />
-                  </Tabs.Tab>
-                  <Tabs.Tab id="share">
-                    {t('teacher.editor.tabs.share')}
-                    <Tabs.Indicator />
-                  </Tabs.Tab>
-                </Tabs.List>
-              </Tabs.ListContainer>
+              <TabsList aria-label={t('teacher.editor.tabsLabel')} className="w-full">
+                <TabsTrigger id="project">{t('teacher.editor.tabs.project')}</TabsTrigger>
+                <TabsTrigger id="sounds" className={guideClass('tab-sounds')}>
+                  {t('teacher.editor.tabs.sounds')}
+                </TabsTrigger>
+                <TabsTrigger id="share">{t('teacher.editor.tabs.share')}</TabsTrigger>
+              </TabsList>
             </div>
-            <Tabs.Panel id="project">
+            <TabsContent id="project">
               <ProjectPanel
                 readOnly={readOnly}
                 project={project}
@@ -747,8 +749,8 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
                 onReplaceImage={onReplaceImage}
                 onDelete={() => setConfirmProjectDelete(true)}
               />
-            </Tabs.Panel>
-            <Tabs.Panel id="sounds">
+            </TabsContent>
+            <TabsContent id="sounds">
               <SoundsPanel
                 readOnly={readOnly}
                 project={project}
@@ -768,8 +770,8 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
                 }}
                 onDeleteField={setConfirmDelete}
               />
-            </Tabs.Panel>
-            <Tabs.Panel id="share">
+            </TabsContent>
+            <TabsContent id="share">
               <SharePanel
                 readOnly={readOnly}
                 project={project}
@@ -777,7 +779,7 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
                 onGoToMissing={goToMissing}
                 error={shareError}
               />
-            </Tabs.Panel>
+            </TabsContent>
           </Tabs>
         </aside>
       </div>
@@ -792,55 +794,35 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
         onPick={onPickSound}
       />
 
-      <Modal>
-        <Modal.Backdrop isOpen={confirmDelete !== null} onOpenChange={(open) => !open && setConfirmDelete(null)}>
-          <Modal.Container size="sm">
-            <Modal.Dialog role="alertdialog">
-              <Modal.Header>
-                <div className="modal-heading">
-                  <Modal.Heading>{t('teacher.editor.fields.deleteConfirmTitle')}</Modal.Heading>
-                  <p>
-                    {t('teacher.editor.fields.deleteConfirmText', {
-                      name: confirmDelete?.name.trim() || t('teacher.editor.fields.untitled'),
-                    })}
-                  </p>
-                </div>
-              </Modal.Header>
-              <Modal.Footer>
-                <Button variant="outline" slot="close">
-                  {t('teacher.editor.fields.cancel')}
-                </Button>
-                <Button variant="danger" onPress={() => confirmDelete && void removeField(confirmDelete)}>
-                  {t('teacher.editor.fields.deleteConfirm')}
-                </Button>
-              </Modal.Footer>
-            </Modal.Dialog>
-          </Modal.Container>
-        </Modal.Backdrop>
-      </Modal>
+      <AlertDialog isOpen={confirmDelete !== null} onOpenChange={(open) => !open && setConfirmDelete(null)} size="sm">
+        <AlertDialogHeader>
+          <AlertDialogTitle>{t('teacher.editor.fields.deleteConfirmTitle')}</AlertDialogTitle>
+          <AlertDialogDescription>
+            {t('teacher.editor.fields.deleteConfirmText', {
+              name: confirmDelete?.name.trim() || t('teacher.editor.fields.untitled'),
+            })}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>{t('teacher.editor.fields.cancel')}</AlertDialogCancel>
+          <AlertDialogAction variant="destructive" onPress={() => confirmDelete && void removeField(confirmDelete)}>
+            {t('teacher.editor.fields.deleteConfirm')}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialog>
 
-      <Modal>
-        <Modal.Backdrop isOpen={confirmProjectDelete} onOpenChange={setConfirmProjectDelete}>
-          <Modal.Container size="sm">
-            <Modal.Dialog role="alertdialog">
-              <Modal.Header>
-                <div className="modal-heading">
-                  <Modal.Heading>{t('teacher.editor.project.deleteConfirmTitle')}</Modal.Heading>
-                  <p>{t('teacher.editor.project.deleteConfirmText', { title: project.title })}</p>
-                </div>
-              </Modal.Header>
-              <Modal.Footer>
-                <Button variant="outline" slot="close">
-                  {t('teacher.editor.project.cancel')}
-                </Button>
-                <Button variant="danger" onPress={() => void removeProject()}>
-                  {t('teacher.editor.project.deleteConfirm')}
-                </Button>
-              </Modal.Footer>
-            </Modal.Dialog>
-          </Modal.Container>
-        </Modal.Backdrop>
-      </Modal>
+      <AlertDialog isOpen={confirmProjectDelete} onOpenChange={setConfirmProjectDelete} size="sm">
+        <AlertDialogHeader>
+          <AlertDialogTitle>{t('teacher.editor.project.deleteConfirmTitle')}</AlertDialogTitle>
+          <AlertDialogDescription>{t('teacher.editor.project.deleteConfirmText', { title: project.title })}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>{t('teacher.editor.project.cancel')}</AlertDialogCancel>
+          <AlertDialogAction variant="destructive" onPress={() => void removeProject()}>
+            {t('teacher.editor.project.deleteConfirm')}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialog>
     </div>
   );
 }

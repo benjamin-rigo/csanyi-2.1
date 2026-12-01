@@ -1,5 +1,13 @@
-import { useEffect, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react';
-import { Button, Chip, Description, Input, Label, ListBox, Slider, TextArea, TextField } from '@heroui/react';
+import { useEffect, useId, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { ListBox, ListBoxItem } from 'react-aria-components';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Slider } from '@/components/ui/slider';
+import { TextAreaField } from '@/components/AuthFields';
+
 import type { EditorField, EditorLayer, EditorProject, EditorSound } from '../../lib/editor';
 import type { Guide } from '../../lib/onboarding';
 import { t } from '../../lib/i18n';
@@ -7,6 +15,10 @@ import { Icon } from '../Icon';
 import { fieldColorVar } from './DrawingCanvas';
 import { SoundCard } from './SoundCard';
 import { VoiceRecorder } from './VoiceRecorder';
+
+/** Lefúrós listasor: az egész sor egy művelet (a hangmező vagy a háttérhang részletei). */
+const rowClass =
+  'flex cursor-pointer items-center gap-3 rounded-md px-3 py-3 outline-none hover:bg-foreground/6 data-focus-visible:ring-4 data-focus-visible:ring-ring';
 
 export type Selection = { kind: 'background' } | { kind: 'field'; id: string } | null;
 
@@ -23,26 +35,22 @@ function VolumeSlider({
   help?: string;
   label?: ReactNode;
 }) {
+  const percent = Math.round(value * 100);
   return (
-    <div className="panel-field">
+    <div className="panel-field volume-slider">
+      <div className="volume-head">
+        <Label id={`${id}-label`}>{label}</Label>
+        <span aria-hidden="true">{percent}%</span>
+      </div>
       <Slider
         id={id}
-        value={Math.round(value * 100)}
+        aria-labelledby={`${id}-label`}
+        value={percent}
         minValue={0}
         maxValue={100}
         onChange={(v) => onChange((v as number) / 100)}
         formatOptions={{ style: 'unit', unit: 'percent' }}
-        className="volume-slider"
-      >
-        <div className="volume-head">
-          <Label>{label}</Label>
-          <Slider.Output />
-        </div>
-        <Slider.Track>
-          <Slider.Fill />
-          <Slider.Thumb />
-        </Slider.Track>
-      </Slider>
+      />
       {help && <p className="panel-help">{help}</p>}
     </div>
   );
@@ -60,7 +68,7 @@ function AddTile({
   className?: string;
 }) {
   return (
-    <Button variant="tertiary" fullWidth onPress={onPress} isDisabled={isDisabled} className={className}>
+    <Button size="sm" variant="outline" onPress={onPress} isDisabled={isDisabled} className={`w-full ${className ?? ''}`}>
       <Icon name="plus" />
       {label}
     </Button>
@@ -109,9 +117,8 @@ function LayerList({
                       {t('teacher.editor.sound.replace')}
                     </Button>
                     <Button
-                      size="sm"
+                      size="icon-sm"
                       variant="ghost"
-                      isIconOnly
                       aria-label={t('teacher.editor.layers.removeLabel', { title: l.sound.title })}
                       onPress={() => onRemove(i)}
                     >
@@ -188,6 +195,7 @@ export function SoundsPanel({
   const guideClass = (g: Guide) => (guide?.guide === g ? 'guide-target' : undefined);
 
   const detailHeading = useRef<HTMLElement>(null);
+  const nameId = useId();
   const lastRow = useRef<string | null>(null);
   const selectionKey = selection ? (selection.kind === 'field' ? selection.id : 'background') : null;
 
@@ -256,7 +264,7 @@ export function SoundsPanel({
         {back(
           <Button
             size="sm"
-            variant="danger-soft"
+            variant="destructive"
             isDisabled={readOnly}
             aria-label={t('teacher.editor.fields.deleteFieldLabel', { name: field.name || t('teacher.editor.fields.untitled') })}
             onPress={() => onDeleteField(field)}
@@ -270,18 +278,24 @@ export function SoundsPanel({
           {t('teacher.editor.fields.detailTitle')}
         </h2>
         <fieldset disabled={readOnly} className="plain-fieldset panel-fieldset">
-          <TextField value={field.name} onChange={(name) => onFieldChange(field.id, { name })} className="title-field">
-            <Label className="sr-only">{t('teacher.editor.fields.nameLabel')}</Label>
+          <Field className="title-field">
+            <FieldLabel htmlFor={nameId} className="sr-only">
+              {t('teacher.editor.fields.nameLabel')}
+            </FieldLabel>
             <div className="title-field-row">
               <span className="field-swatch" style={{ '--c': fieldColorVar(index) } as CSSProperties} aria-hidden="true" />
               <Input
+                id={nameId}
                 ref={detailHeading as RefObject<HTMLInputElement>}
+                value={field.name}
+                onChange={(e) => onFieldChange(field.id, { name: e.target.value })}
                 placeholder={t('teacher.editor.fields.untitled')}
+                aria-describedby={`${nameId}-desc`}
                 className={`title-input ${guideClass('name') ?? ''}`}
               />
             </div>
-            <Description>{t('teacher.editor.fields.nameHelp')}</Description>
-          </TextField>
+            <FieldDescription id={`${nameId}-desc`}>{t('teacher.editor.fields.nameHelp')}</FieldDescription>
+          </Field>
           {field.polygons.length === 0 && <p className="panel-hint">{t('teacher.editor.fields.shapeHint')}</p>}
           <LayerList
             id="field"
@@ -293,11 +307,13 @@ export function SoundsPanel({
             onVolume={(i, v) => onLayerVolume(field.id, i, v)}
             onRemove={(i) => onRemoveLayer(field.id, i)}
           />
-          <TextField value={field.description} onChange={(description) => onFieldChange(field.id, { description })} fullWidth>
-            <Label>{t('teacher.editor.fields.description')}</Label>
-            <TextArea rows={3} className={guideClass('description')} />
-            <Description>{t('teacher.editor.fields.descriptionHelp')}</Description>
-          </TextField>
+          <TextAreaField
+            label={t('teacher.editor.fields.description')}
+            value={field.description}
+            onChange={(description) => onFieldChange(field.id, { description })}
+            description={t('teacher.editor.fields.descriptionHelp')}
+            className={guideClass('description')}
+          />
           <VoiceRecorder
             key={field.id}
             sound={field.descriptionSound}
@@ -318,7 +334,7 @@ export function SoundsPanel({
         </div>
         {bgs.length ? (
           <ListBox aria-labelledby="bg-title" selectionMode="none" onAction={() => onSelect({ kind: 'background' })} className="panel-list">
-            <ListBox.Item id="background" textValue={titles(bgs)}>
+            <ListBoxItem id="background" textValue={titles(bgs)} className={rowClass}>
               <span className="panel-row-icon" aria-hidden="true">
                 <Icon name="music" />
               </span>
@@ -331,7 +347,7 @@ export function SoundsPanel({
                 </span>
               </span>
               <Icon name="chevron" />
-            </ListBox.Item>
+            </ListBoxItem>
           </ListBox>
         ) : (
           <>
@@ -364,11 +380,11 @@ export function SoundsPanel({
             className="panel-list"
           >
             {project.fields.map((f, i) => (
-              <ListBox.Item
+              <ListBoxItem
                 key={f.id}
                 id={f.id}
                 textValue={fieldName(f)}
-                className={guide?.guide === 'row' && guide.field === f.id ? 'guide-target' : undefined}
+                className={`${rowClass}${guide?.guide === 'row' && guide.field === f.id ? ' guide-target' : ''}`}
               >
                 <span className="field-swatch" style={{ '--c': fieldColorVar(i) } as CSSProperties} aria-hidden="true" />
                 {/* A hiányt jelző címkék a név alatt: a név így a teljes szélességet kapja, és nem csúszik rájuk. */}
@@ -378,20 +394,20 @@ export function SoundsPanel({
                   {(!f.sounds.length || f.polygons.length === 0) && (
                     <span className="panel-row-chips">
                       {!f.sounds.length && (
-                        <Chip size="sm" color="warning" variant="soft">
+                        <Badge variant="secondary">
                           {t('teacher.editor.fields.noSound')}
-                        </Chip>
+                        </Badge>
                       )}
                       {f.polygons.length === 0 && (
-                        <Chip size="sm" color="warning" variant="soft">
+                        <Badge variant="secondary">
                           {t('teacher.editor.fields.noShape')}
-                        </Chip>
+                        </Badge>
                       )}
                     </span>
                   )}
                 </span>
                 <Icon name="chevron" />
-              </ListBox.Item>
+              </ListBoxItem>
             ))}
           </ListBox>
         )}

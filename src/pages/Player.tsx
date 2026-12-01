@@ -1,14 +1,15 @@
 import type React from 'react';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { Button, Description, Label, Modal, Switch } from '@heroui/react';
+import { Button, LinkButton } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
+import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useSharedProject, type Config, type Gallery, type Point, type Project, type SoundField } from '../lib/data';
 import { t } from '../lib/i18n';
 import { detectPlatform } from '../lib/device';
 import { layerVoices, preload, SceneAudio } from '../lib/audio';
 import { distanceToEdge, edgeGain, inShape, shapePath } from '../lib/geometry';
 import { Icon } from '../components/Icon';
-import { ButtonLink } from '../components/SiteHeader';
 import { LAST_TOPIC_KEY, topicsOf } from './Home';
 
 const DESCRIPTIONS_KEY = 'szinhang.descriptions';
@@ -42,9 +43,9 @@ export function Player({ gallery, config }: { gallery: Gallery; config: Config }
     return (
       <main className="player player-missing">
         <h1>{topic ? t('player.emptyTopic') : t('player.notFound')}</h1>
-        <ButtonLink href="/" variant="secondary">
+        <LinkButton href="/" variant="outline">
           {t('player.backToTopics')}
-        </ButtonLink>
+        </LinkButton>
       </main>
     );
   }
@@ -124,7 +125,6 @@ function PlayerScene({
   const activeRef = useRef<SoundField | null>(null);
   const [finger, setFinger] = useState<Point | null>(null);
   const [live, setLive] = useState('');
-  const [reminder, setReminder] = useState('');
   const spoken = useRef(new Set<string>());
   const describeTimer = useRef(0);
   const [showHow] = useState(() => index === 0 || !sessionStorage.getItem(HOW_SHOWN_KEY));
@@ -195,7 +195,6 @@ function PlayerScene({
       setActive(field);
       window.clearTimeout(describeTimer.current);
       if (!field) return;
-      setReminder('');
       if (descriptionsRef.current && !spoken.current.has(field.id)) {
         describeTimer.current = window.setTimeout(() => describe(field, input, false), v.descriptionDelayMs);
       }
@@ -260,7 +259,6 @@ function PlayerScene({
       timer = window.setTimeout(() => {
         if (spoken.current.size || activeRef.current) return;
         count += 1;
-        setReminder(t('player.reminder'));
         announce(t('player.reminder'));
         if (count < v.reminderMax) schedule();
       }, v.reminderDelayMs);
@@ -324,7 +322,8 @@ function PlayerScene({
 
   // Érintés: simogatás; dupla koppintás: újrahallgatás. (Felolvasóval az érintés nem jut ide.)
   useEffect(() => {
-    const frame = frameRef.current;
+    // A színpadon figyel, nem a képen: a kép körüli sáv is a kép része.
+    const frame = stageRef.current;
     if (!frame || phase !== 'explore') return;
     let lastTap = 0;
     const onStart = (e: TouchEvent) => {
@@ -360,26 +359,24 @@ function PlayerScene({
   const fingerR = Math.min(imgW, imgH) * 0.03;
 
   return (
-    <div className="player">
+    <div className="player dark" style={{ '--ratio': `${imgW} / ${imgH}` } as React.CSSProperties}>
       <header className="player-top">
-        <Button variant="secondary" size="lg" onPress={onBack}>
+        <Button variant="outline" onPress={onBack}>
           <Icon name="back" />
           {t('player.back')}
         </Button>
         <p className="player-where">
           <span>{topicLabel}</span> <span className="player-pos">{position}</span>
         </p>
-        <Switch isSelected={descriptions} onChange={toggleDescriptions} className="player-switch">
-          <Switch.Content>
-            <Switch.Control>
-              <Switch.Thumb />
-            </Switch.Control>
-            <Label>{t('player.descriptions')}</Label>
-          </Switch.Content>
-        </Switch>
+        <div className="flex items-center gap-3">
+          <Switch isSelected={descriptions} onChange={toggleDescriptions} aria-labelledby="player-desc-label" />
+          <span id="player-desc-label" className="cursor-pointer text-lg font-semibold max-sm:sr-only" onClick={() => toggleDescriptions(!descriptions)}>
+            {t('player.descriptions')}
+          </span>
+        </div>
       </header>
 
-      <div className="player-info">
+      <div className="sr-only">
         <h1>{project.title}</h1>
         {project.author && <p>{t('player.by', { author: project.author })}</p>}
       </div>
@@ -391,19 +388,15 @@ function PlayerScene({
         tabIndex={-1}
         aria-label={t('player.stageLabel', { title: project.title })}
         onKeyDown={onKeyDown}
+        onPointerMove={(e) => {
+          if (e.pointerType !== 'mouse' || phase !== 'explore') return;
+          const p = toImage(e.clientX, e.clientY);
+          if (p) touchAt(p[0], p[1], 'pointer');
+        }}
+        onPointerLeave={(e) => e.pointerType === 'mouse' && release()}
+        onClick={() => phase === 'explore' && replay('pointer')}
       >
-        <div
-          ref={frameRef}
-          className="player-frame"
-          style={{ '--ratio': `${imgW} / ${imgH}` } as React.CSSProperties}
-          onPointerMove={(e) => {
-            if (e.pointerType !== 'mouse' || phase !== 'explore') return;
-            const p = toImage(e.clientX, e.clientY);
-            if (p) touchAt(p[0], p[1], 'pointer');
-          }}
-          onPointerLeave={(e) => e.pointerType === 'mouse' && release()}
-          onClick={() => phase === 'explore' && replay('pointer')}
-        >
+        <div ref={frameRef} className="player-frame">
           {project.image.src && <img src={project.image.src} alt="" draggable={false} />}
           <svg viewBox={`0 0 ${imgW} ${imgH}`} aria-hidden="true" focusable="false">
             {project.fields.map((f) => (
@@ -419,27 +412,14 @@ function PlayerScene({
         </div>
       </div>
 
-      {/* Fix helyű felirat a kép alatt: a kép nem ugrál, amikor megjelenik. */}
-      <div className="player-caption" aria-hidden="true">
-        {active ? (
-          <>
-            <strong>{active.name}</strong>
-            {descriptions && <span className="player-caption-text">{active.description}</span>}
-            <span className="player-caption-hint">{t('player.replayHint')}</span>
-          </>
-        ) : (
-          <span className="player-caption-text">{reminder || t('player.hint')}</span>
-        )}
-      </div>
-
       <nav className="player-dock" aria-label={topicLabel}>
-        <Button variant="secondary" size="lg" isDisabled={!onPrev} onPress={onPrev}>
+        <Button variant="outline" isDisabled={!onPrev} onPress={onPrev}>
           {t('player.prev')}
         </Button>
-        <Button variant="secondary" size="lg" onPress={info}>
+        <Button variant="outline" onPress={info}>
           {t('player.info')}
         </Button>
-        <Button size="lg" isDisabled={!onNext} onPress={next}>
+        <Button isDisabled={!onNext} onPress={next}>
           {t('player.next')}
         </Button>
       </nav>
@@ -449,70 +429,71 @@ function PlayerScene({
       </p>
 
       {/* Kép infó: felolvasóval ezt hallja, felolvasó nélkül ezt látja; innen indul a felfedezés. */}
-      <Modal>
-        <Modal.Backdrop isOpen={phase !== 'explore'} onOpenChange={(open) => !open && onBack()}>
-          <Modal.Container size="lg">
-            <Modal.Dialog aria-labelledby={headingId} aria-describedby={bodyId} className="player-dialog">
-              {phase === 'end' ? (
-                <>
-                  <Modal.Header>
-                    <Modal.Heading id={headingId} className="player-dialog-title">
-                      {t('player.endTitle')}
-                    </Modal.Heading>
-                  </Modal.Header>
-                  <Modal.Body>
-                    <p id={bodyId}>{t('player.endText', { topic: topicLabel })}</p>
-                  </Modal.Body>
-                  <Modal.Footer>
-                    <Button variant="outline" onPress={onBack}>
-                      {t('player.backToTopics')}
-                    </Button>
-                    <Button onPress={onRestart} autoFocus>
-                      {t('player.restart')}
-                    </Button>
-                  </Modal.Footer>
-                </>
-              ) : (
-                <>
-                  <Modal.Header>
-                    <p className="player-dialog-where">
-                      {topicLabel} · {t('player.positionLong', { n: index + 1, total })}
-                    </p>
-                    <Modal.Heading id={headingId} className="player-dialog-title">
-                      {project.title}
-                    </Modal.Heading>
-                  </Modal.Header>
-                  <Modal.Body>
-                    <div id={bodyId} className="player-dialog-body">
-                      {project.author && <p className="player-dialog-author">{t('player.by', { author: project.author })}</p>}
-                      {project.shortDescription && <p>{project.shortDescription}</p>}
-                      <p>{soundsText}</p>
-                      {showHow && <p className="player-dialog-how">{t(`player.howTo.${platform}`)}</p>}
-                    </div>
-                    <Switch isSelected={descriptions} onChange={toggleDescriptions} className="player-dialog-switch">
-                      <Switch.Content>
-                        <Switch.Control>
-                          <Switch.Thumb />
-                        </Switch.Control>
-                        <Label>{t('player.descriptions')}</Label>
-                      </Switch.Content>
-                      <Description>{t('player.descriptionsHelp')}</Description>
-                    </Switch>
-                  </Modal.Body>
-                  <Modal.Footer>
-                    <Button variant="outline" onPress={onBack}>
-                      {t('player.backToTopics')}
-                    </Button>
-                    <Button onPress={start} autoFocus>
-                      {t('player.start')}
-                    </Button>
-                  </Modal.Footer>
-                </>
-              )}
-            </Modal.Dialog>
-          </Modal.Container>
-        </Modal.Backdrop>
-      </Modal>
+      <Dialog
+        isOpen={phase !== 'explore'}
+        onOpenChange={(open) => !open && onBack()}
+        showCloseButton={false}
+        className="sm:max-w-xl"
+        aria-labelledby={headingId}
+        aria-describedby={bodyId}
+      >
+        {phase === 'end' ? (
+          <>
+            <DialogHeader>
+              <DialogTitle id={headingId}>
+                {t('player.endTitle')}
+              </DialogTitle>
+              <DialogDescription id={bodyId}>
+                {t('player.endText', { topic: topicLabel })}
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button variant="outline" onPress={onBack}>
+                {t('player.backToTopics')}
+              </Button>
+              <Button onPress={onRestart} autoFocus>
+                {t('player.restart')}
+              </Button>
+            </DialogFooter>
+          </>
+        ) : (
+          <>
+            <DialogHeader>
+              <p className="text-base font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                {topicLabel} · {t('player.positionLong', { n: index + 1, total })}
+              </p>
+              <DialogTitle id={headingId}>
+                {project.title}
+              </DialogTitle>
+            </DialogHeader>
+            <div id={bodyId} className="flex flex-col gap-3 text-lg">
+              {project.author && <p className="text-muted-foreground">{t('player.by', { author: project.author })}</p>}
+              {project.shortDescription && <p>{project.shortDescription}</p>}
+              <p>{soundsText}</p>
+              {showHow && <p className="rounded-md bg-secondary p-4">{t(`player.howTo.${platform}`)}</p>}
+            </div>
+            <div className="flex items-start gap-3">
+              <Switch isSelected={descriptions} onChange={toggleDescriptions} aria-labelledby="dialog-desc-label" aria-describedby="dialog-desc-help" />
+              <div className="flex flex-col gap-1">
+                <span id="dialog-desc-label" className="cursor-pointer text-lg font-semibold" onClick={() => toggleDescriptions(!descriptions)}>
+                  {t('player.descriptions')}
+                </span>
+                <span id="dialog-desc-help" className="text-base text-muted-foreground">
+                  {t('player.descriptionsHelp')}
+                </span>
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onPress={onBack}>
+                {t('player.backToTopics')}
+              </Button>
+              <Button size="lg" onPress={start} autoFocus>
+                {t('player.start')}
+              </Button>
+            </DialogFooter>
+          </>
+        )}
+      </Dialog>
     </div>
   );
 }

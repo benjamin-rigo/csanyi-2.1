@@ -1,6 +1,24 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Alert, Button, Card, Chip, Description, EmptyState, Label, Link, Modal, Tag, TagGroup, TextArea, TextField } from '@heroui/react';
-import { Icon } from '../../components/Icon';
+import { Link as AriaLink } from 'react-aria-components';
+import { CircleAlert } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Empty, EmptyDescription } from '@/components/ui/empty';
+import { Alert, AlertTitle } from '@/components/ui/alert';
+import { Dialog, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { FieldLabel } from '@/components/ui/field';
+import { TextAreaField } from '../../components/AuthFields';
+import { EMPTY, H2, SECTION } from './adminStyles';
 import { Thumb } from '../../components/Thumb';
 import {
   approveGallery,
@@ -70,22 +88,31 @@ export function GalleryAdminPanel() {
   const review = list.filter((p) => p.visibility === 'review');
   const live = list.filter((p) => p.visibility === 'gallery');
   const removed = list.filter((p) => p.visibility === 'link');
+  const grid = 'grid gap-6 sm:grid-cols-2 xl:grid-cols-3';
+  const busyButton = (label: string) => (
+    <>
+      {pending && <Spinner data-icon="inline-start" />}
+      {label}
+    </>
+  );
 
   return (
     <>
-      <p className="admin-intro">{t('admin.subtitle')}</p>
+      <p className="max-w-3xl text-lg text-muted-foreground">{t('admin.subtitle')}</p>
       {projects.status === 'error' && <p role="alert">{t('admin.loadError')}</p>}
 
       {projects.status === 'ready' && (
         <>
-          <section className="admin-section" aria-labelledby="admin-review">
-            <h2 id="admin-review">{t('admin.reviewTitle', { count: review.length })}</h2>
+          <section className={SECTION} aria-labelledby="admin-review">
+            <h2 id="admin-review" className={H2}>
+              {t('admin.reviewTitle', { count: review.length })}
+            </h2>
             {review.length === 0 ? (
-              <EmptyState>
-                <p>{t('admin.reviewEmpty')}</p>
-              </EmptyState>
+              <Empty className={EMPTY}>
+                <EmptyDescription>{t('admin.reviewEmpty')}</EmptyDescription>
+              </Empty>
             ) : (
-              <ul className="project-grid">
+              <ul className={grid}>
                 {review.map((p) => (
                   <AdminTile key={p.id} project={p} title={title(p)} label={label}>
                     <Button
@@ -99,7 +126,7 @@ export function GalleryAdminPanel() {
                     >
                       {t('admin.approve')}
                     </Button>
-                    <Button variant="danger-soft" onPress={() => open('reject', p)}>
+                    <Button variant="destructive" onPress={() => open('reject', p)}>
                       {t('admin.reject')}
                     </Button>
                   </AdminTile>
@@ -108,20 +135,22 @@ export function GalleryAdminPanel() {
             )}
           </section>
 
-          <section className="admin-section" aria-labelledby="admin-live">
-            <h2 id="admin-live">{t('admin.liveTitle', { count: live.length })}</h2>
+          <section className={SECTION} aria-labelledby="admin-live">
+            <h2 id="admin-live" className={H2}>
+              {t('admin.liveTitle', { count: live.length })}
+            </h2>
             {live.length === 0 ? (
-              <EmptyState>
-                <p>{t('admin.liveEmpty')}</p>
-              </EmptyState>
+              <Empty className={EMPTY}>
+                <EmptyDescription>{t('admin.liveEmpty')}</EmptyDescription>
+              </Empty>
             ) : (
-              <ul className="project-grid">
+              <ul className={grid}>
                 {live.map((p) => (
                   <AdminTile key={p.id} project={p} title={title(p)} label={label}>
                     <Button variant="outline" onPress={() => open('categories', p)}>
                       {t('admin.categories')}
                     </Button>
-                    <Button variant="danger-soft" onPress={() => open('remove', p)}>
+                    <Button variant="destructive" onPress={() => open('remove', p)}>
                       {t('admin.remove')}
                     </Button>
                   </AdminTile>
@@ -131,10 +160,12 @@ export function GalleryAdminPanel() {
           </section>
 
           {removed.length > 0 && (
-            <section className="admin-section" aria-labelledby="admin-removed">
-              <h2 id="admin-removed">{t('admin.removedTitle', { count: removed.length })}</h2>
-              <p className="panel-help">{t('admin.removedHelp')}</p>
-              <ul className="project-grid">
+            <section className={SECTION} aria-labelledby="admin-removed">
+              <h2 id="admin-removed" className={H2}>
+                {t('admin.removedTitle', { count: removed.length })}
+              </h2>
+              <p className="max-w-3xl text-base text-muted-foreground">{t('admin.removedHelp')}</p>
+              <ul className={grid}>
                 {removed.map((p) => (
                   <AdminTile key={p.id} project={p} title={title(p)} label={label} note={p.moderationNote}>
                     <Button
@@ -150,22 +181,18 @@ export function GalleryAdminPanel() {
                       {t('admin.restore')}
                     </Button>
                     <Button
-                      variant="danger-soft"
+                      variant="destructive"
                       isDisabled={p.id === sampleId}
                       aria-label={t('admin.deleteLabel', { title: title(p) })}
                       onPress={() => open('delete', p)}
                     >
                       {t('admin.delete')}
                     </Button>
-                    {p.id === sampleId && <p className="panel-help">{t('admin.sampleLocked')}</p>}
+                    {p.id === sampleId && <p className="w-full text-base text-muted-foreground">{t('admin.sampleLocked')}</p>}
                   </AdminTile>
                 ))}
               </ul>
-              {error && !dialog && (
-                <p role="alert" className="field-error-text">
-                  {error}
-                </p>
-              )}
+              {error && !dialog && <ErrorAlert message={error} />}
             </section>
           )}
         </>
@@ -175,190 +202,130 @@ export function GalleryAdminPanel() {
         {status}
       </p>
 
-      <Modal>
-        <Modal.Backdrop isOpen={dialog !== null} onOpenChange={(o) => !o && setDialog(null)}>
-          <Modal.Container size="sm">
-            <Modal.Dialog role={dialog?.kind === 'categories' ? 'dialog' : 'alertdialog'}>
-              {dialog?.kind === 'remove' && (
-                <>
-                  <Modal.Header>
-                    <div className="modal-heading">
-                      <Modal.Heading>{t('admin.removeTitle', { title: title(dialog.project) })}</Modal.Heading>
-                      <p>{t('admin.removeText')}</p>
-                    </div>
-                  </Modal.Header>
-                  <Modal.Body>
-                    <TextField value={reason} onChange={setReason} fullWidth>
-                      <Label>{t('admin.reason')}</Label>
-                      <TextArea rows={3} />
-                      <Description>{t('admin.reasonHelp')}</Description>
-                    </TextField>
-                    {error && <ErrorAlert message={error} />}
-                  </Modal.Body>
-                  <Modal.Footer>
-                    <Button variant="outline" slot="close">
-                      {t('admin.cancel')}
-                    </Button>
-                    <Button
-                      variant="danger"
-                      isPending={pending}
-                      onPress={() =>
-                        void run(
-                          () => removeFromGallery(dialog.project.id, reason),
-                          t('admin.removed', { title: title(dialog.project) }),
-                          t('admin.actionError'),
-                        )
-                      }
-                    >
-                      {t('admin.removeConfirm')}
-                    </Button>
-                  </Modal.Footer>
-                </>
-              )}
-              {dialog?.kind === 'reject' && (
-                <>
-                  <Modal.Header>
-                    <div className="modal-heading">
-                      <Modal.Heading>{t('admin.rejectTitle', { title: title(dialog.project) })}</Modal.Heading>
-                      <p>{t('admin.rejectText')}</p>
-                    </div>
-                  </Modal.Header>
-                  <Modal.Body>
-                    <TextField value={reason} onChange={setReason} fullWidth>
-                      <Label>{t('admin.reason')}</Label>
-                      <TextArea rows={3} />
-                      <Description>{t('admin.reasonHelp')}</Description>
-                    </TextField>
-                    {error && <ErrorAlert message={error} />}
-                  </Modal.Body>
-                  <Modal.Footer>
-                    <Button variant="outline" slot="close">
-                      {t('admin.cancel')}
-                    </Button>
-                    <Button
-                      variant="danger"
-                      isPending={pending}
-                      onPress={() =>
-                        void run(
-                          () => rejectGallery(dialog.project.id, reason),
-                          t('admin.rejected', { title: title(dialog.project) }),
-                          t('admin.actionError'),
-                        )
-                      }
-                    >
-                      {t('admin.rejectConfirm')}
-                    </Button>
-                  </Modal.Footer>
-                </>
-              )}
-              {dialog?.kind === 'delete' && (
-                <>
-                  <Modal.Header>
-                    <div className="modal-heading">
-                      <Modal.Heading>{t('admin.deleteTitle', { title: title(dialog.project) })}</Modal.Heading>
-                      <p>{t('admin.deleteText')}</p>
-                    </div>
-                  </Modal.Header>
-                  <Modal.Body>
-                    <TextField
-                      value={reason}
-                      onChange={(v) => {
-                        setReason(v);
-                        setReasonMissing(false);
-                      }}
-                      isRequired
-                      isInvalid={reasonMissing}
-                      fullWidth
-                    >
-                      <Label>{t('admin.reason')}</Label>
-                      <TextArea rows={3} />
-                      <Description>{t('admin.deleteReasonHelp')}</Description>
-                    </TextField>
-                    {reasonMissing && (
-                      <p className="field-error-text" role="alert">
-                        {t('admin.deleteReasonMissing')}
-                      </p>
-                    )}
-                    {error && <ErrorAlert message={error} />}
-                  </Modal.Body>
-                  <Modal.Footer>
-                    <Button variant="outline" slot="close">
-                      {t('admin.cancel')}
-                    </Button>
-                    <Button
-                      variant="danger"
-                      isPending={pending}
-                      onPress={() => {
-                        if (!reason.trim()) return setReasonMissing(true);
-                        void run(
-                          () => deleteProjectAsAdmin(dialog.project.id, reason.trim()),
-                          t('admin.deleted', { title: title(dialog.project) }),
-                          t('admin.actionError'),
-                        );
-                      }}
-                    >
-                      {t('admin.deleteConfirm')}
-                    </Button>
-                  </Modal.Footer>
-                </>
-              )}
-              {dialog?.kind === 'categories' && (
-                <>
-                  <Modal.Header>
-                    <Modal.Heading>{t('admin.categoriesTitle', { title: title(dialog.project) })}</Modal.Heading>
-                  </Modal.Header>
-                  <Modal.Body>
-                    <TagGroup
-                      selectionMode="multiple"
-                      selectedKeys={new Set(picked)}
-                      onSelectionChange={(keys) => setPicked([...keys].map(String))}
-                    >
-                      <Label>{t('teacher.editor.project.themes')}</Label>
-                      <TagGroup.List>
-                        {categories.map((c) => (
-                          <Tag key={c.id} id={c.id} textValue={c.label}>
-                            {c.icon && <Icon name={c.icon} size="sm" />}
-                            {c.label}
-                          </Tag>
-                        ))}
-                      </TagGroup.List>
-                    </TagGroup>
-                    {error && <ErrorAlert message={error} />}
-                  </Modal.Body>
-                  <Modal.Footer>
-                    <Button variant="outline" slot="close">
-                      {t('admin.cancel')}
-                    </Button>
-                    <Button
-                      isPending={pending}
-                      onPress={() =>
-                        void run(
-                          () => setCategoriesAsAdmin(dialog.project.id, picked),
-                          t('admin.categoriesSaved', { title: title(dialog.project) }),
-                          t('admin.actionError'),
-                        )
-                      }
-                    >
-                      {t('admin.save')}
-                    </Button>
-                  </Modal.Footer>
-                </>
-              )}
-            </Modal.Dialog>
-          </Modal.Container>
-        </Modal.Backdrop>
-      </Modal>
+      {/* Megerősítés (levétel, visszaküldés, törlés): alertdialog; a kategóriák szerkesztése sima ablak. */}
+      <AlertDialog isOpen={dialog !== null && dialog.kind !== 'categories'} onOpenChange={(o) => !o && setDialog(null)}>
+        {(dialog?.kind === 'remove' || dialog?.kind === 'reject') && (
+          <>
+            <AlertDialogHeader>
+              <AlertDialogTitle>
+                {t(dialog.kind === 'remove' ? 'admin.removeTitle' : 'admin.rejectTitle', { title: title(dialog.project) })}
+              </AlertDialogTitle>
+              <AlertDialogDescription>{t(dialog.kind === 'remove' ? 'admin.removeText' : 'admin.rejectText')}</AlertDialogDescription>
+            </AlertDialogHeader>
+            <TextAreaField label={t('admin.reason')} value={reason} onChange={setReason} description={t('admin.reasonHelp')} />
+            {error && <ErrorAlert message={error} />}
+            <AlertDialogFooter>
+              <Button variant="outline" slot="close">
+                {t('admin.cancel')}
+              </Button>
+              <Button
+                variant="destructive"
+                isDisabled={pending}
+                onPress={() =>
+                  void run(
+                    () => (dialog.kind === 'remove' ? removeFromGallery : rejectGallery)(dialog.project.id, reason),
+                    t(dialog.kind === 'remove' ? 'admin.removed' : 'admin.rejected', { title: title(dialog.project) }),
+                    t('admin.actionError'),
+                  )
+                }
+              >
+                {busyButton(t(dialog.kind === 'remove' ? 'admin.removeConfirm' : 'admin.rejectConfirm'))}
+              </Button>
+            </AlertDialogFooter>
+          </>
+        )}
+        {dialog?.kind === 'delete' && (
+          <>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{t('admin.deleteTitle', { title: title(dialog.project) })}</AlertDialogTitle>
+              <AlertDialogDescription>{t('admin.deleteText')}</AlertDialogDescription>
+            </AlertDialogHeader>
+            <TextAreaField
+              label={t('admin.reason')}
+              value={reason}
+              onChange={(v) => {
+                setReason(v);
+                setReasonMissing(false);
+              }}
+              description={t('admin.deleteReasonHelp')}
+              error={reasonMissing ? t('admin.deleteReasonMissing') : undefined}
+            />
+            {error && <ErrorAlert message={error} />}
+            <AlertDialogFooter>
+              <Button variant="outline" slot="close">
+                {t('admin.cancel')}
+              </Button>
+              <Button
+                variant="destructive"
+                isDisabled={pending}
+                onPress={() => {
+                  if (!reason.trim()) return setReasonMissing(true);
+                  void run(
+                    () => deleteProjectAsAdmin(dialog.project.id, reason.trim()),
+                    t('admin.deleted', { title: title(dialog.project) }),
+                    t('admin.actionError'),
+                  );
+                }}
+              >
+                {busyButton(t('admin.deleteConfirm'))}
+              </Button>
+            </AlertDialogFooter>
+          </>
+        )}
+      </AlertDialog>
+      <Dialog isOpen={dialog?.kind === 'categories'} onOpenChange={(o) => !o && setDialog(null)}>
+        {dialog?.kind === 'categories' && (
+          <>
+            <DialogHeader>
+              <DialogTitle>{t('admin.categoriesTitle', { title: title(dialog.project) })}</DialogTitle>
+            </DialogHeader>
+            <div className="flex flex-col gap-3">
+              <FieldLabel id="admin-categories-label">{t('teacher.editor.project.themes')}</FieldLabel>
+              <ToggleGroup
+                aria-labelledby="admin-categories-label"
+                selectionMode="multiple"
+                selectedKeys={new Set(picked)}
+                onSelectionChange={(keys) => setPicked([...keys].map(String))}
+                variant="outline"
+                className="flex-wrap gap-2"
+              >
+                {categories.map((c) => (
+                  <ToggleGroupItem key={c.id} id={c.id}>
+                    {c.label}
+                  </ToggleGroupItem>
+                ))}
+              </ToggleGroup>
+            </div>
+            {error && <ErrorAlert message={error} />}
+            <DialogFooter>
+              <Button variant="outline" slot="close">
+                {t('admin.cancel')}
+              </Button>
+              <Button
+                isDisabled={pending}
+                onPress={() =>
+                  void run(
+                    () => setCategoriesAsAdmin(dialog.project.id, picked),
+                    t('admin.categoriesSaved', { title: title(dialog.project) }),
+                    t('admin.actionError'),
+                  )
+                }
+              >
+                {busyButton(t('admin.save'))}
+              </Button>
+            </DialogFooter>
+          </>
+        )}
+      </Dialog>
     </>
   );
 }
 
 export function ErrorAlert({ message }: { message: string }) {
   return (
-    <Alert status="danger" role="alert">
-      <Alert.Indicator />
-      <Alert.Content>
-        <Alert.Title>{message}</Alert.Title>
-      </Alert.Content>
+    <Alert variant="destructive" role="alert">
+      <CircleAlert aria-hidden="true" />
+      <AlertTitle>{message}</AlertTitle>
     </Alert>
   );
 }
@@ -378,34 +345,43 @@ function AdminTile({
 }) {
   return (
     <li>
-      <Card className="project-card">
-        <Thumb src={project.imagePath ? assetUrl(project.imagePath) : null} />
-        <Card.Header>
-          <Card.Title render={(props) => <h3 {...props} />}>
-            <Link href={`/kep/${project.id}`} target="_blank" rel="noreferrer">
-              {title}
-              <span className="sr-only"> {t('teacher.nav.newTab')}</span>
-            </Link>
-          </Card.Title>
-          <Card.Description>
+      <Card className="h-full">
+        <CardContent>
+          <Thumb src={project.imagePath ? assetUrl(project.imagePath) : null} />
+        </CardContent>
+        <CardHeader>
+          <CardTitle>
+            <h3>
+              <AriaLink
+                href={`/kep/${project.id}`}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-4 focus-visible:ring-ring/25"
+              >
+                {title}
+                <span className="sr-only"> {t('teacher.nav.newTab')}</span>
+              </AriaLink>
+            </h3>
+          </CardTitle>
+          <CardDescription>
             {project.ownerName || project.ownerEmail
               ? t('admin.owner', { name: project.ownerName || project.ownerEmail || '' })
               : t('admin.sample')}
             {' · '}
             {t('teacher.projects.fieldCount', { count: project.fieldCount })}
-          </Card.Description>
-          {moderationReason(note) && <p className="panel-help">{t('admin.reasonShown', { reason: moderationReason(note)! })}</p>}
-        </Card.Header>
+          </CardDescription>
+          {moderationReason(note) && <p className="text-base">{t('admin.reasonShown', { reason: moderationReason(note)! })}</p>}
+        </CardHeader>
         {project.categories.length > 0 && (
-          <div className="chips">
+          <CardContent className="flex flex-wrap gap-2">
             {project.categories.map((c) => (
-              <Chip key={c} size="sm">
+              <Badge key={c} variant="secondary">
                 {label(c)}
-              </Chip>
+              </Badge>
             ))}
-          </div>
+          </CardContent>
         )}
-        <Card.Footer className="admin-actions">{children}</Card.Footer>
+        <CardFooter className="mt-auto flex-wrap gap-2">{children}</CardFooter>
       </Card>
     </li>
   );

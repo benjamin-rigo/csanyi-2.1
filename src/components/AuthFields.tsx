@@ -1,34 +1,147 @@
-import { useState, type ReactNode } from 'react';
-import { Alert, Button, Description, FieldError, Input, InputGroup, Label, TextField } from '@heroui/react';
+import { useId, useState, type ReactNode } from 'react';
 import type { AuthError } from '@supabase/supabase-js';
-import { t } from '../lib/i18n';
-import { Icon } from './Icon';
+import { CircleAlert, Eye, EyeOff } from 'lucide-react';
+import { t } from '@/lib/i18n';
+import { Input } from '@/components/ui/input';
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/input-group';
+import { Textarea } from '@/components/ui/textarea';
+import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field';
+import { Alert, AlertTitle } from '@/components/ui/alert';
 
 type FieldProps = {
   value: string;
   onChange: (value: string) => void;
   error?: string;
-  description?: string;
+  description?: ReactNode;
   autoFocus?: boolean;
 };
 
+/** Leírás és hiba azonosítói a mezőhöz (aria-describedby). */
+function describedBy(id: string, description?: ReactNode, error?: string) {
+  return [description && `${id}-desc`, error && `${id}-error`].filter(Boolean).join(' ') || undefined;
+}
+
+/** Egysoros szövegmező címkével, leírással és hibával (shadcn Field). */
+export function TextInputField({
+  id: idProp,
+  label,
+  value,
+  onChange,
+  error,
+  description,
+  autoFocus,
+  autoComplete,
+  type = 'text',
+  placeholder,
+  maxLength,
+  isReadOnly,
+  labelAction,
+  endAdornment,
+}: FieldProps & {
+  id?: string;
+  label: string;
+  autoComplete?: string;
+  type?: string;
+  placeholder?: string;
+  maxLength?: number;
+  isReadOnly?: boolean;
+  labelAction?: ReactNode;
+  endAdornment?: ReactNode;
+}) {
+  const autoId = useId();
+  const id = idProp ?? autoId;
+  return (
+    <Field data-invalid={Boolean(error) || undefined}>
+      <div className="flex items-center justify-between gap-4">
+        <FieldLabel htmlFor={id}>{label}</FieldLabel>
+        {labelAction}
+      </div>
+      {endAdornment ? (
+        // A mezőbe tett gomb (pl. jelszó megjelenítése) a mező mellett ül, közös keretben: nem takarja a beírt szöveget.
+        <InputGroup>
+          <InputGroupInput
+            id={id}
+            type={type}
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            autoComplete={autoComplete}
+            placeholder={placeholder}
+            maxLength={maxLength}
+            readOnly={isReadOnly}
+            autoFocus={autoFocus}
+            aria-invalid={Boolean(error) || undefined}
+            aria-describedby={describedBy(id, description, error)}
+          />
+          <InputGroupAddon align="inline-end">{endAdornment}</InputGroupAddon>
+        </InputGroup>
+      ) : (
+        <Input
+          id={id}
+          type={type}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          autoComplete={autoComplete}
+          placeholder={placeholder}
+          maxLength={maxLength}
+          readOnly={isReadOnly}
+          autoFocus={autoFocus}
+          aria-invalid={Boolean(error) || undefined}
+          aria-describedby={describedBy(id, description, error)}
+        />
+      )}
+      {description && <FieldDescription id={`${id}-desc`}>{description}</FieldDescription>}
+      {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
+    </Field>
+  );
+}
+
+/** Többsoros szövegmező (shadcn Field + Textarea). */
+export function TextAreaField({
+  id: idProp,
+  label,
+  value,
+  onChange,
+  error,
+  description,
+  maxLength,
+  rows = 3,
+  className,
+}: FieldProps & { id?: string; label: string; maxLength?: number; rows?: number; className?: string }) {
+  const autoId = useId();
+  const id = idProp ?? autoId;
+  return (
+    <Field data-invalid={Boolean(error) || undefined}>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <Textarea
+        id={id}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        maxLength={maxLength}
+        rows={rows}
+        className={className}
+        aria-invalid={Boolean(error) || undefined}
+        aria-describedby={describedBy(id, description, error)}
+      />
+      {description && <FieldDescription id={`${id}-desc`}>{description}</FieldDescription>}
+      {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
+    </Field>
+  );
+}
+
 export function EmailField({ value, onChange, error, description, autoFocus, isReadOnly }: FieldProps & { isReadOnly?: boolean }) {
   return (
-    <TextField
-      name="email"
+    <TextInputField
+      label={t('auth.email')}
       type="email"
+      autoComplete="email"
+      placeholder={t('auth.emailPlaceholder')}
       value={value}
       onChange={onChange}
-      isInvalid={Boolean(error)}
-      isReadOnly={isReadOnly}
+      error={error}
+      description={description}
       autoFocus={autoFocus}
-      fullWidth
-    >
-      <Label>{t('auth.email')}</Label>
-      <Input autoComplete="email" placeholder={t('auth.emailPlaceholder')} />
-      {description && <Description>{description}</Description>}
-      <FieldError>{error}</FieldError>
-    </TextField>
+      isReadOnly={isReadOnly}
+    />
   );
 }
 
@@ -44,37 +157,27 @@ export function PasswordField({
 }: FieldProps & { label?: string; labelAction?: ReactNode; autoComplete: 'current-password' | 'new-password' }) {
   const [visible, setVisible] = useState(false);
   return (
-    <TextField
-      name="password"
+    <TextInputField
+      label={label}
       type={visible ? 'text' : 'password'}
+      autoComplete={autoComplete}
       value={value}
       onChange={onChange}
-      isInvalid={Boolean(error)}
+      error={error}
+      description={description}
       autoFocus={autoFocus}
-      fullWidth
-    >
-      <div className="auth-label-row">
-        <Label>{label}</Label>
-        {labelAction}
-      </div>
-      <InputGroup>
-        <InputGroup.Input autoComplete={autoComplete} />
-        <InputGroup.Suffix>
-          <Button
-            isIconOnly
-            size="sm"
-            variant="ghost"
-            aria-label={t('auth.showPassword')}
-            aria-pressed={visible}
-            onPress={() => setVisible((v) => !v)}
-          >
-            <Icon name={visible ? 'eye-off' : 'eye'} />
-          </Button>
-        </InputGroup.Suffix>
-      </InputGroup>
-      {description && <Description>{description}</Description>}
-      <FieldError>{error}</FieldError>
-    </TextField>
+      labelAction={labelAction}
+      endAdornment={
+        <InputGroupButton
+          size="icon-xs"
+          aria-label={t('auth.showPassword')}
+          aria-pressed={visible}
+          onPress={() => setVisible((v) => !v)}
+        >
+          {visible ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+        </InputGroupButton>
+      }
+    />
   );
 }
 
@@ -100,11 +203,9 @@ export function authErrorMessage(error: AuthError): string {
 /** Az űrlap egészére vonatkozó hiba (pl. hibás jelszó): a felolvasó azonnal bemondja. */
 export function FormError({ message }: { message: string }) {
   return (
-    <Alert status="danger" role="alert">
-      <Alert.Indicator />
-      <Alert.Content>
-        <Alert.Title>{message}</Alert.Title>
-      </Alert.Content>
+    <Alert variant="destructive" role="alert">
+      <CircleAlert aria-hidden="true" />
+      <AlertTitle>{message}</AlertTitle>
     </Alert>
   );
 }

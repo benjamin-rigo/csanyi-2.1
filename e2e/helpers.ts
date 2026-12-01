@@ -86,11 +86,26 @@ export async function expectSoundLayout(page: Page) {
       return r.width > 2 && r.height > 2 && getComputedStyle(el).visibility !== 'hidden' && !hidden(el);
     });
     const name = (el: HTMLElement) => (el.getAttribute('aria-label') || el.textContent || el.tagName).trim().slice(0, 30);
+    // A látható rész: a görgethető ősök levágják (egy görgethető sáv alján félig látszó gomb nem fedi a sáv alatti elemet).
+    const visible = (el: HTMLElement) => {
+      const v = el.getBoundingClientRect();
+      let { left, top, right, bottom } = v;
+      for (let x = el.parentElement; x; x = x.parentElement) {
+        const c = getComputedStyle(x);
+        if (c.overflowX === 'visible' && c.overflowY === 'visible') continue;
+        const r = x.getBoundingClientRect();
+        left = Math.max(left, r.left);
+        top = Math.max(top, r.top);
+        right = Math.min(right, r.right);
+        bottom = Math.min(bottom, r.bottom);
+      }
+      return { left, top, right, bottom };
+    };
     for (let i = 0; i < els.length; i++) {
       for (let j = i + 1; j < els.length; j++) {
         const a = els[i], b = els[j];
         if (a.contains(b) || b.contains(a)) continue;
-        const r = a.getBoundingClientRect(), q = b.getBoundingClientRect();
+        const r = visible(a), q = visible(b);
         const w = Math.min(r.right, q.right) - Math.max(r.left, q.left);
         const h = Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top);
         if (w > 4 && h > 4) out.push(`átfedés: "${name(a)}" és "${name(b)}"`);

@@ -4,9 +4,9 @@ import { expectNoAxeViolations } from './helpers';
 
 test('főoldal: tájékoztató és témák, akadálymentes, billentyűzettel egy témába lép', async ({ page, isMobile }) => {
   await page.goto('/');
-  const topics = page.locator('a.topic-card');
+  const topics = page.locator('a[data-topic]');
   await expect(topics.first()).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Hogyan működik?' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Így fedezel fel egy képet' })).toBeVisible();
   await expectNoAxeViolations(page);
   if (!isMobile) {
     await topics.first().focus();
@@ -17,7 +17,7 @@ test('főoldal: tájékoztató és témák, akadálymentes, billentyűzettel egy
 
 test('lapozó: kép infó, indítás, billentyűs felfedezés, Esc-cel vissza a témákhoz', async ({ page, isMobile }) => {
   await page.goto('/');
-  const first = page.locator('a.topic-card').first();
+  const first = page.locator('a[data-topic]').first();
   if (isMobile) await first.tap();
   else await first.click();
   await expect(page).toHaveURL(/\/tema\//);
@@ -27,12 +27,15 @@ test('lapozó: kép infó, indítás, billentyűs felfedezés, Esc-cel vissza a 
   if (isMobile) await start.tap();
   else await start.click();
   await expect(page.locator('.player-stage')).toBeFocused();
+  // A kép körüli sáv is a kép része: a színpad a teljes nézetet kitölti.
+  const stage = await page.locator('.player-stage').boundingBox();
+  expect(stage).toMatchObject({ x: 0, y: 0, ...page.viewportSize() });
   await expectNoAxeViolations(page);
   if (!isMobile) {
     await page.keyboard.press('Tab');
     await expect(page.locator('.player-field.is-active')).toHaveCount(1);
     await page.keyboard.press('Escape');
-    await expect(page.locator('a.topic-card').first()).toBeFocused();
+    await expect(page.locator('a[data-topic]').first()).toBeFocused();
   }
 });
 

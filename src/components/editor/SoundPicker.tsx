@@ -1,9 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Button, Description, FieldError, Form, Input, Label, Modal, Tabs, TextField } from '@heroui/react';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogClose, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Spinner } from '@/components/ui/spinner';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { DropZone, FileTrigger, type DropZoneProps, type FileDropItem } from 'react-aria-components';
 import { AUDIO_TYPES, uploadSound, type EditorSound } from '../../lib/editor';
 import { t } from '../../lib/i18n';
-import { FormError } from '../AuthFields';
+import { FormError, TextInputField } from '../AuthFields';
 import { Icon } from '../Icon';
 import { LibraryTab } from './LibraryTab';
 import { PlayButton, stopPreview } from './SoundCard';
@@ -95,107 +98,82 @@ export function SoundPicker({
   }
 
   return (
-    <Modal>
-      <Modal.Backdrop isOpen={isOpen} onOpenChange={close}>
-        <Modal.Container size="lg">
-          <Modal.Dialog className="sound-picker">
-            <Modal.Header>
-              <div className="modal-heading">
-                <Modal.Heading>{t('teacher.editor.picker.title')}</Modal.Heading>
-                <p>{target}</p>
-              </div>
-              <Modal.CloseTrigger aria-label={t('teacher.editor.picker.close')} />
-            </Modal.Header>
-            <Form onSubmit={submit} validationBehavior="aria">
-              <Modal.Body>
-                <Tabs selectedKey={tab} onSelectionChange={(k) => setTab(k as 'library' | 'own')}>
-                  <Tabs.ListContainer>
-                    <Tabs.List aria-label={t('teacher.editor.picker.tabsLabel')}>
-                      <Tabs.Tab id="library">
-                        {t('teacher.editor.picker.library')}
-                        <Tabs.Indicator />
-                      </Tabs.Tab>
-                      <Tabs.Tab id="own">
-                        {t('teacher.editor.picker.own')}
-                        <Tabs.Indicator />
-                      </Tabs.Tab>
-                    </Tabs.List>
-                  </Tabs.ListContainer>
-                  <Tabs.Panel id="library">
-                    <LibraryTab
-                      initialQuery={initialQuery}
-                      userId={userId}
-                      onPick={(sound, copy) => {
-                        onPick(sound, copy);
-                        close(false);
-                      }}
-                    />
-                  </Tabs.Panel>
-                  <Tabs.Panel id="own" className="picker-panel">
-                    <div className="dropzone-field">
-                      <DropZone
-                        className="dropzone"
-                        getDropOperation={(types) => (AUDIO_TYPES.some((type) => types.has(type)) ? 'copy' : 'cancel')}
-                        onDrop={onDrop}
-                        aria-label={t('teacher.editor.picker.drop')}
-                      >
-                        {picked ? (
-                          <PlayButton src={picked.url} title={name || picked.file.name} />
-                        ) : (
-                          <>
-                            <Icon name="upload" size="lg" />
-                            <p>
-                              <strong>{t('teacher.editor.picker.drop')}</strong>
-                              {t('teacher.editor.picker.or')}
-                            </p>
-                          </>
-                        )}
-                        <FileTrigger acceptedFileTypes={AUDIO_TYPES} onSelect={(files) => pick(files?.[0])}>
-                          <Button variant="outline" className="dropzone-browse" aria-describedby="sound-help sound-error">
-                            {picked ? t('teacher.editor.picker.change') : t('teacher.editor.picker.browse')}
-                          </Button>
-                        </FileTrigger>
-                        <p id="sound-help" className="dropzone-help">
-                          {picked ? picked.file.name : t('teacher.editor.picker.fileHelp', { mb: maxMb })}
-                        </p>
-                      </DropZone>
-                      <p id="sound-error" className="field-error-text" role={errors.file ? 'alert' : undefined}>
-                        {errors.file}
-                      </p>
-                    </div>
-                    <TextField
-                      name="soundName"
-                      value={name}
-                      onChange={(v) => {
-                        setName(v);
-                        setErrors((e) => ({ ...e, name: undefined }));
-                      }}
-                      isInvalid={Boolean(errors.name)}
-                      fullWidth
-                    >
-                      <Label>{t('teacher.editor.picker.nameLabel')}</Label>
-                      <Input />
-                      <Description>{t('teacher.editor.picker.nameHelp')}</Description>
-                      <FieldError>{errors.name}</FieldError>
-                    </TextField>
-                    {errors.form && <FormError message={errors.form} />}
-                  </Tabs.Panel>
-                </Tabs>
-              </Modal.Body>
-              <Modal.Footer>
-                <Button variant="outline" slot="close">
-                  {t('teacher.editor.picker.cancel')}
-                </Button>
-                {tab === 'own' && (
-                  <Button type="submit" isPending={pending}>
-                    {t('teacher.editor.picker.choose')}
-                  </Button>
+    <Dialog isOpen={isOpen} onOpenChange={close} className="sound-picker sm:max-w-2xl">
+      <DialogHeader>
+        <DialogTitle>{t('teacher.editor.picker.title')}</DialogTitle>
+        <DialogDescription>{target}</DialogDescription>
+      </DialogHeader>
+      <form onSubmit={submit} noValidate className="flex min-w-0 flex-col gap-6">
+        <Tabs className="min-w-0" selectedKey={tab} onSelectionChange={(k) => setTab(k as 'library' | 'own')}>
+          <TabsList aria-label={t('teacher.editor.picker.tabsLabel')}>
+            <TabsTrigger id="library">{t('teacher.editor.picker.library')}</TabsTrigger>
+            <TabsTrigger id="own">{t('teacher.editor.picker.own')}</TabsTrigger>
+          </TabsList>
+          <TabsContent id="library">
+            <LibraryTab
+              initialQuery={initialQuery}
+              userId={userId}
+              onPick={(sound, copy) => {
+                onPick(sound, copy);
+                close(false);
+              }}
+            />
+          </TabsContent>
+          <TabsContent id="own" className="picker-panel">
+            <div className="dropzone-field">
+              <DropZone
+                className="dropzone"
+                getDropOperation={(types) => (AUDIO_TYPES.some((type) => types.has(type)) ? 'copy' : 'cancel')}
+                onDrop={onDrop}
+                aria-label={t('teacher.editor.picker.drop')}
+              >
+                {picked ? (
+                  <PlayButton src={picked.url} title={name || picked.file.name} />
+                ) : (
+                  <>
+                    <Icon name="upload" size="lg" />
+                    <p>
+                      <strong>{t('teacher.editor.picker.drop')}</strong>
+                      {t('teacher.editor.picker.or')}
+                    </p>
+                  </>
                 )}
-              </Modal.Footer>
-            </Form>
-          </Modal.Dialog>
-        </Modal.Container>
-      </Modal.Backdrop>
-    </Modal>
+                <FileTrigger acceptedFileTypes={AUDIO_TYPES} onSelect={(files) => pick(files?.[0])}>
+                  <Button variant="outline" className="dropzone-browse" aria-describedby="sound-help sound-error">
+                    {picked ? t('teacher.editor.picker.change') : t('teacher.editor.picker.browse')}
+                  </Button>
+                </FileTrigger>
+                <p id="sound-help" className="dropzone-help">
+                  {picked ? picked.file.name : t('teacher.editor.picker.fileHelp', { mb: maxMb })}
+                </p>
+              </DropZone>
+              <p id="sound-error" className="field-error-text" role={errors.file ? 'alert' : undefined}>
+                {errors.file}
+              </p>
+            </div>
+            <TextInputField
+              label={t('teacher.editor.picker.nameLabel')}
+              value={name}
+              onChange={(v) => {
+                setName(v);
+                setErrors((e) => ({ ...e, name: undefined }));
+              }}
+              description={t('teacher.editor.picker.nameHelp')}
+              error={errors.name}
+            />
+            {errors.form && <FormError message={errors.form} />}
+          </TabsContent>
+        </Tabs>
+        <DialogFooter>
+          <DialogClose>{t('teacher.editor.picker.cancel')}</DialogClose>
+          {tab === 'own' && (
+            <Button type="submit" isDisabled={pending}>
+              {pending && <Spinner data-icon="inline-start" />}
+              {t('teacher.editor.picker.choose')}
+            </Button>
+          )}
+        </DialogFooter>
+      </form>
+    </Dialog>
   );
 }

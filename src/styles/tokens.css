@@ -1,54 +1,22 @@
 /*
- * Színhang design tokenek.
- * A megjelenés a HeroUI alap témája (döntésnapló); felülírva csak az, amit a WCAG AA kontraszt megkövetel.
- * Az itteni színek a HeroUI változóiból származnak, így a saját elrendezésünk is a HeroUI témát követi.
+ * Színhang elrendezés tokenek (2.1). A színek, a betűskála és az ívek a shadcn témából jönnek (src/index.css,
+ * forrás: DESIGN.md); itt csak az elrendezés értékei és a saját elemek (képnézet, rajzterület) változói vannak.
  */
 :root {
-  /* HeroUI: csak akadálymentességi okból tér el az alaptól (WCAG 2.2 AA, mérve):
-     a kék ugyanaz az árnyalat, csak sötétebb (fehér felirat rajta 5,99:1 a 3,68 helyett, rámutatáskor is 4,91:1; a fókuszgyűrű is ez),
-     a halvány szöveg szürke felületen 5:1, a piros fehéren és halvány piroson is 4,5:1 fölött. */
-  --accent: #0b7366;
-  /* Halvány szöveg: türkizes szürke a semleges szürke helyett (fehéren 5,80:1, mentán 5,36:1, halványmentán 5,09:1) */
-  --muted: #4f6b65;
-  --danger: #c01a1f;
-  /* Mezők, rádiógombok, jelölőnégyzetek kerete (WCAG 1.4.11, mérve): türkizes árnyalat a szürke helyett;
-     fehéren 3,34:1, az oldalháttéren 3,09:1. */
-  --field-border: #6f948b;
-  --field-border-hover: color-mix(in oklab, var(--field-border) 70%, var(--accent) 30%);
-  --field-border-focus: var(--accent);
-  --field-border-width: 1px;
-
-  /* Színhang arculat (döntésnapló, 2026-11-18, mérve): türkiz fő szín (fehér felirat rajta 5,74:1, rámutatáskor 4,70:1),
-     mentás oldalháttér (rajta türkiz 5,31:1, mezőkeret 3,53:1), halványmenta a szürke elemek helyett (rajta türkiz
-     5,04:1, halvány szöveg 5,22:1, mezőkeret 3,35:1). A felületek (kártya, panel) fehérek maradnak. */
-  --background: #eff8f5;
-  --default: #e6f3ef;
-  /* A HeroUI szürke árnyalatai helyett menta-türkiz (döntésnapló, 2026-11-18): rámutatás, másodlagos felületek, vonalak.
-     Rámutatáskor a türkiz szöveg 4,53:1 (halványmentán) és 5,29:1 (fehéren). */
-  --default-hover: color-mix(in oklab, var(--default) 92%, var(--accent) 8%);
-  --surface-hover: color-mix(in oklab, var(--surface) 94%, var(--accent) 6%);
-  --surface-secondary: #f1f8f6;
-  --surface-tertiary: #e6f3ef;
-  --background-secondary: color-mix(in oklab, var(--background) 94%, var(--accent) 6%);
-  --background-tertiary: color-mix(in oklab, var(--background) 88%, var(--accent) 12%);
-  --border: #cfe5df;
-  --separator: #d9ece7;
-  /* A logó hanghullámának színei (csak a jelben, szöveg nem kerül rájuk; a türkiz alapon jól látszanak) */
-  --brand-coral: #ff6b57;
-  --brand-sun: #ffc23d;
-  --brand-sky: #7cc8ff;
-
-  /* A saját elrendezés színei a HeroUI témából */
+  /* A saját elrendezés (src/index.css) színei a témából */
   --hs-bg: var(--background);
-  --hs-surface: var(--surface);
-  --hs-default: var(--default);
-  --hs-default-hover: var(--default-hover);
   --hs-fg: var(--foreground);
-  --hs-muted: var(--muted);
+  --hs-surface: var(--card);
+  --hs-default: var(--muted);
+  --hs-default-hover: color-mix(in oklab, var(--foreground) 12%, transparent);
+  --hs-muted: var(--muted-foreground);
   --hs-border: var(--border);
-  --hs-danger: var(--danger);
-  --hs-warning: var(--warning);
-  --hs-overlay: var(--backdrop);
+  --hs-danger: var(--destructive);
+  --hs-warning: var(--destructive);
+  --hs-overlay: rgb(17 17 17 / 0.4);
+  --ring-offset-width: var(--space-0-5);
+  /* Saját elemek fókusza (rajzterület, feltöltő mező): ugyanaz a gyűrű, mint a komponenseké (DESIGN.md) */
+  --focus: var(--ring);
 
   /* Képnézet (gyerek oldal): sötét, hogy a kép legyen a lényeg */
   --hs-viewer-bg: #0b0b0c;
@@ -89,28 +57,33 @@
   --space-12: 48px;
   --space-16: 64px;
 
-  /* Lekerekítés (2026-11-18: kisebb, az alap 8 helyett 4 px; ebből számol minden HeroUI-elem: gomb és kártya 12,
-     címke 8, fül 10 px). A mezőké külön 8 px, hogy a skálán maradjon. */
-  --radius: 4px;
-  --field-radius: 8px;
+  --field-radius: var(--radius-lg);
 
   /* Lekerekítés: a saját tárolók a HeroUI kártyáihoz igazodnak */
   --radius-pill: 999px;
-  --radius-content: calc(var(--radius) * 3);
+  /* Beágyazott doboz, listasor (DESIGN.md: md = 12 px); a kártya és az ablak a téma xl-je (16 px) */
+  --radius-content: var(--radius-md);
   /* Szegmentált választó (fülek, eszközválasztó): a sáv és a kiválasztott elem is pill, mint a gombok */
   --radius-segment: var(--radius-pill);
   --radius-segment-inner: var(--radius-pill);
-  /* Egymásba ágyazott elemek (döntésnapló): a belső ív = a külső ív mínusz a köztük lévő rés, így közös középpontúak.
-     Ha a rés eléri a külső ívet, a belső elem már önállóan hat, ott marad a --radius-content. */
-  --radius-inset-4: max(var(--space-0-5), calc(var(--radius-content) - var(--space-4))); /* 16 px-es belső margó */
-  --radius-inset-3: max(var(--space-0-5), calc(var(--radius-content) - var(--space-3))); /* 12 px-es belső margó */
+  /* Egymásba ágyazott elemek (R = külső ív, d = keret + belső margó a két szél között):
+     1. d <= R/2: közös középpont, belső = R - d.
+     2. R/2 < d <= R: a belső ív nem megy R/2 alá, különben szögletesnek hat a külső mellett.
+     3. d > R: a belső elem már önállóan hat, a saját ívét kapja (de nem nagyobbat a külsőnél).
+     Röviden, amíg d <= R: max(R - d, R/2). */
+  /* 12 px-es konténerben 12-16 px-es margónál d >= R: a belső elem a saját kis ívét kapja (8 px, nem nagyobb a külsőnél). */
+  --radius-inset-4: var(--space-2);
+  --radius-inset-3: var(--space-2);
+  /* A kép festmény, nem doboz: csak kicsit kerekítjük, hogy a sarka (és a sarokban lévő hangmező) ne vágódjon le */
+  --radius-image: var(--space-2);
 
   /* Méretek */
   --border-thin: 1px;
   /* Ikonméretek: kicsi (sűrű listákban, címkékben), közepes (gombokban, alap), nagy (feltöltő mezőben) */
-  --icon-sm: 14px;
-  --icon-md: 16px;
-  --icon-lg: 20px;
+  /* DESIGN.md: a shadcn gombok ikonjaival azonos (sm gomb size-4 = 16, alap gomb size-5 = 20) */
+  --icon-sm: var(--space-4);
+  --icon-md: var(--space-5);
+  --icon-lg: var(--space-6);
   --border-strong: 2px;
   --kid-page-x: var(--space-16);
   --kid-page-x-narrow: var(--space-4);
@@ -126,24 +99,16 @@
   --editor-panel-w-narrow: 344px;
   --admin-tabs-w: 384px;
   --swatch: 12px;
-  --radius-swatch: 3px;
+  --radius-swatch: var(--space-0-5);
   --dropzone-h: 200px;
   --teacher-page-x: var(--space-12);
-  --focus-ring-width: 2px; /* a HeroUI gyűrűjével azonos, nem HeroUI elemekhez */
+  --focus-ring-width: 3px; /* a komponensek ring-3-jával azonos */
   --field-focus-stroke: 3;
 
   /* Betű (döntésnapló, 2026-11-17): Source Sans 3, teljes magyar ékezetkészlet; a címek is ezzel */
   --font-sans: "Source Sans 3 Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
   /* Betűskála: hat fokozat. A Source Sans 3 ugyanakkora px-en kisebb az Internél, ezért egy fokkal nagyobb skála;
      a legkisebb 15 px, a gyengénlátók miatt ennél kisebb szöveg nincs. A HeroUI is ezeket a változókat használja. */
-  --text-sm: 15px;
-  --text-base: 17px;
-  --text-lg: 19px;
-  --text-xl: 24px;
-  --text-2xl: 30px;
-  --text-3xl: 38px;
-  /* HeroUI eltérés (gyengénlátók): a komponensek legkisebb szövege (segítő szöveg, hibaüzenet, címke, chip) is --text-sm */
-  --text-xs: var(--text-sm);
   /* Szerepek (döntésnapló, Címsorok szintjei): a CSS ezekre hivatkozik, nem a méretekre */
   --type-display: var(--text-3xl); /* a galéria nyitócíme */
   --type-title: var(--text-2xl); /* oldalcím (h1), belépő kártya címe, a galéria címe keskenyen */

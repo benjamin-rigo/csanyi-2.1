@@ -1,7 +1,12 @@
 import { useState, type FormEvent } from 'react';
-import { Alert, Button, Description, FieldError, Form, Input, Label, Link, TextArea, TextField } from '@heroui/react';
+import { Link as AriaLink } from 'react-aria-components';
+import { CircleCheck } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
+import { Alert, AlertTitle } from '@/components/ui/alert';
+import { FieldGroup } from '@/components/ui/field';
 import { AuthLayout } from '../../components/AuthLayout';
-import { EmailField, FormError, focusFirstInvalid, isEmail } from '../../components/AuthFields';
+import { EmailField, FormError, TextAreaField, TextInputField, focusFirstInvalid, isEmail } from '../../components/AuthFields';
 import type { Config } from '../../lib/data';
 import { t } from '../../lib/i18n';
 import { requestAccess } from '../../lib/teacher';
@@ -48,52 +53,66 @@ export function RequestAccess({ config }: { config: Config }) {
       footnote={t('auth.request.question', { email: config.contactEmail })}
     >
       {!sent && (
-        <Form className="auth-form" onSubmit={submit} validationBehavior="aria">
-          <TextField name="name" value={name} onChange={setName} isInvalid={Boolean(errors.name)} autoFocus fullWidth>
-            <Label>{t('auth.request.name')}</Label>
-            <Input autoComplete="name" maxLength={100} />
-            <FieldError>{errors.name}</FieldError>
-          </TextField>
-          <EmailField value={email} onChange={setEmail} error={errors.email} />
-          <TextField name="school" value={school} onChange={setSchool} isInvalid={Boolean(errors.school)} fullWidth>
-            <Label>{t('auth.request.school')}</Label>
-            <Input autoComplete="organization" maxLength={200} />
-            <FieldError>{errors.school}</FieldError>
-          </TextField>
-          <TextField name="message" value={message} onChange={setMessage} fullWidth>
-            <Label>{t('auth.request.message')}</Label>
-            <TextArea rows={3} maxLength={1000} />
-            <Description>{t('auth.request.messageHelp')}</Description>
-          </TextField>
-          <input
-            className="trap-field"
-            name="website"
-            tabIndex={-1}
-            autoComplete="off"
-            aria-hidden="true"
-            value={trap}
-            onChange={(e) => setTrap(e.target.value)}
-          />
-          {errors.form && <FormError message={errors.form} />}
-          <Button type="submit" size="lg" fullWidth isPending={pending}>
+        <form className="auth-form" onSubmit={submit} noValidate>
+          <FieldGroup className="gap-6">
+            <TextInputField
+              label={t('auth.request.name')}
+              value={name}
+              onChange={setName}
+              error={errors.name}
+              autoComplete="name"
+              maxLength={100}
+              autoFocus
+            />
+            <EmailField value={email} onChange={setEmail} error={errors.email} />
+            <TextInputField
+              label={t('auth.request.school')}
+              value={school}
+              onChange={setSchool}
+              error={errors.school}
+              autoComplete="organization"
+              maxLength={200}
+            />
+            <TextAreaField
+              label={t('auth.request.message')}
+              value={message}
+              onChange={setMessage}
+              description={t('auth.request.messageHelp')}
+              maxLength={1000}
+            />
+            {/* Rejtett mező: ember nem tölti ki, a robotok igen. */}
+            <input
+              className="sr-only"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              value={trap}
+              onChange={(e) => setTrap(e.target.value)}
+            />
+            {errors.form && <FormError message={errors.form} />}
+            <Button type="submit" size="lg" className="w-full" isDisabled={pending}>
+            {pending && <Spinner data-icon="inline-start" />}
             {t('auth.request.submit')}
           </Button>
-          <p className="panel-help">{t('auth.request.privacy')}</p>
-        </Form>
+            <p className="text-base text-muted-foreground">{t('auth.request.privacy')}</p>
+          </FieldGroup>
+        </form>
       )}
       <div role="status">
         {sent && (
-          <Alert status="success">
-            <Alert.Indicator />
-            <Alert.Content>
-              <Alert.Description>{t('auth.request.sent')}</Alert.Description>
-            </Alert.Content>
+<Alert>
+            <CircleCheck aria-hidden="true" />
+            <AlertTitle>{t('auth.request.sent')}</AlertTitle>
           </Alert>
         )}
       </div>
-      <Link href="/belepes" className="auth-center-link">
+<AriaLink
+        href="/belepes"
+        className="w-fit rounded-sm text-base font-semibold underline underline-offset-4 outline-none focus-visible:ring-4 focus-visible:ring-ring/25"
+      >
         {t('auth.request.backToLogin')}
-      </Link>
+      </AriaLink>
     </AuthLayout>
   );
 }

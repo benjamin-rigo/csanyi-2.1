@@ -1,5 +1,10 @@
 import { useState, type FormEvent } from 'react';
-import { Alert, Button, Form, Link } from '@heroui/react';
+import { Link as AriaLink } from 'react-aria-components';
+import { CircleCheck } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
+import { Alert, AlertTitle } from '@/components/ui/alert';
+import { FieldGroup } from '@/components/ui/field';
 import { AuthLayout } from '../../components/AuthLayout';
 import { EmailField, FormError, isEmail, focusFirstInvalid } from '../../components/AuthFields';
 import { t } from '../../lib/i18n';
@@ -39,26 +44,30 @@ export function ForgotPassword() {
 
   return (
     <AuthLayout documentTitle={t('auth.forgot.documentTitle')} title={t('auth.forgot.title')} subtitle={t('auth.forgot.subtitle')}>
-      <Form className="auth-form" onSubmit={submit} validationBehavior="aria">
-        <EmailField value={email} onChange={setEmail} error={error} autoFocus />
-        <Button type="submit" size="lg" fullWidth isPending={pending}>
-          {t('auth.forgot.submit')}
-        </Button>
-      </Form>
+      <form className="auth-form" onSubmit={submit} noValidate>
+        <FieldGroup className="gap-6">
+          <EmailField value={email} onChange={setEmail} error={error} autoFocus />
+          <Button type="submit" size="lg" className="w-full" isDisabled={pending}>
+            {pending && <Spinner data-icon="inline-start" />}
+            {t('auth.forgot.submit')}
+          </Button>
+        </FieldGroup>
+      </form>
       <div role="status">
         {sent && (
-          <Alert status="success">
-            <Alert.Indicator />
-            <Alert.Content>
-              <Alert.Description>{t('auth.forgot.sent')}</Alert.Description>
-            </Alert.Content>
+<Alert>
+            <CircleCheck aria-hidden="true" />
+            <AlertTitle>{t('auth.forgot.sent')}</AlertTitle>
           </Alert>
         )}
       </div>
       {formError && <FormError message={formError} />}
-      <Link href="/belepes" className="auth-center-link">
+<AriaLink
+        href="/belepes"
+        className="w-fit rounded-sm text-base font-semibold underline underline-offset-4 outline-none focus-visible:ring-4 focus-visible:ring-ring/25"
+      >
         {t('auth.forgot.backToLogin')}
-      </Link>
+      </AriaLink>
     </AuthLayout>
   );
 }

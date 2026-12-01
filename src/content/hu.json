@@ -23,23 +23,30 @@
   },
   "home": {
     "documentTitle": "Színhang: képek, amelyek megszólalnak",
-    "title": "Színhang",
-    "lead": "Képek, amelyek megszólalnak. Válassz egy témát, és fedezd fel a képeket a hangjaikkal.",
-    "howTitle": "Hogyan működik?",
-    "steps": [
-      "Válassz egy témát. A képek egymás után jönnek.",
-      "Meghallgatod, mi van a képen, és hány hangot találsz rajta.",
-      "Elindítod a felfedezést. Ujjal, egérrel vagy a nyilakkal mozogsz a képen, és ahol hang van, ott megszólal.",
-      "Ha végeztél, a Következő gombbal jön a következő kép."
-    ],
-    "readerNote": "Felolvasóval is működik. Számítógépen hagyd bekapcsolva. iPaden a felfedezéshez kapcsold ki, az oldal elmondja, hogyan.",
+    "skipToTopics": "Ugrás a témákhoz",
+    "title": "Képek, amelyek megszólalnak.",
+    "lead": "A képeken a dolgok hangot adnak: a macska dorombol, a madár csiripel, a patak csobog. Válassz egy témát, és keresd meg a hangokat az ujjaddal, az egérrel vagy a nyilakkal.",
+    "ctaTopics": "Válassz témát",
+    "topicsEyebrow": "Témák",
     "topicsTitle": "Témák",
     "all": "Minden kép",
     "count": "{count} kép",
-    "empty": "Még nincs kép",
+    "empty": "Hamarosan",
     "topicLabel": "{topic}, {count} kép",
-    "teachersTitle": "Pedagógusoknak",
-    "teachersText": "Te is készíthetsz hangos képet a diákjaidnak.",
+    "topicSoon": "{topic}, hamarosan",
+    "howEyebrow": "Hogyan működik?",
+    "howTitle": "Így fedezel fel egy képet",
+    "steps": [
+      { "title": "Válassz egy témát.", "text": "A képek egymás után jönnek, mint egy könyv lapjai." },
+      { "title": "Hallgasd meg, mi van a képen.", "text": "Elmondjuk a kép címét, és hogy hány hangot rejt." },
+      { "title": "Keresd meg a hangokat.", "text": "Húzd az ujjad, vidd az egeret vagy nyomd a nyilakat. Ahol hang van, ott megszólal." },
+      { "title": "Lapozz tovább.", "text": "A Következő gombbal jön a következő kép." }
+    ],
+    "readerTitle": "Felolvasóval használod?",
+    "readerText": "Számítógépen hagyd bekapcsolva. iPaden a kép felfedezéséhez kapcsold ki, a képnél elmondjuk, hogyan.",
+    "teachersEyebrow": "Pedagógusoknak",
+    "teachersTitle": "Készíts hangos képet a diákjaidnak.",
+    "teachersText": "Tölts fel egy képet, jelöld meg, hol szóljon rajta hang, és válassz hozzá hangot. Jóváhagyás után bárki meghallgathatja.",
     "login": "Belépés",
     "requestAccess": "Hozzáférés kérése"
   },
@@ -66,7 +73,6 @@
     "backToTopics": "Vissza a témákhoz",
     "stageLabel": "{title}. Mozogj a nyilakkal, és keresd a hangokat.",
     "hint": "Keresd a hangokat a képen.",
-    "replayHint": "Enter vagy kattintás: újra",
     "prev": "Előző",
     "info": "Kép infó",
     "next": "Következő",
@@ -213,6 +219,7 @@
   },
   "auth": {
     "backToGallery": "Galéria",
+    "backToHome": "Főoldal",
     "breadcrumbLabel": "Morzsamenü",
     "email": "E-mail cím",
     "emailPlaceholder": "nev@iskola.hu",
@@ -295,6 +302,7 @@
   },
   "teacher": {
     "sidebarLabel": "Oldalsáv",
+    "areaLabel": "Pedagógusoknak",
     "navLabel": "Fő navigáció",
     "nav": {
       "projects": "Projektjeim",
@@ -412,7 +420,7 @@
       "eraser": "Radír",
       "points": {
         "tool": "Pontok",
-        "hint": "Kattints a hangmező sarkaira. A lezáráshoz kattints újra az első pontra, vagy nyomd meg a Lezárás gombot. Billentyűzettel a nyilak mozgatnak, az Enter pontot tesz, a Backspace törli az utolsót, az Esc elveti.",
+        "hint": "Kattints a sarkokra, a lezáráshoz az első pontra. Billentyűzettel: nyilak, Enter pont, Backspace vissza, Esc elvet.",
         "count": "{n} pont",
         "cancel": "Elvetés",
         "finish": "Lezárás"

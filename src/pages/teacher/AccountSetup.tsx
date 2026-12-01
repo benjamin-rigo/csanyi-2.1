@@ -1,9 +1,12 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
-import { Button, Checkbox, Description, FieldError, Form, Input, Label, TextField } from '@heroui/react';
+import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Field, FieldError, FieldGroup } from '@/components/ui/field';
 import { AuthLayout } from '../../components/AuthLayout';
 import { DocLink } from '../../components/SiteHeader';
-import { authErrorMessage, EmailField, FormError, PasswordField, focusFirstInvalid } from '../../components/AuthFields';
+import { authErrorMessage, EmailField, FormError, PasswordField, TextInputField, focusFirstInvalid } from '../../components/AuthFields';
 import type { Config } from '../../lib/data';
 import { t } from '../../lib/i18n';
 import { supabase, useSession } from '../../lib/supabase';
@@ -59,14 +62,18 @@ export function AccountSetup({ config }: { config: Config }) {
       subtitle={session ? t('auth.setup.subtitle') : t('auth.setup.needsInvite')}
     >
       {session && (
-        <Form className="auth-form" onSubmit={submit} validationBehavior="aria">
+        <form className="auth-form" onSubmit={submit} noValidate>
+          <FieldGroup className="gap-6">
           <EmailField value={session.user.email ?? ''} onChange={() => undefined} description={t('auth.setup.emailHelp')} isReadOnly />
-          <TextField name="name" value={name} onChange={setName} isInvalid={Boolean(errors.name)} autoFocus fullWidth>
-            <Label>{t('auth.setup.name')}</Label>
-            <Input autoComplete="name" />
-            <Description>{t('auth.setup.nameHelp')}</Description>
-            <FieldError>{errors.name}</FieldError>
-          </TextField>
+          <TextInputField
+            label={t('auth.setup.name')}
+            value={name}
+            onChange={setName}
+            error={errors.name}
+            description={t('auth.setup.nameHelp')}
+            autoComplete="name"
+            autoFocus
+          />
           <PasswordField
             value={password}
             onChange={setPassword}
@@ -74,26 +81,33 @@ export function AccountSetup({ config }: { config: Config }) {
             description={t('auth.passwordHelp', { min })}
             autoComplete="new-password"
           />
-          <Checkbox isSelected={terms} onChange={setTerms} isInvalid={Boolean(errors.terms)}>
-            <Checkbox.Content>
-              <Checkbox.Control>
-                <Checkbox.Indicator />
-              </Checkbox.Control>
-              <span>
+          <Field data-invalid={Boolean(errors.terms) || undefined}>
+            <div className="flex items-start gap-3">
+              <Checkbox
+                isSelected={terms}
+                onChange={setTerms}
+                isInvalid={Boolean(errors.terms)}
+                aria-labelledby="setup-terms"
+                aria-describedby={errors.terms ? 'setup-terms-error' : undefined}
+                className="mt-0.5"
+              />
+              <span id="setup-terms" className="text-base">
                 {t('auth.setup.termsBefore')}
                 <DocLink href={config.links.terms}>{t('auth.setup.terms')}</DocLink>
                 {t('auth.setup.termsMiddle')}
                 <DocLink href={config.links.privacy}>{t('auth.setup.privacy')}</DocLink>
                 {t('auth.setup.termsAfter')}
               </span>
-            </Checkbox.Content>
-            <FieldError>{errors.terms}</FieldError>
-          </Checkbox>
+            </div>
+            {errors.terms && <FieldError id="setup-terms-error">{errors.terms}</FieldError>}
+          </Field>
           {errors.form && <FormError message={errors.form} />}
-          <Button type="submit" size="lg" fullWidth isPending={pending}>
+          <Button type="submit" size="lg" className="w-full" isDisabled={pending}>
+            {pending && <Spinner data-icon="inline-start" />}
             {t('auth.setup.submit')}
           </Button>
-        </Form>
+          </FieldGroup>
+        </form>
       )}
     </AuthLayout>
   );

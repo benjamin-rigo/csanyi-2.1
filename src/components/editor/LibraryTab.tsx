@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button, Description, Input, Label, TextField } from '@heroui/react';
+import { Button } from '@/components/ui/button';
+import { TextInputField } from '@/components/AuthFields';
 import { importLibrarySound, libraryTitle, searchLibrary, type EditorSound, type LibraryResult } from '../../lib/editor';
 import { t } from '../../lib/i18n';
 import { formatDuration, PlayButton, stopPreview, usePreview } from './SoundCard';
@@ -21,7 +22,7 @@ function ResultRow({ result, onSelect }: { result: LibraryResult; onSelect: () =
       </span>
       <Button
         size="sm"
-        variant={playing ? 'primary' : 'outline'}
+        variant={playing ? 'default' : 'outline'}
         aria-label={t('teacher.editor.picker.selectLabel', { title })}
         onPress={onSelect}
       >
@@ -126,11 +127,14 @@ export function LibraryTab({
 
   return (
     <div className="picker-panel">
-      <TextField value={query} onChange={setQuery} type="search" fullWidth autoFocus>
-        <Label>{t('teacher.editor.picker.searchLabel')}</Label>
-        <Input />
-        <Description>{t('teacher.editor.picker.searchHelp')}</Description>
-      </TextField>
+      <TextInputField
+        type="search"
+        label={t('teacher.editor.picker.searchLabel')}
+        value={query}
+        onChange={setQuery}
+        description={t('teacher.editor.picker.searchHelp')}
+        autoFocus
+      />
       <p className="library-status" role="status">
         {empty
           ? ''
