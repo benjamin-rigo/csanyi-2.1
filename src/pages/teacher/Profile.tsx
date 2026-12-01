@@ -6,7 +6,6 @@ import { FormError, TextInputField } from '../../components/AuthFields';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { Badge } from '@/components/ui/badge';
-import { Separator } from '@/components/ui/separator';
 import { FieldGroup } from '@/components/ui/field';
 import { Alert, AlertTitle } from '@/components/ui/alert';
 import {
@@ -26,14 +25,14 @@ import { deleteAccount, inviteTeacher, revokeInvitation, updateProfileName, useI
 /** A Profil szakaszai: balra cím és magyarázat, jobbra a műveletek. */
 function Section({ id, title, help, children }: { id: string; title: string; help: string; children: ReactNode }) {
   return (
-    <section className="grid gap-6 py-8 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-12" aria-labelledby={id}>
-      <div className="flex flex-col gap-2">
+    <section className="grid gap-group md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-section" aria-labelledby={id}>
+      <div className="flex flex-col gap-tight">
         <h2 id={id} className={textVariants({ role: 'heading' })}>
           {title}
         </h2>
         <p className="text-base text-muted-foreground">{help}</p>
       </div>
-      <div className="flex min-w-0 flex-col gap-6">{children}</div>
+      <div className="flex min-w-0 flex-col gap-related">{children}</div>
     </section>
   );
 }
@@ -106,12 +105,13 @@ export function Profile() {
 
   return (
     <TeacherLayout documentTitle={t('teacher.profile.documentTitle')}>
-      <header className="flex max-w-2xl flex-col gap-4">
+      <header className="flex max-w-2xl flex-col gap-tight">
         <h1 className={textVariants({ role: 'title' })}>{t('teacher.profile.title')}</h1>
         <p className="text-lg text-muted-foreground">{t('teacher.profile.subtitle')}</p>
       </header>
 
-      <div className="mt-6 flex flex-col">
+      {/* A szakaszokat csak a térköz választja el (elválasztó vonal nélkül). */}
+      <div className="mt-section flex flex-col gap-section">
         <Section id="profile-data" title={t('teacher.profile.dataTitle')} help={t('teacher.profile.dataHelp')}>
           <form className="flex flex-col gap-6" onSubmit={saveName} noValidate>
             <FieldGroup className="gap-6">
@@ -146,8 +146,6 @@ export function Profile() {
             </FieldGroup>
           </form>
         </Section>
-
-        <Separator />
 
         <Section id="profile-invite" title={t('teacher.profile.inviteTitle')} help={t('teacher.profile.inviteHelp')}>
           <form onSubmit={invite} noValidate>
@@ -217,8 +215,6 @@ export function Profile() {
           )}
         </Section>
 
-        <Separator />
-
         <Section id="profile-onboarding" title={t('teacher.profile.onboardingTitle')} help={t('teacher.profile.onboardingHelp')}>
           <div>
             <Button variant="outline" onPress={() => navigate('/minta')}>
@@ -227,8 +223,6 @@ export function Profile() {
           </div>
         </Section>
 
-        <Separator />
-
         <Section id="profile-signout" title={t('teacher.profile.signOutTitle')} help={t('teacher.profile.signOutHelp')}>
           <div>
             <Button variant="outline" onPress={() => void supabase.auth.signOut()}>
@@ -236,8 +230,6 @@ export function Profile() {
             </Button>
           </div>
         </Section>
-
-        <Separator />
 
         <Section id="profile-delete" title={t('teacher.profile.deleteTitle')} help={t('teacher.profile.deleteHelp')}>
           <div>
