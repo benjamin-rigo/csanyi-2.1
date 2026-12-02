@@ -60,7 +60,7 @@ export function Home({ gallery, config }: { gallery: Gallery; config: Config }) 
       <div className="dark grid overflow-hidden text-foreground">
         <img
           src={assetUrl(config.home.hero.src)}
-          srcSet={`${assetUrl(config.home.hero.srcSmall)} 1000w, ${assetUrl(config.home.hero.src)} 2000w`}
+          srcSet={`${assetUrl(config.home.hero.srcSmall)} 1000w, ${assetUrl(config.home.hero.srcMedium)} 1500w, ${assetUrl(config.home.hero.src)} 2000w`}
           sizes="100vw"
           alt=""
           className="hero-parallax col-start-1 row-start-1 h-0 min-h-full w-full object-cover"
