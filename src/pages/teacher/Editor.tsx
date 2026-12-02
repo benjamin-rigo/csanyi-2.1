@@ -325,6 +325,7 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
         rememberLayers(target, before, next);
         await saveLayers(target, next);
       }),
+      'copy',
     ).catch(() => {
       if (!stillThere()) return;
       const now = layersOf(target);
@@ -521,7 +522,7 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
               role="status"
               className={cn(
                 'flex items-center gap-tight text-sm whitespace-nowrap max-md:hidden',
-                status === 'saving' && 'text-muted-foreground',
+                (status === 'saving' || status === 'copying') && 'text-muted-foreground',
                 status === 'error' && 'text-destructive',
               )}
             >

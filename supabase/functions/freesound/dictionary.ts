@@ -76,4 +76,21 @@ export const DICTIONARY: Record<string, string> = {
   furulya: 'recorder', trombita: 'trumpet', dob: 'drum', dobok: 'drums', cintányér: 'cymbal', xilofon: 'xylophone',
   harmonika: 'accordion', hárfa: 'harp', orgona: 'organ', szaxofon: 'saxophone', klarinét: 'clarinet', csengettyű: 'bells',
   kolomp: 'cowbell', síp: 'whistle', kürt: 'horn',
+
+  // Festmények, régi idők (a galéria képeihez)
+  falu: 'village', falvak: 'villages', tanya: 'farm', fogadó: 'inn', kocsma: 'tavern', malom: 'mill',
+  vízimalom: 'watermill', szélmalom: 'windmill', kerék: 'wheel', szekér: 'cart', lovaskocsi: 'horse carriage',
+  szán: 'sleigh', vadász: 'hunter', vadászok: 'hunters', vadászat: 'hunting', korcsolya: 'ice skating',
+  korcsolyázás: 'ice skating', korcsolyázók: 'ice skaters', hóember: 'snowman', kovács: 'blacksmith',
+  halász: 'fisherman', vitorlás: 'sailboat', híd: 'bridge', torony: 'tower', templomtorony: 'church bell',
+  vár: 'castle', kastély: 'castle', ciprus: 'cypress tree', ciprusfa: 'cypress tree', fenyő: 'pine tree',
+  tölgy: 'oak tree', nyírfa: 'birch tree', hold: 'moon', holdfény: 'moonlight', csillag: 'star', csillagok: 'stars',
+  ég: 'sky', égbolt: 'sky', felhő: 'clouds', felhők: 'clouds', szivárvány: 'rainbow', varjak: 'crows',
+  galambok: 'pigeons', fecskék: 'swallows', baglyok: 'owls', ajtónyikorgás: 'creaking door', nyikorgás: 'creak',
+
+  // Gyakori jelzők (a szótár szavanként fordít, pl. „távoli harangszó” → „distant church bells”)
+  esti: 'evening', éjszakai: 'night', reggeli: 'morning', téli: 'winter', nyári: 'summer', tavaszi: 'spring',
+  őszi: 'autumn', távoli: 'distant', közeli: 'close', halk: 'quiet', hangos: 'loud', erős: 'strong', gyenge: 'soft',
+  kis: 'small', kicsi: 'small', nagy: 'big', régi: 'old', nyikorgó: 'creaking', ropogó: 'crackling',
+  csobogó: 'babbling', zúgó: 'rushing', fújó: 'blowing', havas: 'snowy', jeges: 'icy', esős: 'rainy',
 };

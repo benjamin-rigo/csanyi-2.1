@@ -162,3 +162,5 @@ Csak a Benjámin által jóváhagyott döntések. Minden javaslat és minden meg
 8. Később: „Kijelölés kattintással” eszköz a szerkesztőben (SlimSAM a böngészőben, Transformers.js, ingyenes, a modell csak első használatkor töltődik le). Egyelőre parkolva.
 9. Galéria: sok képnél átállás kategóriánkénti sorokra (B irány).
 10. Betűk: eldöntve (2026-11-17, Source Sans 3). Hátra: logó és a gyerek oldal kiegészítő színe.
+11. Később (2026-12-02): a könyvtárból választott hosszabb hang legfeljebb 1 perces legyen (a másolásnál levágva), és ismétlődve (loop) szóljon.
+12. Később (2026-12-02): kilépéskor se vesszen el a mentés. Ha a projektből kilépsz, miközben a mentés vagy a hang másolása még fut, az fejeződjön be (vagy a kilépés várja meg).

@@ -266,7 +266,8 @@ export async function uploadSound(
   return toSound(data as SoundRow)!;
 }
 
-export type SaveStatus = 'saved' | 'saving' | 'error';
+/** copying: egy könyvtári hang másolata készül (letöltés a Freesoundról, feltöltés); ez lassú lehet, ezért külön jelezzük. */
+export type SaveStatus = 'saved' | 'saving' | 'copying' | 'error';
 
 /**
  * Automatikus mentés: azonos kulcsú módosításokat rövid késleltetéssel összevonunk (pl. gépelés),
@@ -275,12 +276,14 @@ export type SaveStatus = 'saved' | 'saving' | 'error';
 export function useAutosave(delayMs: number) {
   const [status, setStatus] = useState<SaveStatus>('saved');
   const inflight = useRef(0);
+  const copying = useRef(0);
   const failed = useRef(false);
   const pending = useRef(new Map<string, { timer: number; run: () => Promise<unknown> }>());
 
-  const track = useCallback(async <T>(work: Promise<T>): Promise<T> => {
+  const track = useCallback(async <T>(work: Promise<T>, kind: 'save' | 'copy' = 'save'): Promise<T> => {
     inflight.current += 1;
-    setStatus('saving');
+    if (kind === 'copy') copying.current += 1;
+    setStatus(copying.current ? 'copying' : 'saving');
     try {
       const result = await work;
       return result;
@@ -289,7 +292,9 @@ export function useAutosave(delayMs: number) {
       throw e;
     } finally {
       inflight.current -= 1;
+      if (kind === 'copy') copying.current -= 1;
       if (inflight.current === 0 && pending.current.size === 0) setStatus(failed.current ? 'error' : 'saved');
+      else if (kind === 'copy' && !copying.current) setStatus('saving');
     }
   }, []);
 
@@ -297,7 +302,7 @@ export function useAutosave(delayMs: number) {
     (key: string, run: () => Promise<unknown>) => {
       const prev = pending.current.get(key);
       if (prev) window.clearTimeout(prev.timer);
-      setStatus('saving');
+      setStatus(copying.current ? 'copying' : 'saving');
       const timer = window.setTimeout(() => {
         pending.current.delete(key);
         failed.current = false;

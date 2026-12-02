@@ -388,6 +388,7 @@
       "status": {
         "saved": "Mentve",
         "saving": "Mentés…",
+        "copying": "Hang másolása…",
         "error": "Nem sikerült menteni. Ellenőrizd az internetkapcsolatot."
       },
       "preview": "Előnézet",
