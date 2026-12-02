@@ -1,11 +1,11 @@
 import { Logo } from '../components/Logo';
 import { textVariants } from '@/components/ui/typography';
-import { useEffect, useLayoutEffect } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { Link as AriaLink } from 'react-aria-components';
-import { ArrowRight } from 'lucide-react';
 import { ALL_CATEGORY, assetUrl, type Config, type Gallery } from '@/lib/data';
 import { t, tList } from '@/lib/i18n';
-import { LinkButton, buttonVariants } from '@/components/ui/button';
+import { Button, LinkButton, buttonVariants } from '@/components/ui/button';
+import { TopicPreview } from '@/components/TopicPreview';
 import { SiteFooterBar } from '@/components/SiteHeader';
 import { cn } from '@/lib/utils';
 import { useSession } from '@/lib/supabase';
@@ -18,7 +18,11 @@ export interface Topic {
 
 /** A főoldal témái: Minden kép és a kiemeltek (config.json home.featuredCategories; üresen is, letiltva). Más téma nem jelenik meg. */
 export function topicsOf(gallery: Gallery, featured: string[]): Topic[] {
-  const of = (id: string) => gallery.projects.filter((p) => p.categories.includes(id));
+  // A téma képei a téma saját sorrendjében (gallery.order, az admin rendezi); ha nincs, a Minden kép sorrendjében.
+  const byProject = new Map(gallery.projects.map((p) => [p.id, p]));
+  const of = (id: string) =>
+    gallery.order?.[id]?.flatMap((pid) => (byProject.has(pid) ? [byProject.get(pid)!] : [])) ??
+    gallery.projects.filter((p) => p.categories.includes(id));
   const byId = new Map(gallery.categories.map((c) => [c.id, c]));
   const featuredTopics = featured.flatMap((id) => (byId.has(id) ? [{ id, label: byId.get(id)!.label, projects: of(id) }] : []));
   return [{ id: ALL_CATEGORY, label: t('home.all'), projects: gallery.projects }, ...featuredTopics];
@@ -33,6 +37,7 @@ export function Home({ gallery, config }: { gallery: Gallery; config: Config }) 
   const session = useSession();
   // Csak az a téma látszik, amelyikben van kép.
   const topics = topicsOf(gallery, config.home.featuredCategories).filter((topic) => topic.projects.length > 0);
+  const [preview, setPreview] = useState<Topic | null>(null);
 
   useEffect(() => {
     document.title = t('home.documentTitle');
@@ -43,7 +48,7 @@ export function Home({ gallery, config }: { gallery: Gallery; config: Config }) 
     const last = sessionStorage.getItem(LAST_TOPIC_KEY);
     if (!last) return;
     sessionStorage.removeItem(LAST_TOPIC_KEY);
-    document.querySelector<HTMLElement>(`[data-topic="${CSS.escape(last)}"]`)?.focus();
+    document.querySelector<HTMLElement>(`[data-topic="${CSS.escape(last)}"] a`)?.focus();
   }, []);
 
   return (
@@ -104,48 +109,53 @@ export function Home({ gallery, config }: { gallery: Gallery; config: Config }) 
           <h2 id="topics-title" className={cn(textVariants({ role: 'title' }), 'mb-group break-words')}>
             {t('home.topicsTitle')}
           </h2>
-          <ul className="grid gap-related sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-related sm:grid-cols-2 xl:grid-cols-3">
             {topics.map((topic, i) => {
               const count = topic.projects.length;
               const image = config.home.topicImages[topic.id];
               const content = 'relative col-start-1 row-start-1 flex flex-col justify-between gap-related p-related';
               // Kép nélkül három felület váltakozik: zöld, homok, fekete. Szövegszínük mérve (7,79 / 13,54 / 15,27:1).
               // Képpel a csempe sötét: egyenletes 70%-os fátyol adja a szöveg kontrasztját (DESIGN.md, Szöveg a képen).
-              const surface = image ? 'dark bg-background text-foreground' : ['bg-brand text-brand-foreground', 'bg-sand text-foreground', 'dark bg-background text-foreground'][i % 3];
-              const arrow = image ? 'text-background' : ['text-brand', 'text-sand', 'text-background'][i % 3];
+              // A zöld és a fekete csempe sötét témájú (dark), így a gombjai a sötét felülethez igazodnak.
+              const surface = image ? 'dark bg-background text-foreground' : ['dark bg-brand text-brand-foreground', 'bg-sand text-foreground', 'dark bg-background text-foreground'][i % 3];
+              const titleId = `topic-${topic.id}`;
               return (
                 <li key={topic.id}>
-                  <AriaLink
-                    href={`/tema/${topic.id}/1`}
+                  {/* A csempe: cím és képszám, alatta két gomb (felfedezés indítása, a képek előnézete). */}
+                  <article
                     data-topic={topic.id}
-                    aria-label={t('home.topicLabel', { topic: topic.label, count })}
-                    className={cn(
-                      'group grid aspect-4/3 h-full w-full min-h-64 overflow-hidden rounded-3xl outline-none transition-transform duration-200 hover:-translate-y-1 focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background',
-                      surface,
-                    )}
+                    aria-labelledby={titleId}
+                    // Nincs overflow-hidden és min-h: így a 4:3-as csempe a tartalmával nő (ha a gombok két sorba törnek), a 4:3 csak a legkisebb magasság.
+                    className={cn('grid aspect-4/3 w-full grid-cols-1 rounded-3xl', surface)}
                   >
                     {/* Rétegek egy rácscellában (nincs abszolút pozíció): kép, fátyol, szöveg. A szűrős kép saját réteg, ezért a fátyol és a szöveg relative. */}
                     {image && (
                       <>
-                        <img src={assetUrl(image)} alt="" loading="lazy" className="col-start-1 row-start-1 h-0 min-h-full w-full object-cover contrast-125" />
-                        <span aria-hidden="true" className="relative col-start-1 row-start-1 bg-background/70" />
+                        <img src={assetUrl(image)} alt="" loading="lazy" className="col-start-1 row-start-1 h-0 min-h-full w-full rounded-3xl object-cover contrast-125" />
+                        <span aria-hidden="true" className="relative col-start-1 row-start-1 rounded-3xl bg-background/70" />
                       </>
                     )}
-                    <span className={content}>
-                      <span className={cn(textVariants({ role: 'title' }), 'break-words')}>{topic.label}</span>
-                      <span className="flex items-center justify-between gap-related text-body font-semibold">
-                        {t('home.count', { count })}
-                        <span className="grid size-(--control-h) shrink-0 place-items-center rounded-full bg-current transition-transform group-hover:translate-x-1">
-                          {/* A kör a szöveg színe, a nyíl a csempéé: minden felületen ugyanúgy elválik. */}
-                          <ArrowRight aria-hidden="true" className={arrow} />
-                        </span>
-                      </span>
-                    </span>
-                  </AriaLink>
+                    <div className={content}>
+                      <div className="flex flex-col gap-tight">
+                        <h3 id={titleId} className={cn(textVariants({ role: 'title' }), 'break-words')}>{topic.label}</h3>
+                        <p className="text-body font-semibold">{t('home.count', { count })}</p>
+                      </div>
+                      {/* A két gomb a csempe két szélén; a felolvasó a témával együtt mondja be őket. */}
+                      <div className="flex flex-wrap justify-between gap-tight">
+                        <LinkButton href={`/tema/${topic.id}/1`} aria-label={t('home.startLabel', { topic: topic.label })}>
+                          {t('home.start')}
+                        </LinkButton>
+                        <Button variant="outline" onPress={() => setPreview(topic)} aria-label={t('home.previewLabel', { topic: topic.label })} aria-haspopup="dialog">
+                          {t('home.preview')}
+                        </Button>
+                      </div>
+                    </div>
+                  </article>
                 </li>
               );
             })}
           </ul>
+          {preview && <TopicPreview topic={preview} isOpen onOpenChange={(open) => !open && setPreview(null)} />}
         </section>
 
       </main>

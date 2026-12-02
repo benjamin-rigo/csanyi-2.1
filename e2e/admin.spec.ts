@@ -146,6 +146,35 @@ test('admin: jóváhagyásra váró kép jóváhagyása és visszaküldése okka
   await db.from('projects').update({ visibility: 'gallery' }).eq('id', projectId);
 });
 
+test('admin: képek sorrendje témánként, billentyűzettel átrendezve, mentés után a főoldal is így mutatja', async ({ page }) => {
+  await login(page);
+  await page.goto('/admin?ful=galeria');
+  const order = page.getByRole('region', { name: 'Sorrend' }).or(page.locator('section[aria-labelledby="admin-order"]'));
+  const list = order.getByRole('grid');
+  await expect(list.getByRole('row').filter({ hasText: TITLE })).toBeVisible();
+  await expectNoAxeViolations(page);
+  const rows = list.getByRole('row');
+  const count = await rows.count();
+  // A teszt képe a lista végén van (a legújabb); billentyűzettel az elejére visszük.
+  await expect(rows.last()).toContainText(TITLE);
+  // Billentyűzettel: a sorra állva jobbra nyíl a fogantyúra, Enter, nyilak, Enter.
+  await list.getByRole('row', { name: TITLE }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(list.getByRole('button', { name: `Áthelyezés: ${TITLE}` })).toBeFocused();
+  await page.keyboard.press('Enter');
+  for (let i = 0; i < count; i++) await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('Enter');
+  await expect(order.getByRole('status')).toHaveText('Sorrend mentve.');
+  await expect(rows.first()).toContainText(`1.${TITLE}`);
+  await page.screenshot({ path: 'test-results/admin-sorrend.png', fullPage: true });
+  expect((await db.from('projects').select('gallery_sort').eq('id', projectId).single()).data).toEqual({ gallery_sort: 1 });
+
+  // A főoldal Minden kép előnézete is ebben a sorrendben mutatja.
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Képek megtekintése: Minden kép' }).click();
+  await expect(page.getByRole('dialog').getByRole('heading', { level: 3 }).first()).toHaveText(TITLE);
+});
+
 test('admin: levett kép végleges törlése, csak indokkal', async ({ page }) => {
   await login(page);
   await page.goto('/admin?ful=galeria');

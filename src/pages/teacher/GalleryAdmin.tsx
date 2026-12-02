@@ -20,6 +20,7 @@ import { FieldLabel } from '@/components/ui/field';
 import { TextAreaField } from '../../components/AuthFields';
 import { EMPTY, H2, SECTION } from './adminStyles';
 import { Thumb } from '../../components/Thumb';
+import { TopicOrder } from './TopicOrder';
 import {
   approveGallery,
   deleteProjectAsAdmin,
@@ -158,6 +159,8 @@ export function GalleryAdminPanel() {
               </ul>
             )}
           </section>
+
+          <TopicOrder />
 
           {removed.length > 0 && (
             <section className={SECTION} aria-labelledby="admin-removed">

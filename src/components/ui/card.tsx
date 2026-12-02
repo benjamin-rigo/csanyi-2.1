@@ -5,14 +5,18 @@ function Card({
   className,
   size = "default",
   cover,
+  raised,
   ...props
-}: React.ComponentProps<"div"> & { size?: "default" | "sm"; cover?: boolean }) {
+}: React.ComponentProps<"div"> & { size?: "default" | "sm"; cover?: boolean; raised?: boolean }) {
   return (
     <div
       data-slot="card"
       data-size={size}
       data-cover={cover || undefined}
+      data-raised={raised || undefined}
       className={cn(
+        // raised: kártya egy panelen vagy ablakon (DESIGN.md, Elevation: a panel színénél egy fokkal eltérő tömör felület).
+        "data-raised:bg-raised",
         // cover: a kép, a fátyol és a tartalom egy rácscellában egymáson (mint a főoldal téma-csempéje);
         // a képen csak világos szöveg áll, halvány szürke nem (DESIGN.md, Szöveg a képen).
         "data-cover:grid data-cover:py-0 data-cover:*:col-start-1 data-cover:*:row-start-1 data-cover:*:[img:first-child]:rounded-none data-cover:**:data-[slot=card-description]:text-foreground",

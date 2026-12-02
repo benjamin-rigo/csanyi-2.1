@@ -14,7 +14,7 @@ async function eachWidth(page: Page, check: () => Promise<void> = async () => {}
 
 test('nyilvános oldalak', async ({ page }) => {
   await page.goto('/');
-  await page.locator('a[data-topic]').first().waitFor();
+  await page.locator('[data-topic] a').first().waitFor();
   await eachWidth(page);
   await page.goto('/tema/all/1');
   await page.getByRole('button', { name: 'Felfedezés indítása' }).click();

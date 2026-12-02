@@ -79,6 +79,8 @@ export const approveGallery = (id: string) => call('admin_approve_gallery', { p_
 export const rejectGallery = (id: string, reason: string) => call('admin_reject_gallery', { p_id: id, reason });
 export const deleteProjectAsAdmin = (id: string, reason: string) => call('admin_delete_project', { p_id: id, p_reason: reason });
 export const setCategoriesAsAdmin = (id: string, ids: string[]) => call('admin_set_categories', { p_id: id, ids });
+/** Egy téma képeinek sorrendje ('all': Minden kép). */
+export const setOrderAsAdmin = (category: string, ids: string[]) => call('admin_set_order', { p_category: category, p_ids: ids });
 
 /** Admin, Fiókok fül: minden pedagógus. A privát projekteket az admin nem látja, csak a darabszámukat. */
 export interface AdminAccount {

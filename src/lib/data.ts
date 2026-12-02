@@ -42,7 +42,10 @@ export interface Category {
 
 export interface Gallery {
   categories: Category[];
+  /** A Minden kép sorrendjében (admin rendezi). */
   projects: Project[];
+  /** Témánként a képek azonosítói a megjelenés sorrendjében (admin rendezi). */
+  order?: Record<string, string[]>;
 }
 
 export interface Config {
@@ -174,7 +177,7 @@ export function useConfig(): Config | null {
   return config;
 }
 
-async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
+export async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase.rpc(fn, args);
   if (error) throw error;
   return data as T;

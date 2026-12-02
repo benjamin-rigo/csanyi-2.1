@@ -4,7 +4,7 @@ import { expectNoAxeViolations } from './helpers';
 
 test('főoldal: tájékoztató és témák, akadálymentes, billentyűzettel egy témába lép', async ({ page, isMobile }) => {
   await page.goto('/');
-  const topics = page.locator('a[data-topic]');
+  const topics = page.locator('[data-topic] a');
   await expect(topics.first()).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Ha egy gyereknek segítesz' })).toBeVisible();
   await expectNoAxeViolations(page);
@@ -15,9 +15,25 @@ test('főoldal: tájékoztató és témák, akadálymentes, billentyűzettel egy
   }
 });
 
+test('téma előnézete: ablakban a képek listája, a Felfedezés az adott képnél nyitja a lapozót', async ({ page, isMobile }) => {
+  await page.goto('/');
+  const open = page.getByRole('button', { name: 'Képek megtekintése: Minden kép' });
+  if (isMobile) await open.tap();
+  else await open.click();
+  const dialog = page.getByRole('dialog', { name: 'Minden kép' });
+  await expect(dialog).toBeVisible();
+  await expectNoAxeViolations(page, '[role="dialog"]');
+  const explore = dialog.getByRole('link', { name: /^Felfedezés: / });
+  await expect(explore.first()).toBeVisible();
+  const n = await explore.count();
+  if (isMobile) await explore.nth(n - 1).tap();
+  else await explore.nth(n - 1).click();
+  await expect(page).toHaveURL(new RegExp(`/tema/all/${n}$`));
+});
+
 test('lapozó: kép infó, indítás, billentyűs felfedezés, Esc-cel vissza a témákhoz', async ({ page, isMobile }) => {
   await page.goto('/');
-  const first = page.locator('a[data-topic]').first();
+  const first = page.locator('[data-topic] a').first();
   if (isMobile) await first.tap();
   else await first.click();
   await expect(page).toHaveURL(/\/tema\//);
@@ -35,7 +51,7 @@ test('lapozó: kép infó, indítás, billentyűs felfedezés, Esc-cel vissza a 
     await page.keyboard.press('Tab');
     await expect(page.locator('.player-field.is-active')).toHaveCount(1);
     await page.keyboard.press('Escape');
-    await expect(page.locator('a[data-topic]').first()).toBeFocused();
+    await expect(page.locator('[data-topic] a').first()).toBeFocused();
   }
 });
 
