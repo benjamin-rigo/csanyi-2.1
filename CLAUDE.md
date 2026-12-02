@@ -59,10 +59,10 @@ src/
   pages/Player.tsx       teljes képernyős lapozó (/tema/:téma/:n, /kep/:id): Kép infó, kép, gombsor
   pages/Help.tsx         Súgó (/sugo, nyilvános; szöveg: hu.json help)
   pages/DesignSystem.tsx csak `npm run dev` alatt (/design-system)
-  pages/teacher/         Login, RequestAccess (/hozzaferes), ForgotPassword, NewPassword, AccountSetup, MyProjects, Editor (a /minta a túra bevezetéséig marad), Profile, Admin (Fiókok fül, csak adminnak), GalleryAdmin (az Admin Galéria füle)
+  pages/teacher/         Login, RequestAccess (/hozzaferes), ForgotPassword, NewPassword, AccountSetup, MyProjects, Editor (a /minta csak olvasható minta, a túrából kikerült), Profile, Admin (Fiókok fül, csak adminnak), GalleryAdmin (az Admin Galéria füle)
   components/            SiteHeader (DocLink), AuthLayout, AuthFields, TeacherLayout, NewProjectModal, Thumb, Icon
   components/ui/         gyári shadcn (aria-nova) komponensek, plusz TextLink
-  components/editor/     OnboardingPanel (a túra váltja), DrawingCanvas, SoundsPanel, ProjectPanel, SharePanel, SoundPicker, LibraryTab, SoundCard, VoiceRecorder
+  components/editor/     TourPanel (onboarding-túra), DrawingCanvas, SoundsPanel, ProjectPanel, SharePanel, SoundPicker, LibraryTab, SoundCard, VoiceRecorder
   components/design-system/  a /design-system oldal elemei
   lib/                   data, supabase, teacher, admin, onboarding, history, editor, contour, geometry, i18n, audio, device, utils (cn)
   content/hu.json        felületi szövegek

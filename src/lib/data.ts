@@ -53,7 +53,7 @@ export interface Config {
   links: Record<'help' | 'teachers' | 'requestAccess' | 'accessibility' | 'privacy' | 'terms' | 'foundation', string>;
   auth: { passwordMinLength: number };
   upload: { imageMaxMb: number; soundMaxMb: number };
-  onboarding: { sampleProjectId: string; steps: number };
+  onboarding: { sampleProjectId: string };
   editor: {
     autosaveDelayMs: number;
     brushDefault: number;

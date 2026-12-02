@@ -81,6 +81,51 @@ test('új projekt: létrehozás, hangmező rajzolása, elnevezés, mentés', asy
   await expect(page.getByRole('row', { name: /Ház/ })).toBeVisible();
 });
 
+test('onboarding-túra: a Súgóból újraindítva, a lépések a munkával teljesülnek, elrejthető', async ({ page }) => {
+  await login(page);
+  await page.goto('/sugo');
+  await page.getByRole('button', { name: 'Túra újraindítása' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'A túra a következő megnyitott projektednél indul.' })).toBeVisible();
+
+  await page.goto('/projektjeim');
+  await page.getByRole('button', { name: 'Új projekt' }).first().click();
+  const dialog = page.getByRole('dialog');
+  const chooser = page.waitForEvent('filechooser');
+  await dialog.getByRole('button', { name: 'Tallózás' }).click();
+  await (await chooser).setFiles('e2e/fixtures/kep.png');
+  await dialog.getByLabel('Cím').fill(`${PREFIX}túra`);
+  await dialog.getByRole('button', { name: 'Létrehozás' }).click();
+  await expect(page).toHaveURL(/szerkeszto\//);
+
+  const tour = page.getByRole('region', { name: 'Első hangos képed' });
+  await expect(tour).toBeVisible();
+  await expect(tour.getByRole('status')).toHaveText(/^1\. lépés a 8-ból: Üdv a képeden!/);
+  await expectNoAxeViolations(page);
+  await tour.getByRole('button', { name: 'Kezdjük' }).click();
+  await expect(tour.getByRole('status')).toHaveText(/^2\. lépés a 8-ból: Rajzold meg/);
+  await expect(page.locator('.draw-area.guide-target')).toBeVisible();
+
+  // A hangmező megrajzolása teljesíti a 2. lépést.
+  const box = (await page.locator('.draw-frame').boundingBox())!;
+  const cx = box.x + box.width / 2;
+  const cy = box.y + box.height / 2;
+  await page.mouse.move(cx - 40, cy);
+  await page.mouse.down();
+  for (let i = 0; i <= 10; i++) await page.mouse.move(cx - 40 + i * 8, cy + (i % 2) * 20);
+  await page.mouse.up();
+  await expect(tour.getByRole('status')).toHaveText(/^3\. lépés a 8-ból: Adj nevet/);
+  await page.getByLabel('Hangmező neve').fill('Ház');
+  await expect(tour.getByRole('status')).toHaveText(/^4\. lépés a 8-ból: Adj hozzá hangot/);
+  const addSound = page.getByRole('button', { name: 'Hang hozzáadása' });
+  await expect(addSound).toHaveClass(/guide-target/);
+  // A kiemelt elem magától a látható részre görgetődik.
+  await expect(addSound).toBeInViewport();
+  await page.screenshot({ path: 'test-results/tura.png' });
+
+  await tour.getByRole('button', { name: 'Túra elrejtése' }).click();
+  await expect(tour).toBeHidden();
+});
+
 test('Pontok eszköz és visszavonás (alak, név, törlés)', async ({ page }) => {
   await login(page);
   await page.goto('/projektjeim');

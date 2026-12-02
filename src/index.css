@@ -513,145 +513,6 @@ body {
   cursor: default;
 }
 
-.onboarding {
-  grid-column: 1;
-  grid-row: 1;
-  max-height: 40dvh;
-  box-sizing: border-box;
-  padding: var(--space-related) var(--space-page);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-related);
-  background: var(--hs-surface);
-  border-bottom: var(--border-thin) solid var(--hs-border);
-  overflow-y: auto;
-}
-
-.onboarding-head {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-row);
-}
-
-.onboarding-head-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.onboarding-head h2 {
-  margin: 0;
-  font-size: var(--type-heading);
-  font-weight: 700;
-}
-
-.onboarding-steps {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.onboarding-step,
-.onboarding-current {
-  display: flex;
-  gap: var(--space-4);
-  padding: var(--space-2) 0;
-}
-
-/* Az aktuális lépés kiemelve, kártyaszerűen (terv) */
-.onboarding-current {
-  padding: var(--space-4);
-  border-radius: var(--radius-content);
-  background: var(--hs-default);
-}
-
-div.onboarding-current {
-  flex-direction: column;
-}
-
-.onboarding-current h3 {
-  margin: 0;
-  font-size: var(--text-base);
-}
-
-.onboarding-current p {
-  margin: 0;
-  font-size: var(--text-base);
-}
-
-.onboarding-step h3 {
-  margin: 0;
-  font-size: var(--text-base);
-  font-weight: 500;
-  color: var(--hs-muted);
-}
-
-.onboarding-step-body {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  align-items: flex-start;
-}
-
-.onboarding-num {
-  width: var(--space-6);
-  height: var(--space-6);
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  border-radius: var(--radius-pill);
-  /* keret helyett lágy felület (DESIGN.md: nincs 1 px-es keret elemen) */
-  background: var(--hs-default);
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-
-.onboarding-num.is-done {
-  background: var(--hs-fg);
-  color: var(--hs-surface);
-}
-
-.onboarding-points {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  font-size: var(--text-base);
-}
-
-.onboarding-points li {
-  display: flex;
-  gap: var(--space-2);
-}
-
-.onboarding-points svg {
-  flex-shrink: 0;
-  margin-top: var(--space-1);
-}
-
-.onboarding-details {
-  display: contents;
-}
-
-.onboarding-more {
-  display: none;
-}
-
-.onboarding-foot {
-  margin-top: auto;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-2);
-}
-
 /* ---------- Tablet szélesség ---------- */
 
 /* Sűrűbb rács: kisebb oldalmargó és keskenyebb legkisebb kártya, így 1024 px-en 3, 768 px-en 2 oszlop */
@@ -662,9 +523,9 @@ div.onboarding-current {
   }
 }
 
-/* Első lépések: a következő teendő eleme. A HeroUI fókuszgyűrűje árnyék, ez körvonal, így egymás mellett is látszanak. */
+/* Onboarding-túra: a mostani lépés eleme. A fókuszgyűrű árnyék, ez körvonal, így egymás mellett is látszanak. */
 .guide-target {
-  /* útmutató jel (Első lépések): a zöld márkaszín, hogy ne keveredjen a fekete fókusszal (DESIGN.md kivétel) */
+  /* útmutató jel (túra): a márkaszín (sötéten #7fc8a0, a feketén 9,6:1), hogy ne keveredjen a krém fókusszal (DESIGN.md kivétel) */
   outline: var(--focus-ring-width) solid var(--brand);
   outline-offset: var(--space-0-5);
   animation: guide-pulse 1.2s ease-out;
@@ -674,37 +535,6 @@ div.onboarding-current {
   50% {
     outline-offset: var(--space-2);
   }
-}
-
-/* Első lépések: tömör mód (a túra váltja) */
-.onboarding-more {
-  display: inline-flex;
-}
-
-.onboarding-more svg {
-  transform: rotate(90deg);
-}
-
-.onboarding-more[aria-expanded="true"] svg {
-  transform: rotate(-90deg);
-}
-
-.onboarding-details:not([data-open="true"]) {
-  display: none;
-}
-
-.onboarding-steps > li:not(.onboarding-current) {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
-.onboarding-foot {
-  flex-direction: row;
-  flex-wrap: wrap;
 }
 
 /* Telefonon a szerkesztő helyett egy üzenet (döntésnapló). */

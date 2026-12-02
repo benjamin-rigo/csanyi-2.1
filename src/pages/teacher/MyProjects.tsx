@@ -21,7 +21,7 @@ import { Progress } from '@/components/ui/progress';
 import { Empty, EmptyContent, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import { deleteProject, loadProject } from '../../lib/editor';
 import { Icon } from '../../components/Icon';
-import { practiceSteps, useOnboarding } from '../../lib/onboarding';
+import { TOUR_STEPS, tourSteps, useOnboarding } from '../../lib/onboarding';
 import { TeacherLayout } from '../../components/TeacherLayout';
 import { assetUrl, type Config } from '../../lib/data';
 import { t } from '../../lib/i18n';
@@ -39,7 +39,7 @@ function timeAgo(iso: string): string {
   return new Date(iso).toLocaleDateString('hu-HU', { year: 'numeric', month: 'short', day: 'numeric' });
 }
 
-/** Projektjeim (8). Az „Első lépések” kártya, amíg az onboarding nincs kész. */
+/** Projektjeim (8). Az „Első lépések” kártya, amíg a túra nincs kész: új projekttel indít, vagy a túra projektjét folytatja. */
 export function MyProjects({ config }: { config: Config }) {
   const session = useSession();
   const [projects, reloadProjects] = useMyProjects();
@@ -48,10 +48,10 @@ export function MyProjects({ config }: { config: Config }) {
   const [onboarding] = useOnboarding();
   const [practiceDone, setPracticeDone] = useState(0);
 
-  // A kártya haladása a gyakorló projekt állapotából.
-  const practiceId = onboarding?.practiceProjectId;
+  // A kártya haladása a túra projektjének állapotából (ha már elkezdte).
+  const practiceId = onboarding?.tourProjectId;
   const userId = session?.user.id;
-  // A kártya háttere a gyakorló projekt képe (amíg nincs, a mintáé).
+  // A kártya háttere a túra projektjének képe (amíg nincs, a mintáé).
   const [practiceImage, setPracticeImage] = useState<string | null>(null);
   const sampleId = config.onboarding.sampleProjectId;
   useEffect(() => {
@@ -61,7 +61,7 @@ export function MyProjects({ config }: { config: Config }) {
     void loadProject(id, userId).then((p) => {
       if (!alive || !p) return;
       setPracticeImage(p.imagePath || null);
-      if (practiceId) setPracticeDone(practiceSteps(p, false).filter(Boolean).length);
+      if (practiceId) setPracticeDone(tourSteps(p).filter(Boolean).length);
     });
     return () => {
       alive = false;
@@ -107,11 +107,11 @@ export function MyProjects({ config }: { config: Config }) {
               {/* A címke és a lépésszám egy sorban, a címtől egy fokkal távolabb; cím és leírás szorosan együtt. */}
               <div className="mb-tight flex flex-wrap items-center justify-between gap-related">
                 <Badge variant="secondary">{t('teacher.onboarding.cardBadge')}</Badge>
-                <span className="text-sm text-muted-foreground group-data-cover/card:text-foreground">
-                  {practiceDone
-                    ? t('teacher.onboarding.cardProgress', { done: practiceDone, total: config.onboarding.steps })
-                    : t('teacher.onboarding.stepsCount', { total: config.onboarding.steps })}
-                </span>
+                {practiceDone > 0 && (
+                  <span className="text-sm text-muted-foreground group-data-cover/card:text-foreground">
+                    {t('teacher.onboarding.progress', { done: practiceDone, total: TOUR_STEPS - 1 })}
+                  </span>
+                )}
               </div>
               <CardTitle>
                 <h2>{t('teacher.onboarding.cardTitle')}</h2>
@@ -121,15 +121,23 @@ export function MyProjects({ config }: { config: Config }) {
             {/* Üres csík hibának hatna: a haladás az első kész lépéstől látszik. */}
             {practiceDone > 0 && (
               <CardContent>
-                <Progress aria-label={t('teacher.onboarding.progressLabel')} value={(practiceDone / config.onboarding.steps) * 100} />
+                <Progress aria-label={t('teacher.onboarding.progressLabel')} value={(practiceDone / (TOUR_STEPS - 1)) * 100} />
               </CardContent>
             )}
             {/* A gomb a leírás alatt, ugyanabban a kártyában (elválasztó csík nélkül). */}
             <CardContent>
-              <LinkButton href={practiceId ? `/szerkeszto/${practiceId}` : '/minta'} variant="outline">
-                {practiceId ? t('teacher.onboarding.cardContinue') : t('teacher.onboarding.cardStart')}
-                <ArrowRight data-icon="inline-end" aria-hidden="true" />
-              </LinkButton>
+              {/* Elkezdett túra: vissza a projektjéhez; különben új projekt, és a szerkesztőben indul a túra. */}
+              {practiceId ? (
+                <LinkButton href={`/szerkeszto/${practiceId}`} variant="outline">
+                  {t('teacher.onboarding.cardContinue')}
+                  <ArrowRight data-icon="inline-end" aria-hidden="true" />
+                </LinkButton>
+              ) : (
+                <Button variant="outline" onPress={() => setCreating(true)}>
+                  {t('teacher.onboarding.cardStart')}
+                  <ArrowRight data-icon="inline-end" aria-hidden="true" />
+                </Button>
+              )}
             </CardContent>
             </div>
           </Card>

@@ -30,7 +30,7 @@ import { SoundsPanel, type Selection } from '../../components/editor/SoundsPanel
 import { stopPreview } from '../../components/editor/SoundCard';
 import { Icon } from '../../components/Icon';
 import type { Config, Point } from '../../lib/data';
-import { OnboardingPanel } from '../../components/editor/OnboardingPanel';
+import { TourPanel } from '../../components/editor/TourPanel';
 import { ProjectPanel, type ProjectTextPatch } from '../../components/editor/ProjectPanel';
 import { SharePanel } from '../../components/editor/SharePanel';
 import {
@@ -66,7 +66,7 @@ import {
   type History,
   type ProjectValues,
 } from '../../lib/history';
-import { completeOnboarding, guideTarget, practiceSteps, startPractice, useOnboarding } from '../../lib/onboarding';
+import { bindTourProject, completeOnboarding, guideTarget, markTour, tourSteps, useOnboarding } from '../../lib/onboarding';
 import { uploadFile } from '../../lib/teacher';
 import { t } from '../../lib/i18n';
 import { useSession } from '../../lib/supabase';
@@ -80,8 +80,8 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
   const params = useParams();
   const id = projectId ?? params.id;
   const [onboarding, reloadOnboarding] = useOnboarding();
-  const [starting, setStarting] = useState(false);
-  const [startError, setStartError] = useState(false);
+  // A túra lépései localStorage-ből is olvasnak (Kezdjük, Előnézet): ez a számláló újraszámoltatja őket.
+  const [tourTick, setTourTick] = useState(0);
   const navigate = useNavigate();
   const session = useSession();
   const userId = session?.user.id;
@@ -478,40 +478,27 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
 
   const readOnly = project.readOnly;
   const sampleMode = readOnly && project.id === config.onboarding.sampleProjectId;
-  const steps = project.isPractice ? practiceSteps(project, Boolean(onboarding?.done)) : [];
-  const showOnboarding = sampleMode || project.isPractice;
-  // Első lépések: a következő teendő eleme kék keretet kap; a fókusz nem mozdul.
-  const guide = project.isPractice && !onboarding?.done ? guideTarget(project, steps, tab, selection) : null;
+  // Onboarding-túra (V2): az első saját projekten fut, amíg a pedagógus végig nem ér vagy el nem rejti.
+  const tourOn = !readOnly && onboarding !== null && !onboarding.done && (onboarding.tourProjectId ?? project.id) === project.id;
+  void tourTick;
+  const steps = tourOn ? tourSteps(project) : [];
+  // A mostani lépés eleme kiemelést kap; a fókusz nem mozdul.
+  const guide = tourOn ? guideTarget(project, steps, tab, selection) : null;
   const guideClass = (g: string) => (guide?.guide === g ? 'guide-target' : undefined);
 
-  // Minta → „Most te jössz”: a pedagógus saját gyakorló projektje a minta képével.
-  async function startOwnPractice() {
+  async function hideTour() {
     if (!userId) return;
-    setStarting(true);
-    setStartError(false);
-    try {
-      const practiceId = await startPractice(userId, config.onboarding.sampleProjectId);
-      navigate(`/szerkeszto/${practiceId}`);
-    } catch {
-      setStartError(true);
-      setStarting(false);
-    }
+    await completeOnboarding(userId);
+    reloadOnboarding();
   }
 
-  // Előnézet; a gyakorló projektben az utolsó lépés: ha a többi kész, az Első lépések teljesül.
-  async function openPreview() {
-    if (project && userId && project.isPractice && !onboarding?.done && steps.slice(0, -1).every(Boolean)) {
-      await completeOnboarding(userId);
-      reloadOnboarding();
-    }
+  // Előnézet; a túrában ez a 7. lépés.
+  function openPreview() {
+    if (tourOn) markTour('previewed', project!.id);
     navigate(`/kep/${project!.id}`);
   }
 
-  const title = sampleMode
-    ? t('teacher.onboarding.sampleTitle', { title: project.title })
-    : project.isPractice
-      ? t('teacher.onboarding.practiceTitle', { title: project.title })
-      : project.title;
+  const title = sampleMode ? t('teacher.onboarding.sampleTitle', { title: project.title }) : project.title;
 
   return (
     <div className="flex h-dvh flex-col">
@@ -543,7 +530,7 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
               <span>{t(`teacher.editor.status.${status}`)}</span>
             </span>
             <div className="flex items-center gap-tight max-md:hidden">
-              <Button variant="outline" className={guideClass('preview')} onPress={() => void openPreview()}>
+              <Button variant="outline" className={guideClass('preview')} onPress={openPreview}>
                 <Icon name="eye" data-icon="inline-start" />
                 {t('teacher.editor.preview')}
               </Button>
@@ -568,16 +555,6 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
 
       {/* Rács: bal oszlopban felül az Első lépések (ha van), alatta a rajzterület; jobbra a panel teljes magasságban. */}
       <div className="hidden min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] md:grid md:grid-cols-[minmax(0,1fr)_var(--editor-panel-w-narrow)] lg:grid-cols-[minmax(0,1fr)_var(--editor-panel-w)]">
-        {showOnboarding && (
-          <OnboardingPanel
-            mode={sampleMode ? 'sample' : 'practice'}
-            steps={sampleMode ? Array(config.onboarding.steps).fill(false) : steps}
-            finished={project.isPractice && Boolean(onboarding?.done)}
-            onStart={() => void startOwnPractice()}
-            starting={starting}
-            startError={startError}
-          />
-        )}
         <main className="@container col-start-1 row-start-2 flex min-h-0 min-w-0 flex-col items-center gap-related p-page">
           <Toolbar aria-label={t('teacher.editor.toolbarLabel')} className="draw-toolbar">
             {/* Ahol a felirat elrejtőzik (keskeny rajzterület), ugyanott kör alakú lesz a gomb: ikon-gombként koncentrikus a sáv ívével. */}
@@ -709,6 +686,22 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
         </main>
 
         <aside className="col-start-2 row-span-2 row-start-1 flex min-h-0 flex-col bg-card" aria-label={t('teacher.editor.panelLabel')}>
+          {tourOn && (
+            <div className="shrink-0 px-page pt-page">
+              <TourPanel
+                steps={steps}
+                onStart={() => {
+                  markTour('started', project.id);
+                  setTourTick((n) => n + 1);
+                  // Innentől a túra ehhez a projekthez kötődik.
+                  if (userId && !onboarding?.tourProjectId) void bindTourProject(userId, project.id).then(reloadOnboarding);
+                }}
+                onHide={() => void hideTour()}
+                onShare={() => setShareOpen(true)}
+                onFinish={() => void hideTour()}
+              />
+            </div>
+          )}
           {/* A fülsor fent marad, alatta a fül tartalma görgethető. */}
           <Tabs selectedKey={tab} onSelectionChange={(key) => setTab(key as typeof tab)} className="min-h-0 flex-1">
             <div className="shrink-0 px-page pt-page pb-tight">

@@ -1,10 +1,12 @@
 import { textVariants } from '@/components/ui/typography';
 import { Logo } from '../components/Logo';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link as AriaLink } from 'react-aria-components';
 import type { Config } from '@/lib/data';
 import { t, tList } from '@/lib/i18n';
-import { LinkButton, buttonVariants } from '@/components/ui/button';
+import { Button, LinkButton, buttonVariants } from '@/components/ui/button';
+import { useSession } from '@/lib/supabase';
+import { restartTour } from '@/lib/onboarding';
 import { SiteFooterBar } from '@/components/SiteHeader';
 import { cn } from '@/lib/utils';
 
@@ -15,6 +17,8 @@ const page = 'px-page';
 
 /** Súgó (2.1): a gyerek oldal és a pedagógus oldal használata, szakaszonként. */
 export function Help({ config }: { config: Config }) {
+  const session = useSession();
+  const [restarted, setRestarted] = useState(false);
   useEffect(() => {
     document.title = t('help.documentTitle');
   }, []);
@@ -61,6 +65,28 @@ export function Help({ config }: { config: Config }) {
             </div>
           </section>
         ))}
+
+        {/* A bevezető túra újraindítása: csak bejelentkezett pedagógusnak (napló, Onboarding). */}
+        {session && (
+          <section aria-labelledby="help-tour" className="flex max-w-3xl flex-col items-start gap-related">
+            <div className="flex flex-col gap-row">
+              <h2 id="help-tour" className={textVariants({ role: 'heading' })}>
+                {t('help.tourTitle')}
+              </h2>
+              <p className={textVariants({ role: 'body' })}>{t('help.tourText')}</p>
+            </div>
+            <Button
+              variant="outline"
+              isDisabled={restarted}
+              onPress={() => void restartTour(session.user.id).then(() => setRestarted(true))}
+            >
+              {t('help.tourRestart')}
+            </Button>
+            <p role="status" className="font-semibold empty:hidden">
+              {restarted ? t('help.tourRestarted') : ''}
+            </p>
+          </section>
+        )}
 
         <div className="flex flex-col items-start gap-related">
           <p className="text-lg">{t('help.contact')}</p>
