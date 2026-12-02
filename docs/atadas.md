@@ -17,6 +17,8 @@ A felületen még helykitöltők vannak; ezeket az alapítvány adja meg (`publi
 
 - **GitHub repó:** most `benjamin-rigo/csanyi-2.0`. Átadáskor: átruházás az alapítvány GitHub szervezetére (Settings → Transfer ownership), vagy ők forkolják.
 - **Weboldal:** most GitHub Pages, `https://benjamin-rigo.github.io/csanyi-2.0/`, minden `main` pushra frissül (`.github/workflows/deploy.yml`). Átadáskor a repó átruházásával a cím is megváltozik.
+- **Megosztási előnézet és ikonok:** a weboldal teljes címe a `.env`-ben van (`VITE_SITE_URL`, a megosztott link képéhez és címéhez kell). Domainváltáskor ezt kell átírni. Az ikonok és a megosztási kép a `public/`-ban (`favicon-32.png`, `apple-touch-icon.png`, `icon-*.png`, `og-image.jpg`, `manifest.webmanifest`).
+- **Dependabot:** `.github/dependabot.yml`, hetente nézi az npm csomagokat és a GitHub Actions lépéseket, és PR-t nyit a repó alapágára (`main`). Átadáskor a repóval együtt megy.
 - **Domain:** most nincs. Átadáskor saját domain (pl. az alapítványé) beállítása a GitHub Pages-en (Settings → Pages → Custom domain), és a `BASE_PATH` módosítása a workflow-ban (domainen `/`).
 
 - **2.1-es felület (külön repó):** most `benjamin-rigo/csanyi-2.1`, `https://benjamin-rigo.github.io/csanyi-2.1/`, a `csanyi-2.0` repó `v2` ágából. Saját Supabase-projektje van (2026-12-01, lásd 2.), a 2.0 adataitól független. Átadáskor ugyanúgy átruházandó, mint a fő repó.
