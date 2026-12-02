@@ -118,7 +118,9 @@ export function MyProjects({ config }: { config: Config }) {
                 <span aria-hidden="true" className="relative bg-background/70" />
               </>
             )}
-            <div className="relative flex flex-col gap-(--card-spacing) py-(--card-spacing)">
+            {/* Széles képernyőn balra a szöveg és a haladás, jobbra középen a gomb; keskenyen a gomb a szöveg alatt. */}
+            <div className="relative flex flex-col gap-(--card-spacing) py-(--card-spacing) sm:flex-row sm:items-center">
+            <div className="flex min-w-0 flex-1 flex-col gap-(--card-spacing)">
             <CardHeader>
               {/* A címke és a lépésszám egy sorban, a címtől egy fokkal távolabb; cím és leírás szorosan együtt. */}
               <div className="mb-tight flex flex-wrap items-center justify-between gap-related">
@@ -140,8 +142,8 @@ export function MyProjects({ config }: { config: Config }) {
                 <Progress aria-label={t('teacher.onboarding.progressLabel')} value={(practiceDone / (TOUR_STEPS - 1)) * 100} />
               </CardContent>
             )}
-            {/* A gomb a leírás alatt, ugyanabban a kártyában (elválasztó csík nélkül). */}
-            <CardContent>
+            </div>
+            <CardContent className="shrink-0">
               {/* Elkezdett túra: vissza a projektjéhez; különben új projekt, és a szerkesztőben indul a túra. */}
               {practiceId ? (
                 <LinkButton href={`/szerkeszto/${practiceId}`} variant="outline">
