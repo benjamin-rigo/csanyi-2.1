@@ -129,7 +129,20 @@ test('onboarding-túra: a Súgóból újraindítva, a lépések a munkával telj
   await page.getByRole('button', { name: 'Vissza a szerkesztőbe' }).click();
   await expect(page).toHaveURL(editorUrl);
 
-  await tour.getByRole('button', { name: 'Túra elrejtése' }).click();
+  // A Projektjeim kártyája a túra végéig látszik, a haladással (Kezdjük, hangmező, név, előnézet: 4 kész).
+  await page.goto('/projektjeim');
+  await expect(page.getByText('4/7 kész')).toBeVisible();
+  await page.getByRole('link', { name: 'Folytatás' }).click();
+  await expect(page).toHaveURL(editorUrl);
+
+  // A kihagyás megerősítést kér: Mégse után a túra megmarad, Kihagyás után eltűnik.
+  await tour.getByRole('button', { name: 'Túra kihagyása' }).click();
+  const confirm = page.getByRole('alertdialog', { name: 'Kihagyod a túrát?' });
+  await expect(confirm).toBeVisible();
+  await confirm.getByRole('button', { name: 'Mégse' }).click();
+  await expect(tour).toBeVisible();
+  await tour.getByRole('button', { name: 'Túra kihagyása' }).click();
+  await confirm.getByRole('button', { name: 'Kihagyás' }).click();
   await expect(tour).toBeHidden();
 });
 

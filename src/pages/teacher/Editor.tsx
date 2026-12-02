@@ -82,6 +82,8 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
   const [onboarding, reloadOnboarding] = useOnboarding();
   // A túra lépései localStorage-ből is olvasnak (Kezdjük, Előnézet): ez a számláló újraszámoltatja őket.
   const [tourTick, setTourTick] = useState(0);
+  // A túra kihagyása megerősítéssel (egy véletlen kattintás ne zárja le).
+  const [confirmSkip, setConfirmSkip] = useState(false);
   const navigate = useNavigate();
   const session = useSession();
   const userId = session?.user.id;
@@ -696,7 +698,7 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
                   // Innentől a túra ehhez a projekthez kötődik.
                   if (userId && !onboarding?.tourProjectId) void bindTourProject(userId, project.id).then(reloadOnboarding);
                 }}
-                onHide={() => void hideTour()}
+                onHide={() => setConfirmSkip(true)}
                 onShare={() => setShareOpen(true)}
                 onFinish={() => void hideTour()}
               />
@@ -721,6 +723,7 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
                 onCategories={onCategories}
                 onReplaceImage={onReplaceImage}
                 onDelete={() => setConfirmProjectDelete(true)}
+                deleteLocked={project.id === config.onboarding.sampleProjectId}
               />
             </TabsContent>
             <TabsContent id="sounds" className="min-h-0 flex-1 overflow-y-auto px-page pb-page">
@@ -787,6 +790,25 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
           <AlertDialogCancel>{t('teacher.editor.fields.cancel')}</AlertDialogCancel>
           <AlertDialogAction variant="destructive" onPress={() => confirmDelete && void removeField(confirmDelete)}>
             {t('teacher.editor.fields.deleteConfirm')}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialog>
+
+      <AlertDialog isOpen={confirmSkip} onOpenChange={setConfirmSkip} size="sm">
+        <AlertDialogHeader>
+          <AlertDialogTitle>{t('teacher.onboarding.skipTitle')}</AlertDialogTitle>
+          <AlertDialogDescription>{t('teacher.onboarding.hideHelp')}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>{t('teacher.editor.project.cancel')}</AlertDialogCancel>
+          <AlertDialogAction
+            variant="outline"
+            onPress={() => {
+              setConfirmSkip(false);
+              void hideTour();
+            }}
+          >
+            {t('teacher.onboarding.skipConfirm')}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialog>

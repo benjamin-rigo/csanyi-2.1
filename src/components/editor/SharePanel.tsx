@@ -42,9 +42,8 @@ export function SharePanel({
 }) {
   const [copied, setCopied] = useState(false);
   const missing = projectMissing(project);
-  // Hangmező felvett leírás nélkül nem osztható meg linkkel sem: felolvasó nélkül ez szól (gépi hang nincs).
-  const noVoice = missing.some((m) => m.kind === 'fieldDescriptionSound');
-  const blocked = (value: string) => (value === 'gallery' && missing.length > 0) || (value === 'link' && noVoice);
+  // Galériába csak teljes projekt kerülhet; linkkel bármi megosztható (döntésnapló).
+  const blocked = (value: string) => value === 'gallery' && missing.length > 0;
   const url = shareUrl(project.id);
   const projectItems = missing.filter((m) => m.kind === 'image' || m.kind === 'title' || m.kind === 'shortDescription');
   const soundItems = missing.filter((m) => m.kind === 'background' || m.kind === 'fields');
@@ -112,7 +111,7 @@ export function SharePanel({
       {missing.length > 0 && (
         <Alert role="status" id="share-missing">
           <CircleAlert />
-          <AlertTitle>{t(noVoice ? 'teacher.editor.share.notReadyLink' : 'teacher.editor.share.notReady')}</AlertTitle>
+          <AlertTitle>{t('teacher.editor.share.notReady')}</AlertTitle>
           <AlertDescription>
             {/* Fülek szerint csoportosítva, hangmezőnként egy sor: mi hiányzik belőle (ne ismétlődjön ugyanaz a név). */}
             {projectItems.length > 0 && (

@@ -388,10 +388,10 @@ export async function setProjectCategories(projectId: string, ids: string[]) {
 
 export const deleteProject = (id: string) => check(supabase.from('projects').delete().eq('id', id));
 
-/** A galériába kerülés feltételei (döntésnapló), ugyanaz, mint az adatbázis project_missing() függvénye. */
+/** A galériába kerülés feltételei (döntésnapló), ugyanaz, mint az adatbázis project_missing() függvénye. A leíró hang nem feltétel (2026-12-02). */
 export type Missing =
   | { kind: 'image' | 'title' | 'shortDescription' | 'background' | 'fields' }
-  | { kind: 'fieldName' | 'fieldDescription' | 'fieldSound' | 'fieldDescriptionSound'; fieldId: string };
+  | { kind: 'fieldName' | 'fieldDescription' | 'fieldSound'; fieldId: string };
 
 export function projectMissing(p: EditorProject): Missing[] {
   const out: Missing[] = [];
@@ -404,7 +404,6 @@ export function projectMissing(p: EditorProject): Missing[] {
     if (!f.name.trim()) out.push({ kind: 'fieldName', fieldId: f.id });
     if (!f.description.trim()) out.push({ kind: 'fieldDescription', fieldId: f.id });
     if (!f.sounds.length) out.push({ kind: 'fieldSound', fieldId: f.id });
-    if (!f.descriptionSound) out.push({ kind: 'fieldDescriptionSound', fieldId: f.id });
   }
   return out;
 }

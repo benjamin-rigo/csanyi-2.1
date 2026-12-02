@@ -22,6 +22,7 @@ export function ProjectPanel({
   onCategories,
   onReplaceImage,
   onDelete,
+  deleteLocked,
   readOnly = false,
 }: {
   project: EditorProject;
@@ -30,6 +31,8 @@ export function ProjectPanel({
   onCategories: (ids: string[]) => void;
   onReplaceImage: (file: File) => Promise<void>;
   onDelete: () => void;
+  /** A minta nem törölhető: a gomb látszik, de le van tiltva, indoklással. */
+  deleteLocked?: boolean;
   /** Minta: minden mező csak olvasható. */
   readOnly?: boolean;
 }) {
@@ -124,9 +127,9 @@ export function ProjectPanel({
           <FieldTitle id="project-delete" role="heading" aria-level={2}>
             {t('teacher.editor.project.deleteTitle')}
           </FieldTitle>
-          <FieldDescription>{t('teacher.editor.project.deleteText')}</FieldDescription>
+          <FieldDescription>{deleteLocked ? t('teacher.projects.sampleLocked') : t('teacher.editor.project.deleteText')}</FieldDescription>
         </div>
-        <Button variant="destructive" onPress={onDelete}>
+        <Button variant="destructive" onPress={onDelete} isDisabled={deleteLocked}>
           {t('teacher.editor.project.deleteButton')}
         </Button>
       </section>

@@ -19,7 +19,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Empty, EmptyContent, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
-import { deleteProject, loadProject } from '../../lib/editor';
+import { deleteProject, loadProject, type EditorProject } from '../../lib/editor';
 import { Icon } from '../../components/Icon';
 import { TOUR_STEPS, tourSteps, useOnboarding } from '../../lib/onboarding';
 import { TeacherLayout } from '../../components/TeacherLayout';
@@ -54,6 +54,16 @@ export function MyProjects({ config }: { config: Config }) {
   // A kártya háttere a túra projektjének képe (amíg nincs, a mintáé).
   const [practiceImage, setPracticeImage] = useState<string | null>(null);
   const sampleId = config.onboarding.sampleProjectId;
+  // A minta (döntés 2026-12-02: a Róka): üres listánál ezt látja az új pedagógus, csak olvasható nézetben nyílik.
+  const [sample, setSample] = useState<EditorProject | null>(null);
+  useEffect(() => {
+    if (!sampleId || !userId) return;
+    let alive = true;
+    void loadProject(sampleId, userId).then((p) => alive && setSample(p));
+    return () => {
+      alive = false;
+    };
+  }, [sampleId, userId]);
   useEffect(() => {
     const id = practiceId ?? sampleId;
     if (!id || !userId) return;
@@ -145,7 +155,15 @@ export function MyProjects({ config }: { config: Config }) {
 
         {projects.status === 'error' && <p role="alert">{t('teacher.projects.loadError')}</p>}
         {projects.status === 'ready' &&
-          (projects.data.length === 0 ? (
+          (projects.data.length === 0 && sample ? (
+            // Üres lista helyett a minta: egy kész hangos kép, amit megnézhet, mielőtt az elsőt elkezdi.
+            <div className="flex flex-col gap-related">
+              <p className="text-muted-foreground">{t('teacher.projects.emptySample')}</p>
+              <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3" aria-label={t('teacher.projects.listLabel')}>
+                <SampleTile project={sample} />
+              </ul>
+            </div>
+          ) : projects.data.length === 0 ? (
             <Empty>
               <EmptyHeader>
                 <EmptyTitle>{t('teacher.projects.empty')}</EmptyTitle>
@@ -161,7 +179,7 @@ export function MyProjects({ config }: { config: Config }) {
           ) : (
             <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3" aria-label={t('teacher.projects.listLabel')}>
               {projects.data.map((p) => (
-                <ProjectTile key={p.id} project={p} onDelete={() => setDeleting(p)} />
+                <ProjectTile key={p.id} project={p} isSample={p.id === sampleId} onDelete={() => setDeleting(p)} />
               ))}
             </ul>
           ))}
@@ -189,7 +207,35 @@ export function MyProjects({ config }: { config: Config }) {
   );
 }
 
-function ProjectTile({ project, onDelete }: { project: ProjectSummary; onDelete: () => void }) {
+/** A minta kártyája az üres listában: a csak olvasható minta nézetet nyitja, műveletek nélkül. */
+function SampleTile({ project }: { project: EditorProject }) {
+  return (
+    <li>
+      <Card className="relative h-full">
+        <Thumb src={project.imagePath ? assetUrl(project.imagePath) : null} />
+        <CardHeader>
+          <CardTitle>
+            <h2>
+              <AriaLink
+                href="/minta"
+                className="outline-none after:absolute after:inset-0 after:content-['']"
+                aria-label={t('teacher.projects.sampleOpen', { title: project.title })}
+              >
+                {project.title}
+              </AriaLink>
+            </h2>
+          </CardTitle>
+          <CardDescription className="col-span-2 mt-tight flex flex-wrap items-center justify-between gap-x-tight gap-y-row">
+            <Badge variant="secondary">{t('teacher.projects.sampleBadge')}</Badge>
+            <span>{t('teacher.projects.fieldCount', { count: project.fields.length })}</span>
+          </CardDescription>
+        </CardHeader>
+      </Card>
+    </li>
+  );
+}
+
+function ProjectTile({ project, isSample, onDelete }: { project: ProjectSummary; isSample: boolean; onDelete: () => void }) {
   const title = project.title || t('teacher.projects.untitled');
   return (
     <li>
@@ -229,10 +275,14 @@ function ProjectTile({ project, onDelete }: { project: ProjectSummary; onDelete:
               <Button size="icon" variant="ghost" aria-label={t('teacher.editor.layers.actions', { title })}>
                 <Icon name="more" />
               </Button>
-              <DropdownMenu placement="bottom end">
+              {/* A minta nem törölhető: a pont látszik, letiltva, alatta az ok. */}
+              <DropdownMenu placement="bottom end" disabledKeys={isSample ? ['delete'] : []}>
                 <DropdownMenuItem id="delete" textValue={t('teacher.editor.project.deleteTitle')} variant="destructive" onAction={onDelete}>
                   <Icon name="trash" />
-                  {t('teacher.editor.project.deleteTitle')}
+                  <span className="flex flex-col">
+                    {t('teacher.editor.project.deleteTitle')}
+                    {isSample && <span className="text-sm text-muted-foreground">{t('teacher.projects.sampleLocked')}</span>}
+                  </span>
                 </DropdownMenuItem>
               </DropdownMenu>
             </DropdownMenuTrigger>
