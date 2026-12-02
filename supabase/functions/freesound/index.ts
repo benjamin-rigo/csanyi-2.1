@@ -2,7 +2,11 @@
 // a böngésző nem látja. Csak bejelentkezett pedagógus hívhatja: a kérés belépési tokenjét a Supabase-szel ellenőrizzük,
 // így a nyilvános kulccsal nem lehet elhasználni a napi keretet.
 // Csak CC0 (Creative Commons 0) hangokat adunk vissza (döntésnapló).
-// A Freesound címkéi szinte mind angolok, ezért a keresőszót előbb angolra fordítjuk (MyMemory, ingyenes, kulcs nélkül).
+// A Freesound címkéi szinte mind angolok, ezért a keresőszót előbb angolra fordítjuk: a gyakori szavakat a saját szótárból,
+// a többit a MyMemory-val (ingyenes, kulcs nélkül). Ha a fordítás nem sikerül, a beírt szóval keresünk (lehet, hogy eleve angol),
+// de a válasz jelzi (untranslated), és a hangválasztó angol szót javasol: nem csendben (döntés 2026-12-02).
+
+import { DICTIONARY } from './dictionary.ts';
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -27,7 +31,15 @@ async function isSignedIn(req: Request): Promise<boolean> {
 // A függvény egy példánya több kérést is kiszolgál: ugyanazt a szót nem fordítjuk újra.
 const translations = new Map<string, string>();
 
-async function toEnglish(text: string): Promise<string> {
+/** Szótárból: csak ha a keresés minden szava ismert. */
+function fromDictionary(text: string): string | null {
+  const words = text.toLowerCase().split(/\s+/).filter(Boolean);
+  const english = words.map((w) => DICTIONARY[w]);
+  return english.every(Boolean) ? english.join(' ') : null;
+}
+
+/** Fordítás a MyMemory-val; null, ha nem sikerült (hiba, elfogyott a keret). */
+async function toEnglish(text: string): Promise<string | null> {
   const key = text.toLowerCase();
   const cached = translations.get(key);
   if (cached) return cached;
@@ -38,12 +50,12 @@ async function toEnglish(text: string): Promise<string> {
     const res = await fetch(url, { signal: AbortSignal.timeout(3000) });
     const data = await res.json();
     const translated = String(data?.responseData?.translatedText ?? '').trim();
-    // Hibánál (pl. elfogyott a napi keret) a MyMemory is 200-at ad, a hibát a responseStatus jelzi: ilyenkor az eredetivel keresünk.
-    const result = res.ok && Number(data?.responseStatus) === 200 && translated ? translated : text;
-    translations.set(key, result);
-    return result;
+    // Hibánál (pl. elfogyott a napi keret) a MyMemory is 200-at ad, a hibát a responseStatus jelzi.
+    if (!res.ok || Number(data?.responseStatus) !== 200 || !translated) return null;
+    translations.set(key, translated);
+    return translated;
   } catch {
-    return text;
+    return null;
   }
 }
 
@@ -73,9 +85,11 @@ Deno.serve(async (req) => {
   const pageNo = Math.max(1, Math.min(50, Number(page) || 1));
   let used = original;
   let data;
+  let untranslated = false;
   try {
-    const english = await toEnglish(original);
-    if (english.toLowerCase() !== original.toLowerCase()) {
+    const english = fromDictionary(original) ?? (await toEnglish(original));
+    untranslated = english === null;
+    if (english && english.toLowerCase() !== original.toLowerCase()) {
       data = await search(english, pageNo, key);
       used = english;
     }
@@ -92,6 +106,7 @@ Deno.serve(async (req) => {
       count: data.count,
       next: Boolean(data.next),
       searchedFor: used,
+      untranslated,
       results: data.results.map((r) => ({
         id: r.id,
         name: r.name,

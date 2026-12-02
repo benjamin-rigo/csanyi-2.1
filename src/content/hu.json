@@ -560,6 +560,7 @@
         "selectLabel": "{title} kiválasztása",
         "playing": "szól",
         "translated": "Angolul kerestük: {query}.",
+        "untranslated": "Most nem sikerült lefordítani: „{query}”, ezért így kerestünk. Ha magyarul írtad, próbáld angolul, például: tree, rain, bird.",
         "loadingMore": "További találatok betöltése…",
         "loadedMore": "{n} további találat."
       },

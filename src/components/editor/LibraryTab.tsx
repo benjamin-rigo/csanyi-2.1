@@ -1,6 +1,6 @@
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from '@/components/ui/item';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { CircleAlert } from 'lucide-react';
+import { CircleAlert, Info } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { TextInputField } from '@/components/AuthFields';
@@ -54,6 +54,8 @@ export function LibraryTab({
   const [results, setResults] = useState<LibraryResult[]>([]);
   const [count, setCount] = useState<number | null>(null);
   const [searchedFor, setSearchedFor] = useState('');
+  // A fordító nem érhető el: a beírt szóval kerestünk, ezért angol szót javaslunk (döntés 2026-12-02).
+  const [untranslated, setUntranslated] = useState(false);
   const [next, setNext] = useState(false);
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
@@ -75,6 +77,7 @@ export function LibraryTab({
           setResults(r.results);
           setCount(r.count);
           setSearchedFor(r.searchedFor);
+          setUntranslated(Boolean(r.untranslated));
           setNext(r.next);
           setPage(1);
           setStatus('idle');
@@ -95,7 +98,8 @@ export function LibraryTab({
       setPage(page + 1);
       setAnnounce(t('teacher.editor.picker.loadedMore', { n: r.results.length }));
     } catch {
-      setStatus('error');
+      // Egy régebbi keresés késve elbukott lapozása ne tegyen hibát az újabb keresés találatai fölé.
+      if (id === request.current) setStatus('error');
     } finally {
       setLoadingMore(false);
     }
@@ -142,6 +146,12 @@ export function LibraryTab({
         description={t('teacher.editor.picker.searchHelp')}
         autoFocus
       />
+      {untranslated && status === 'idle' && !empty && (
+        <Alert>
+          <Info />
+          <AlertDescription>{t('teacher.editor.picker.untranslated', { query: query.trim() })}</AlertDescription>
+        </Alert>
+      )}
       {status === 'error' && !empty && (
         <Alert variant="destructive" role="alert">
           <CircleAlert />

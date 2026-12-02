@@ -346,7 +346,7 @@ export interface LibraryResult {
 export async function searchLibrary(
   query: string,
   page: number,
-): Promise<{ count: number; next: boolean; searchedFor: string; results: LibraryResult[] }> {
+): Promise<{ count: number; next: boolean; searchedFor: string; untranslated?: boolean; results: LibraryResult[] }> {
   const { data, error } = await supabase.functions.invoke('freesound', { body: { query, page } });
   if (error) throw error;
   return data;
