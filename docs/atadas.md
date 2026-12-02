@@ -29,7 +29,6 @@ A felületen még helykitöltők vannak; ezeket az alapítvány adja meg (`publi
 - **Kulcsok:** a projekt címe és publikus kulcsa a repóban lévő `.env`-ben van (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`; nyilvános, a böngésző használja). A `service_role` kulcs csak a Supabase-ben van, a repóban soha. Új projektnél a `.env`-et kell átírni.
 - **Titkok az Edge Functions-ben** (Edge Functions → Secrets):
   - `FREESOUND_API_KEY`: a hangkönyvtárhoz (lásd 4.).
-  - `MYMEMORY_EMAIL`: a keresőszó-fordító kapcsolattartó címe (lásd 4.). Nem kötelező.
   - `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`: ezeket a Supabase magától adja.
 - **Függvények:** `freesound`, `teacher-account`, `storage-cleanup` (`supabase/functions/`). Új projektnél újra kell telepíteni őket; a `storage-cleanup`-nál a „Verify JWT” kikapcsolva (a hívást a Vaultban tárolt titok védi), és a név a telepítés előtt legyen `storage-cleanup`, mert ez lesz a címe.
 - **Napi takarítás (pg_cron):** `storage-cleanup` feladat, 3:00 UTC (Integrations → Cron). A Vaultban két titok: `project_url` (a projekt címe) és `storage_cleanup_secret` (a migráció generálja). Új projektben a `project_url`-t az új címre kell írni (Integrations → Vault).
@@ -46,7 +45,7 @@ A felületen még helykitöltők vannak; ezeket az alapítvány adja meg (`publi
 ## 4. Külső szolgáltatások
 
 - **Freesound** (CC0 hangkönyvtár): most a fejlesztő Freesound fiókjának API kulcsa. Átadáskor: az alapítvány saját fiókot és kulcsot kér (freesound.org/apiv2/apply), és átírja a `FREESOUND_API_KEY` titkot.
-- **MyMemory** (keresőszó fordítása angolra): fiók és kulcs nélkül működik, de akkor a Supabase közös IP-címe szerint napi 5 000 karakter a keret, és ezt más projektek is fogyasztják. A `MYMEMORY_EMAIL` titokkal (egy valódi kapcsolattartó cím) a keret napi 50 000 karakter, a címhez kötve. Most a fejlesztő állítja be; átadáskor az alapítvány címére kell átírni. Ha a fordító nem válaszol, a kereső a beépített szótárral fordít.
+- **MyMemory** (keresőszó fordítása angolra): fiók és kulcs nélkül működik, a pedagógus böngészője hívja közvetlenül, így mindenkinek a saját internetcíme szerinti napi kerete van (5 000 karakter). Ha nem válaszol, a kereső a beépített szótárral fordít. Átadáskor nincs teendő.
 
 ## 5. Tartalom és jogok
 

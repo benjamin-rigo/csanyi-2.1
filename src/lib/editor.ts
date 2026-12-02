@@ -347,12 +347,39 @@ export interface LibraryResult {
   preview: string;
 }
 
+const translations = new Map<string, string | null>();
+
+/**
+ * A keresőszó angolul (MyMemory, ingyenes, kulcs nélkül); null, ha nem sikerült. A böngészőből hívjuk, nem a függvényből:
+ * a MyMemory IP-címenként számolja a napi keretet, és a Supabase közös címéé hamar elfogy (döntés 2026-12-02).
+ */
+async function toEnglish(text: string): Promise<string | null> {
+  const key = text.toLowerCase();
+  if (translations.has(key)) return translations.get(key)!;
+  let english: string | null = null;
+  try {
+    const url = new URL('https://api.mymemory.translated.net/get');
+    url.searchParams.set('q', text);
+    url.searchParams.set('langpair', 'hu|en');
+    const res = await fetch(url, { signal: AbortSignal.timeout(3000) });
+    const data = await res.json();
+    const translated = String(data?.responseData?.translatedText ?? '').trim();
+    // Hibánál (pl. elfogyott a napi keret) a MyMemory is 200-at ad, a hibát a responseStatus jelzi.
+    if (res.ok && Number(data?.responseStatus) === 200 && translated) english = translated;
+  } catch {
+    // Nincs fordítás: a függvény a saját szótárával fordít.
+  }
+  translations.set(key, english);
+  return english;
+}
+
 /** Keresés a Freesound CC0 hangjai között (Supabase függvényen át, a kulcs ott marad). */
 export async function searchLibrary(
   query: string,
   page: number,
 ): Promise<{ count: number; next: boolean; searchedFor: string; untranslated?: boolean; results: LibraryResult[] }> {
-  const { data, error } = await supabase.functions.invoke('freesound', { body: { query, page } });
+  const english = await toEnglish(query);
+  const { data, error } = await supabase.functions.invoke('freesound', { body: { query, page, english } });
   if (error) throw error;
   return data;
 }

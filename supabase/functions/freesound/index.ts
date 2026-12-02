@@ -3,11 +3,10 @@
 // így a nyilvános kulccsal nem lehet elhasználni a napi keretet.
 // Csak CC0 (Creative Commons 0) hangokat adunk vissza (döntésnapló).
 // A Freesound címkéi szinte mind angolok, ezért a keresőszót előbb angolra fordítjuk: a gyakori szavakat a saját szótárból,
-// a többit a MyMemory-val (ingyenes, kulcs nélkül). Ha a fordítás nem sikerül, a beírt szóval keresünk (lehet, hogy eleve angol),
-// de a válasz jelzi (untranslated), és a hangválasztó angol szót javasol: nem csendben (döntés 2026-12-02).
-// Ha a fordító nem válaszol, a szótárban lévő szavakkal keresünk, az ismeretleneket kihagyjuk (döntés 2026-12-02).
-// A MyMemory kulcs nélkül a hívó IP-címe szerint számol, és a Supabase közös címének kerete hamar elfogy. Ha a
-// MYMEMORY_EMAIL titok be van állítva, a keret a címhez kötött és nagyobb (docs/atadas.md).
+// a többit a böngésző fordítja a MyMemory-val (english mező; a MyMemory IP-címenként számol, a Supabase közös címéé hamar
+// elfogy). Ha a böngésző nem tudta lefordítani, a szótárban lévő szavakkal keresünk, az ismeretleneket kihagyjuk. Ha egy szó
+// sem ismert, a beírt szóval keresünk (lehet, hogy eleve angol), és a válasz jelzi (untranslated), a hangválasztó angol szót
+// javasol (döntés 2026-12-02).
 
 import { DICTIONARY } from './dictionary.ts';
 
@@ -31,37 +30,11 @@ async function isSignedIn(req: Request): Promise<boolean> {
   return res.ok;
 }
 
-// A függvény egy példánya több kérést is kiszolgál: ugyanazt a szót nem fordítjuk újra.
-const translations = new Map<string, string>();
-
 /** Szótárból: a keresés ismert szavai angolul, és hogy mind ismert volt-e. */
 function fromDictionary(text: string): { english: string | null; complete: boolean } {
   const words = text.toLowerCase().split(/\s+/).filter(Boolean);
   const known = words.map((w) => DICTIONARY[w]).filter(Boolean);
   return { english: known.length ? known.join(' ') : null, complete: known.length === words.length };
-}
-
-/** Fordítás a MyMemory-val; null, ha nem sikerült (hiba, elfogyott a keret). */
-async function toEnglish(text: string): Promise<string | null> {
-  const key = text.toLowerCase();
-  const cached = translations.get(key);
-  if (cached) return cached;
-  try {
-    const url = new URL('https://api.mymemory.translated.net/get');
-    url.searchParams.set('q', text);
-    url.searchParams.set('langpair', 'hu|en');
-    const email = Deno.env.get('MYMEMORY_EMAIL');
-    if (email) url.searchParams.set('de', email);
-    const res = await fetch(url, { signal: AbortSignal.timeout(3000) });
-    const data = await res.json();
-    const translated = String(data?.responseData?.translatedText ?? '').trim();
-    // Hibánál (pl. elfogyott a napi keret) a MyMemory is 200-at ad, a hibát a responseStatus jelzi.
-    if (!res.ok || Number(data?.responseStatus) !== 200 || !translated) return null;
-    translations.set(key, translated);
-    return translated;
-  } catch {
-    return null;
-  }
 }
 
 async function search(query: string, page: number, key: string) {
@@ -83,7 +56,7 @@ Deno.serve(async (req) => {
   if (!key) return Response.json({ error: 'missing_key' }, { status: 500, headers: cors });
   if (!(await isSignedIn(req))) return Response.json({ error: 'unauthorized' }, { status: 401, headers: cors });
 
-  const { query, page = 1 } = await req.json().catch(() => ({}));
+  const { query, page = 1, english: translated } = await req.json().catch(() => ({}));
   if (typeof query !== 'string' || !query.trim()) return Response.json({ count: 0, results: [], next: false }, { headers: cors });
 
   const original = query.trim().slice(0, 100);
@@ -93,7 +66,8 @@ Deno.serve(async (req) => {
   let untranslated = false;
   try {
     const dictionary = fromDictionary(original);
-    const english = (dictionary.complete ? dictionary.english : await toEnglish(original)) ?? dictionary.english;
+    const fromClient = typeof translated === 'string' && translated.trim() ? translated.trim().slice(0, 100) : null;
+    const english = (dictionary.complete ? dictionary.english : fromClient) ?? dictionary.english;
     untranslated = english === null;
     if (english && english.toLowerCase() !== original.toLowerCase()) {
       data = await search(english, pageNo, key);
