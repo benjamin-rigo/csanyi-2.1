@@ -191,7 +191,8 @@ function PlayerScene({
     [announce],
   );
 
-  /** A „megtalált” hangmező (lágy szélnél a küszöb fölött): felirat, és bekapcsolt leírásnál képenként egyszer a leírás. */
+  /** A „megtalált” hangmező (lágy szélnél a küszöb fölött): felirat, és bekapcsolt leírásnál képenként egyszer a leírás,
+      ha a gyerek a hangmezőn marad (descriptionDelayMs); elhagyáskor vagy felengedéskor az időzítő törlődik. */
   const found = useCallback(
     (field: SoundField | null) => {
       if (field?.id === activeRef.current?.id) return;
@@ -230,9 +231,9 @@ function PlayerScene({
       if (!field) return announce(t('player.hint'));
       audioRef.current?.restartFields(layerVoices(field.id, field.sounds, 1));
       window.clearTimeout(describeTimer.current);
-      if (descriptionsRef.current) describeTimer.current = window.setTimeout(() => describe(field, true), v.descriptionDelayMs);
+      if (descriptionsRef.current) describeTimer.current = window.setTimeout(() => describe(field, true), v.replayDescriptionDelayMs);
     },
-    [announce, describe, v.descriptionDelayMs],
+    [announce, describe, v.replayDescriptionDelayMs],
   );
 
   const toggleDescriptions = useCallback(

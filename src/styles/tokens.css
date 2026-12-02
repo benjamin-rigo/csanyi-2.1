@@ -72,6 +72,8 @@
 
   /* Hero parallax: ennyit csúszik le a kép, amíg egy képernyőnyit görgetünk (a tartalom 100vh-t, a kép 85vh-t halad). */
   --hero-parallax-shift: 15vh;
+  /* Nyitókép: legalább a képernyő 60%-a, így nagy monitoron sem lapos, és 900 px magas képernyőn alatta még látszik a Témák cím. */
+  --hero-min-h: 60svh;
 
   /* Lapozó: a Kép infó panel szélessége széles képernyőn (a kép mellette marad). */
   --player-panel-w: 30rem;

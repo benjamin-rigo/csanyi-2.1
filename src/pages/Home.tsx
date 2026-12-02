@@ -57,7 +57,7 @@ export function Home({ gallery, config }: { gallery: Gallery; config: Config }) 
       </a>
       {/* Nyitókép: a festmény, rajta a fejléc és a cím. Rétegek egy rácscellában (nincs abszolút pozíció); a sötét fátyol adja a szöveg kontrasztját.
           A parallaxtól eltolt kép előre kerülne a rajzolásban, ezért a fátyol és a tartalom `relative` (eltolás nélkül), így marad a sorrend. */}
-      <div className="dark grid overflow-hidden text-foreground">
+      <div className="dark grid min-h-(--hero-min-h) overflow-hidden text-foreground">
         <img
           src={assetUrl(config.home.hero.src)}
           srcSet={`${assetUrl(config.home.hero.srcSmall)} 1000w, ${assetUrl(config.home.hero.srcMedium)} 1500w, ${assetUrl(config.home.hero.src)} 2000w`}
@@ -77,7 +77,7 @@ export function Home({ gallery, config }: { gallery: Gallery; config: Config }) 
               </LinkButton>
             </nav>
           </header>
-          <section aria-labelledby="home-title" className={cn(page, 'pt-group pb-group')}>
+          <section aria-labelledby="home-title" className={cn(page, 'flex flex-1 flex-col justify-center pt-group pb-group')}>
             <h1 id="home-title" className={cn(textVariants({ role: 'display' }), 'max-w-[12ch] break-words')}>
               {t('home.title')}
             </h1>
@@ -110,7 +110,7 @@ export function Home({ gallery, config }: { gallery: Gallery; config: Config }) 
               const image = config.home.topicImages[topic.id];
               const content = 'relative col-start-1 row-start-1 flex flex-col justify-between gap-related p-related';
               // Kép nélkül három felület váltakozik: zöld, homok, fekete. Szövegszínük mérve (7,79 / 13,54 / 15,27:1).
-              // Képpel a csempe sötét: egyenletes 80%-os fátyol adja a szöveg kontrasztját (DESIGN.md, Szöveg a képen).
+              // Képpel a csempe sötét: egyenletes 70%-os fátyol adja a szöveg kontrasztját (DESIGN.md, Szöveg a képen).
               const surface = image ? 'dark bg-background text-foreground' : ['bg-brand text-brand-foreground', 'bg-sand text-foreground', 'dark bg-background text-foreground'][i % 3];
               const arrow = image ? 'text-background' : ['text-brand', 'text-sand', 'text-background'][i % 3];
               return (
@@ -120,7 +120,7 @@ export function Home({ gallery, config }: { gallery: Gallery; config: Config }) 
                     data-topic={topic.id}
                     aria-label={t('home.topicLabel', { topic: topic.label, count })}
                     className={cn(
-                      'group grid h-full min-h-64 overflow-hidden rounded-3xl outline-none transition-transform duration-200 hover:-translate-y-1 focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background',
+                      'group grid aspect-4/3 h-full w-full min-h-64 overflow-hidden rounded-3xl outline-none transition-transform duration-200 hover:-translate-y-1 focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background',
                       surface,
                     )}
                   >
@@ -128,7 +128,7 @@ export function Home({ gallery, config }: { gallery: Gallery; config: Config }) 
                     {image && (
                       <>
                         <img src={assetUrl(image)} alt="" loading="lazy" className="col-start-1 row-start-1 h-0 min-h-full w-full object-cover contrast-125" />
-                        <span aria-hidden="true" className="relative col-start-1 row-start-1 bg-background/80" />
+                        <span aria-hidden="true" className="relative col-start-1 row-start-1 bg-background/70" />
                       </>
                     )}
                     <span className={content}>

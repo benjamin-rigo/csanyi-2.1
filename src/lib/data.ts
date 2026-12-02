@@ -80,6 +80,7 @@ export interface Config {
     descriptionThreshold: number;
     /** Bekapcsolt leírásoknál ennyi idő után jön a leírás a hang után. */
     descriptionDelayMs: number;
+    replayDescriptionDelayMs: number;
   };
   /** A főoldalon mindig látszó témák (üresen letiltva). */
   home: {

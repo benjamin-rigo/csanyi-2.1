@@ -38,7 +38,8 @@
     "welcomeSettleMs": 1500,
     "edgeMaxFraction": 0.08,
     "descriptionThreshold": 0.5,
-    "descriptionDelayMs": 1000
+    "descriptionDelayMs": 3500,
+    "replayDescriptionDelayMs": 1000
   },
   "auth": {
     "passwordMinLength": 8

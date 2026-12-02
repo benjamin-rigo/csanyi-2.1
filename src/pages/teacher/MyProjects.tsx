@@ -95,11 +95,11 @@ export function MyProjects({ config }: { config: Config }) {
 
         {onboarding && !onboarding.done && (
           <Card cover={Boolean(practiceImage)}>
-            {/* Kép, fátyol, tartalom egy rácscellában; a fátyol a kép legvilágosabb pontján is 4,5:1-et ad a halvány szövegnek. */}
+            {/* Kép, fátyol, tartalom egy rácscellában; a 70%-os fátyol a kép legvilágosabb pontján is 5,75:1-et ad a világos szövegnek. */}
             {practiceImage && (
               <>
                 <img src={assetUrl(practiceImage)} alt="" className="h-0 min-h-full w-full object-cover contrast-125" />
-                <span aria-hidden="true" className="relative bg-background/80" />
+                <span aria-hidden="true" className="relative bg-background/70" />
               </>
             )}
             <div className="relative flex flex-col gap-(--card-spacing) py-(--card-spacing)">

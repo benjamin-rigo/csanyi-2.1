@@ -222,7 +222,7 @@ Egy oszlop régiónként: egy képernyő-régió minden blokkja ugyanahhoz a bal
   - `related` 16 / md 24: egy csoport tagjai (kártyák egymás közt, bekezdések; nagy cím és a szövege, lásd lent).
   - `group` 32 / md 48: csoportok egy szakaszon belül (szakaszcím és tartalma, szöveg és gombsor); a sáv széle, ahol a háttérszín vált.
   - `section` 48 tömör; tágas 64 / md 96 / lg 128: szakaszok között azonos háttéren.
-  - **Hero (képes sáv):** tükörszimmetrikus. Fent a fejléc sora, lent egy vele azonos magasságú sor (a kép felirata), köztük a tartalom `group` közzel; így a tartalom fölött és alatt egyenlő a szabad tér.
+  - **Hero (képes sáv):** legalább a képernyő 60%-a (`--hero-min-h`), a tartalom függőlegesen középen; tükörszimmetrikus. Fent a fejléc sora, lent egy vele azonos magasságú sor (a kép felirata), köztük a tartalom `group` közzel; így a tartalom fölött és alatt egyenlő a szabad tér.
   - `page` 16 / md 24 / lg 48: az oldal bal és jobb széle.
   - Ellenőrzés: a mérőszkript jelzi a skálán kívüli értéket, és ha egy cím nincs közelebb a saját tartalmához, mint az előtte lévőhöz.
 - **Sűrűség:** `[data-density="kid"]` a főoldalon, a lapozóban és a Súgóban: 20 px-es szöveg, 56 px-es vezérlő, nagy kapcsoló. Alapból pedagógus: 17 px, 48 px.
@@ -239,7 +239,7 @@ Lapos rendszer: a rétegeket tónus választja el, nem árnyék. Szintek: alap, 
 ### Named Rules
 **A Tónus, nem árnyék Szabály.** Kártyán nincs keret és nincs árnyék; csak a lebegő elemek kapnak árnyékot.
 
-**A Szöveg a képen Szabály (döntés 2026-12-02).** Képes kártyán és csempén a kép a háttér, a szöveg rajta áll, alatta egyenletes 80%-os `background` fátyol. A képen csak világos (`foreground`) szöveg áll, halvány szürke (`muted-foreground`) soha, a leírás és a mellékszöveg sem. Mérve a kép legvilágosabb (fehér) pontján: 8,26:1. A kép kontrasztja 125% (`contrast-125`), hogy a fátyol alatt is látsszanak a színei; a fehér fehér marad, így a mérés érvényes. Elrendezés: a `Card` `cover` változata (kép, fátyol, tartalom egy rácscellában). Kivétel a nyitókép: rögzített, mért kép, 65%-os fátyollal.
+**A Szöveg a képen Szabály (döntés 2026-12-02).** Képes kártyán és csempén a kép a háttér, a szöveg rajta áll, alatta egyenletes 70%-os `background` fátyol, minden képes kártyán ugyanannyi. A képen csak világos (`foreground`) szöveg áll, halvány szürke (`muted-foreground`) soha, a leírás és a mellékszöveg sem. Mérve a kép legvilágosabb (fehér) pontján: 5,75:1, így bármilyen méretű világos szöveg olvasható rajta. A kép kontrasztja 125% (`contrast-125`), hogy a fátyol alatt is látsszanak a színei; a fehér fehér marad, így a mérés érvényes. Elrendezés: a `Card` `cover` változata (kép, fátyol, tartalom egy rácscellában). Kivétel a nyitókép: rögzített, mért kép, 65%-os fátyollal. A főoldal téma-csempéje 4:3 arányú, mint a projektkártya képe (döntés 2026-12-02).
 
 ## Shapes
 
