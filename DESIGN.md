@@ -211,17 +211,22 @@ Minden szint legalább 1,17-szerese az előzőnek; a címke a szöveg méretébe
 
 Egy oszlop régiónként: egy képernyő-régió minden blokkja ugyanahhoz a bal és jobb szélhez igazodik. Elrendezés csak flex/grid `gap`-pel; abszolút pozíció és beégetett méret nincs.
 
-- **Térközskála:** 4, 8, 16, 24, 32, 48, 64, 96, 128 px. Ez a nyers skála; oldalon nem ezt, hanem a szerepeket használjuk.
+- **Térközskála:** 4, 8, 12, 16, 24, 32, 48, 64, 96, 128 px (a 12 2026-12-02 óta, a sorok közé). Ez a nyers skála; oldalon nem ezt, hanem a szerepeket használjuk.
 - **Térköz-szerepek (2026-12-01):** az oldalakon csak ezek szerepelnek (`gap-related`, `mt-group`, `py-section`, `px-page`), nyers `mt-8` nem. Minden szint legalább másfélszerese az előzőnek, így a közelség mutatja, mi tartozik össze (Law of Proximity).
   - **Két sűrűség, ugyanazokkal a nevekkel:** alapból *tömör* (pedagógus és admin munkafelület: 8 / 16 / 32 / 48, nem nő a képernyővel, csak az oldalszél); a `[data-density="kid"]` oldalak (főoldal, lapozó, Súgó) *tágasak*, a szerepek a képernyővel nőnek.
-  - `tight` 8: egy elemen belül (ikon és szöveg, cím és alcím, linkek sortávja).
-  - `related` 16 / md 24: egy csoport tagjai (cím és a hozzá tartozó szöveg, kártyák egymás közt, bekezdések).
+  - `snug` 4: kis cím és a saját szövege (lásd lent).
+  - `tight` 8: egy soron belül (ikon és szöveg, egymás melletti címkék).
+  - `row` 12: sorok között (címke és mező, a kártya sorai, lista sorai, linkek sortávja). Döntés 2026-12-02: a 8 sorok között szűknek hatott.
+  - **Cím és a hozzá tartozó szöveg, a cím mérete szerint (döntés 2026-12-02):** `title` és `display` szerepű cím (oldalcím, ablakcím) alatt `tight` (8); minden kisebb cím (`heading`, `subheading`, kártya, listasor, hangkártya) alatt `snug` (4). Nagyobb betű mellett ugyanakkora köz szorosabbnak hat; a sormagasság (1,3–1,5) is hozzáad a látott közhöz, ezért a cím és a saját szövege szorosabb, mint a sorok közti `row`. Összevetés: `docs/design-javaslatok/cim-alatti-koz.html`. Ha a cím alatt nem szöveg, hanem címke- vagy gombsor áll, az külön sor: `row` (12).
+  - **Sortáv (döntés 2026-12-02):** minden szöveg (törzs, kicsi, címke, mezőcím) 150%; a címsorok (`display`, `title`, `heading`, `subheading`) a saját, szorosabb sortávjukat tartják.
+  - `related` 16 / md 24: egy csoport tagjai (kártyák egymás közt, bekezdések; nagy cím és a szövege, lásd lent).
   - `group` 32 / md 48: csoportok egy szakaszon belül (szakaszcím és tartalma, szöveg és gombsor); a sáv széle, ahol a háttérszín vált.
   - `section` 48 tömör; tágas 64 / md 96 / lg 128: szakaszok között azonos háttéren.
   - **Hero (képes sáv):** tükörszimmetrikus. Fent a fejléc sora, lent egy vele azonos magasságú sor (a kép felirata), köztük a tartalom `group` közzel; így a tartalom fölött és alatt egyenlő a szabad tér.
   - `page` 16 / md 24 / lg 48: az oldal bal és jobb széle.
   - Ellenőrzés: a mérőszkript jelzi a skálán kívüli értéket, és ha egy cím nincs közelebb a saját tartalmához, mint az előtte lévőhöz.
 - **Sűrűség:** `[data-density="kid"]` a főoldalon, a lapozóban és a Súgóban: 20 px-es szöveg, 56 px-es vezérlő, nagy kapcsoló. Alapból pedagógus: 17 px, 48 px.
+- **Pedagógus oldal (döntés 2026-12-02):** 768 px-től fix bal oldalsáv (18 rem), alul a profil; alatta fejléc és kicsúszó menü. A sáv és a tartalom felső margója azonos (24 px), a logó blokkja és az oldal fejléce fixen 96 px magas (`--page-head-h`), a tartalmuk függőlegesen középen áll; így a logó és az oldalcím egy sávban, a menü és a tartalom első eleme egy vonalban kezdődik, és a menü oldalváltáskor nem mozdul.
 - **Lapozó:** három soros rács (fejléc, kép, gombsor). Az érintőfelület a teljes képernyő; a fejléc és a gombsor a képernyőhöz igazodik (legfeljebb 48 rem széles oszlop), nem a képhez, így a gombok minden képnél ugyanott vannak. Telefonon a gombsor két sor.
 - **Szerkesztő:** fejléc (64 px), alatta rács: rajzterület és oldalpanel (344 / 384 px). A panel fülsora fent marad, a tartalom görget. 768 px alatt nem használható, üzenetet mutat.
 
@@ -233,6 +238,8 @@ Lapos rendszer: a rétegeket tónus választja el, nem árnyék. Szintek: alap, 
 
 ### Named Rules
 **A Tónus, nem árnyék Szabály.** Kártyán nincs keret és nincs árnyék; csak a lebegő elemek kapnak árnyékot.
+
+**A Szöveg a képen Szabály (döntés 2026-12-02).** Képes kártyán és csempén a kép a háttér, a szöveg rajta áll, alatta egyenletes 80%-os `background` fátyol. A képen csak világos (`foreground`) szöveg áll, halvány szürke (`muted-foreground`) soha, a leírás és a mellékszöveg sem. Mérve a kép legvilágosabb (fehér) pontján: 8,26:1. A kép kontrasztja 125% (`contrast-125`), hogy a fátyol alatt is látsszanak a színei; a fehér fehér marad, így a mérés érvényes. Elrendezés: a `Card` `cover` változata (kép, fátyol, tartalom egy rácscellában). Kivétel a nyitókép: rögzített, mért kép, 65%-os fátyollal.
 
 ## Shapes
 

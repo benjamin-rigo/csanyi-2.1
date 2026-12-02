@@ -91,7 +91,7 @@ test('szerkesztő billentyűzettel: eszköztár, lefúrás és vissza, hangvála
   // A rajzolás kijelölte az új hangmezőt: a panel a részleteken áll. Vissza a listára, a fókusz a hangmező sorára kerül.
   await page.getByRole('button', { name: 'Vissza a hangokhoz' }).focus();
   await page.keyboard.press('Enter');
-  const row = page.getByRole('option', { name: /Névtelen hangmező/ });
+  const row = page.getByRole('row', { name: /Névtelen hangmező/ });
   await expect(row).toBeFocused();
   // Enter a soron: részletek, a fókusz a névre.
   await page.keyboard.press('Enter');

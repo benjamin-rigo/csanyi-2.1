@@ -111,9 +111,9 @@ export function VoiceRecorder({
   );
 
   return (
-    <div className="flex flex-col gap-related" role="group" aria-labelledby="voice-title">
+    <div className="flex flex-col gap-row" role="group" aria-labelledby="voice-title">
       {/* Cím és segédszöveg együtt, előbb a teendő; alatta ugyanaz a hangkártya, mint a hangoknál, a műveletek a kártyán. */}
-      <div className="flex flex-col gap-tight">
+      <div className="flex flex-col gap-row">
         <FieldTitle id="voice-title">{t('teacher.editor.voice.title')}</FieldTitle>
         <FieldDescription>{t('teacher.editor.voice.help')}</FieldDescription>
       </div>

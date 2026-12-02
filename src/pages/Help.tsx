@@ -40,7 +40,7 @@ export function Help({ config }: { config: Config }) {
 
         {tList<Section>('help.sections').map((section) => (
           <section key={section.id} aria-labelledby={section.id} className="flex flex-col gap-group">
-            <div className="flex max-w-3xl flex-col gap-tight">
+            <div className="flex max-w-3xl flex-col gap-row">
               <h2 id={section.id} className={textVariants({ role: 'heading' })}>
                 {section.title}
               </h2>
@@ -50,8 +50,8 @@ export function Help({ config }: { config: Config }) {
             <div className="columns-1 gap-group md:columns-2 xl:columns-3">
               {section.topics.map((topic) => (
                 <div key={topic.title} className="mb-group break-inside-avoid">
-                  <h3 className={cn(textVariants({ role: 'subheading' }), 'mb-tight')}>{topic.title}</h3>
-                  <ul className="flex list-disc flex-col gap-tight pl-6 text-body marker:text-muted-foreground">
+                  <h3 className={cn(textVariants({ role: 'subheading' }), 'mb-row')}>{topic.title}</h3>
+                  <ul className="flex list-disc flex-col gap-row pl-6 text-body marker:text-muted-foreground">
                     {topic.items.map((item) => (
                       <li key={item}>{item.replace('{email}', config.contactEmail)}</li>
                     ))}

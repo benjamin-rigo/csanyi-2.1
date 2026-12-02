@@ -99,6 +99,11 @@ body {
 
 /* A kép saját színei elmosva töltik ki a kép melletti helyet. A kép közepéből (erősen ránagyítva), mert a szélén
    gyakran fehér papír vagy keret van, ami fehéres, homályos sávot adna; a nagyítás miatt a mosás széle sem látszik. */
+/* Kártya első elemeként a kép a kártya széléig ér, a sarkát a kártya íve vágja (gyári Card képes minta). */
+[data-slot="card"] > .project-thumb:first-child {
+  border-radius: 0;
+}
+
 .project-thumb::before {
   content: "";
   position: absolute;
@@ -525,7 +530,7 @@ body {
 .onboarding-head {
   display: flex;
   flex-direction: column;
-  gap: var(--space-tight);
+  gap: var(--space-row);
 }
 
 .onboarding-head-row {
@@ -819,7 +824,9 @@ div.onboarding-current {
 @theme inline {
   --font-heading: 'Bricolage Grotesque Variable', sans-serif;
   /* Térköz-szerepek Tailwind-osztályként (gap-related, mt-group, py-section…); értékük a tokens.css-ben. */
+  --spacing-snug: var(--space-snug);
   --spacing-tight: var(--space-tight);
+  --spacing-row: var(--space-row);
   --spacing-related: var(--space-related);
   --spacing-group: var(--space-group);
   --spacing-section: var(--space-section);
@@ -903,9 +910,9 @@ div.onboarding-current {
   --radius-4xl: 32px;
   /* A legkisebb szöveg 15 px (gyengénlátók): a gyári text-xs és text-sm is ennyi. */
   --text-xs: var(--sm-size);
-  --text-xs--line-height: 1.4;
+  --text-xs--line-height: 1.5;
   --text-sm: var(--sm-size);
-  --text-sm--line-height: 1.4;
+  --text-sm--line-height: 1.5;
 }
 
 :root {

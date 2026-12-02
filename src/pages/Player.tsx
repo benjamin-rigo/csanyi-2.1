@@ -375,7 +375,7 @@ function PlayerScene({
   const open = phase !== 'explore';
   const describedBy = phase === 'end' ? bodyId : `${headingId}-meta ${bodyId}`;
   const infoTitle = phase === 'end' ? t('player.endTitle') : project.title;
-  // Tagolás: cím és helyzet; a kép (leírás, hangok); az útmutató a billentyűkkel; a beállítás. Csoportok között group, csoporton belül tight.
+  // Tagolás: cím és helyzet; a kép (leírás, hangok); az útmutató a billentyűkkel; a beállítás. Csoportok között group, csoporton belül row.
   const infoContent = (title: React.ReactNode) => (
     <div className="flex flex-col gap-related">
       <div className="flex flex-col gap-tight">
@@ -392,7 +392,7 @@ function PlayerScene({
         <p id={bodyId}>{t('player.endText', { topic: topicLabel })}</p>
       ) : (
         <>
-          <div id={bodyId} className="flex flex-col gap-tight">
+          <div id={bodyId} className="flex flex-col gap-row">
             {project.shortDescription && <p>{project.shortDescription}</p>}
             <p>{soundsText}</p>
           </div>
@@ -402,7 +402,7 @@ function PlayerScene({
               <AlertTitle id={`${headingId}-how`} className="font-semibold">{t('player.howToTitle')}</AlertTitle>
               <p>{t(`player.howTo.${platform}`)}</p>
               {platform === 'desktop' && (
-                <dl className="mt-tight flex flex-wrap gap-x-related gap-y-tight text-sm">
+                <dl className="mt-row flex flex-wrap gap-x-related gap-y-row text-sm">
                   {tList<{ key: string; text: string }>('player.keys').map((k) => (
                     <div key={k.key} className="flex items-center gap-tight">
                       <dt>

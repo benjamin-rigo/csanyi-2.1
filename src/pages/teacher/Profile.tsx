@@ -26,7 +26,7 @@ import { deleteAccount, inviteTeacher, revokeInvitation, updateProfileName, useI
 function Section({ id, title, help, children }: { id: string; title: string; help: string; children: ReactNode }) {
   return (
     <section className="grid gap-group md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-section" aria-labelledby={id}>
-      <div className="flex flex-col gap-tight">
+      <div className="flex flex-col gap-row">
         <h2 id={id} className={textVariants({ role: 'heading' })}>
           {title}
         </h2>
@@ -105,13 +105,13 @@ export function Profile() {
 
   return (
     <TeacherLayout documentTitle={t('teacher.profile.documentTitle')}>
-      <header className="flex max-w-2xl flex-col gap-tight">
+      <header data-page-header className="md:min-h-(--page-head-h) flex max-w-2xl flex-col justify-center gap-tight">
         <h1 className={textVariants({ role: 'title' })}>{t('teacher.profile.title')}</h1>
         <p className="text-lg text-muted-foreground">{t('teacher.profile.subtitle')}</p>
       </header>
 
       {/* A szakaszokat csak a térköz választja el (elválasztó vonal nélkül). */}
-      <div className="mt-section flex flex-col gap-section">
+      <div className="mt-group flex flex-col gap-section">
         <Section id="profile-data" title={t('teacher.profile.dataTitle')} help={t('teacher.profile.dataHelp')}>
           <form className="flex flex-col gap-6" onSubmit={saveName} noValidate>
             <FieldGroup className="gap-6">

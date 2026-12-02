@@ -40,13 +40,13 @@ export function Admin() {
 
   return (
     <TeacherLayout documentTitle={t('admin.documentTitle')}>
-      <header className="flex max-w-2xl flex-col gap-4">
+      <header data-page-header className="md:min-h-(--page-head-h) flex max-w-2xl flex-col justify-center gap-tight">
         <h1 className={textVariants({ role: 'title' })}>{t('admin.title')}</h1>
         {isAdmin === false && <p className="text-lg text-muted-foreground">{t('admin.notAdmin')}</p>}
       </header>
       {isAdmin && (
         <Tabs
-          className="mt-8 gap-8"
+          className="mt-group gap-8"
           selectedKey={tab}
           onSelectionChange={(key) => setParams(key === 'gallery' ? { ful: 'galeria' } : {}, { replace: true })}
         >

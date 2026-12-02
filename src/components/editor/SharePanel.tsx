@@ -116,9 +116,9 @@ export function SharePanel({
           <AlertDescription>
             {/* Fülek szerint csoportosítva, hangmezőnként egy sor: mi hiányzik belőle (ne ismétlődjön ugyanaz a név). */}
             {projectItems.length > 0 && (
-              <div className="mt-related flex flex-col gap-tight">
+              <div className="mt-related flex flex-col gap-row">
                 <h3 className="text-sm font-semibold">{t('teacher.editor.share.groupProject')}</h3>
-                <ul className="flex flex-col gap-tight">
+                <ul className="flex flex-col gap-row">
                   {projectItems.map((m) => (
                     <li key={m.kind}>
                       <TextLink onPress={() => onGoToMissing(m)}>{t(`teacher.editor.share.missing.${m.kind}`)}</TextLink>
@@ -128,9 +128,9 @@ export function SharePanel({
               </div>
             )}
             {(soundItems.length > 0 || byField.length > 0) && (
-              <div className="mt-related flex flex-col gap-tight">
+              <div className="mt-related flex flex-col gap-row">
                 <h3 className="text-sm font-semibold">{t('teacher.editor.share.groupSounds')}</h3>
-                <ul className="flex flex-col gap-tight">
+                <ul className="flex flex-col gap-row">
                   {soundItems.map((m) => (
                     <li key={m.kind}>
                       <TextLink onPress={() => onGoToMissing(m)}>{t(`teacher.editor.share.missing.${m.kind}`)}</TextLink>
@@ -162,7 +162,7 @@ export function SharePanel({
         </FieldError>
       )}
 
-      <div className="flex flex-col gap-tight">
+      <div className="flex flex-col gap-row">
         <TextInputField
           label={t('teacher.editor.share.linkLabel')}
           value={url}

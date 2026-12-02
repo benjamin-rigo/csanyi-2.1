@@ -79,7 +79,7 @@ function TeacherNav({ pathname }: { pathname: string }) {
   );
 }
 
-/** Pedagógus oldal (2.1): visszafogott keret. Gépen bal oldalsáv, telefonon fejléc és kicsúszó menü. */
+/** Pedagógus oldal (2.1): visszafogott keret. 768 px-től fix bal oldalsáv (alul a profil), alatta fejléc és kicsúszó menü. */
 export function TeacherLayout({ documentTitle, children }: { documentTitle: string; children: ReactNode }) {
   useDarkMode();
   const { pathname } = useLocation();
@@ -94,6 +94,7 @@ export function TeacherLayout({ documentTitle, children }: { documentTitle: stri
     document.title = documentTitle;
   }, [documentTitle]);
 
+
   const wordmark = (
     <AriaLink href="/projektjeim" className="flex flex-col rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring">
       <span className="font-heading text-2xl font-extrabold tracking-tight"><Logo /></span>
@@ -102,13 +103,15 @@ export function TeacherLayout({ documentTitle, children }: { documentTitle: stri
   );
 
   return (
-    <div className="min-h-dvh bg-background text-foreground lg:grid lg:grid-cols-[18rem_1fr]">
-      <aside aria-label={t('teacher.sidebarLabel')} className="hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:gap-8 lg:p-6">
-        {wordmark}
+    <div className="min-h-dvh bg-background text-foreground md:grid md:grid-cols-[18rem_1fr]">
+      <aside aria-label={t('teacher.sidebarLabel')} className="hidden md:sticky md:top-0 md:flex md:h-dvh md:flex-col md:gap-group md:p-6">
+        {/* A logó blokkja és minden oldal fejléce (data-page-header) ugyanolyan magas (--page-head-h): a menü minden oldalon
+            ugyanott kezdődik, egy vonalban a tartalom első elemével. Mindkettő tartalma függőlegesen középen áll. */}
+        <div className="flex h-(--page-head-h) shrink-0 flex-col justify-center">{wordmark}</div>
         <TeacherNav pathname={pathname} />
       </aside>
 
-      <header className="flex items-center justify-between gap-4 px-4 sm:px-6 py-4 lg:hidden">
+      <header className="flex items-center justify-between gap-4 px-4 sm:px-6 py-4 md:hidden">
         {wordmark}
         <Button variant="outline" onPress={() => setMenuOpen(true)} aria-expanded={menuOpen}>
           <Menu data-icon="inline-start" aria-hidden="true" />
@@ -125,7 +128,7 @@ export function TeacherLayout({ documentTitle, children }: { documentTitle: stri
         </div>
       </Sheet>
 
-      <main className="min-w-0 px-4 sm:px-6 pb-16 pt-4 lg:px-12 lg:pt-12">
+      <main className="min-w-0 px-4 sm:px-6 pb-16 pt-4 md:pt-6 lg:px-12">
         <div className="mx-auto w-full max-w-6xl">{children}</div>
       </main>
     </div>

@@ -108,9 +108,9 @@ export function Home({ gallery, config }: { gallery: Gallery; config: Config }) 
             {topics.map((topic, i) => {
               const count = topic.projects.length;
               const image = config.home.topicImages[topic.id];
-              const content = 'col-start-1 row-start-1 flex flex-col justify-between gap-related p-related';
+              const content = 'relative col-start-1 row-start-1 flex flex-col justify-between gap-related p-related';
               // Kép nélkül három felület váltakozik: zöld, homok, fekete. Szövegszínük mérve (7,79 / 13,54 / 15,27:1).
-              // Képpel a csempe sötét: a fátyol adja a szöveg kontrasztját, mint a nyitóképen.
+              // Képpel a csempe sötét: egyenletes 80%-os fátyol adja a szöveg kontrasztját (DESIGN.md, Szöveg a képen).
               const surface = image ? 'dark bg-background text-foreground' : ['bg-brand text-brand-foreground', 'bg-sand text-foreground', 'dark bg-background text-foreground'][i % 3];
               const arrow = image ? 'text-background' : ['text-brand', 'text-sand', 'text-background'][i % 3];
               return (
@@ -124,11 +124,11 @@ export function Home({ gallery, config }: { gallery: Gallery; config: Config }) 
                       surface,
                     )}
                   >
-                    {/* Rétegek egy rácscellában (nincs abszolút pozíció): kép, fátyol, szöveg. */}
+                    {/* Rétegek egy rácscellában (nincs abszolút pozíció): kép, fátyol, szöveg. A szűrős kép saját réteg, ezért a fátyol és a szöveg relative. */}
                     {image && (
                       <>
-                        <img src={assetUrl(image)} alt="" loading="lazy" className="col-start-1 row-start-1 h-0 min-h-full w-full object-cover" />
-                        <span aria-hidden="true" className="col-start-1 row-start-1 bg-linear-to-t from-background/90 via-background/60 to-background/80" />
+                        <img src={assetUrl(image)} alt="" loading="lazy" className="col-start-1 row-start-1 h-0 min-h-full w-full object-cover contrast-125" />
+                        <span aria-hidden="true" className="relative col-start-1 row-start-1 bg-background/80" />
                       </>
                     )}
                     <span className={content}>

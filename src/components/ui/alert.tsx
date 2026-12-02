@@ -14,7 +14,7 @@ const alertVariants = cva(
       /** lg: a gyerek oldal infódoboza (pl. a lapozó útmutatója): a gyerek-sűrűség betűje, keret nélkül kártyafelülettel (DESIGN.md: doboz nem kap keretet), szerep-térközök. */
       size: {
         default: "",
-        lg: "gap-tight! rounded-2xl border-0 bg-raised p-related! text-body!",
+        lg: "gap-row! rounded-2xl border-0 bg-raised p-related! text-body!",
       },
     },
     defaultVariants: {

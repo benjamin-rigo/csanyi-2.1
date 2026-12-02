@@ -78,7 +78,7 @@ test('új projekt: létrehozás, hangmező rajzolása, elnevezés, mentés', asy
   // Újratöltés után is megvan.
   await page.reload();
   await expect(page.locator('.draw-field')).toHaveCount(1);
-  await expect(page.getByRole('option', { name: /Ház/ })).toBeVisible();
+  await expect(page.getByRole('row', { name: /Ház/ })).toBeVisible();
 });
 
 test('Pontok eszköz és visszavonás (alak, név, törlés)', async ({ page }) => {

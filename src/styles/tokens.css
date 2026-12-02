@@ -54,6 +54,7 @@
   --space-0-5: 2px;
   --space-1: 4px;
   --space-2: 8px;
+  --space-3: 12px;
   --space-4: 16px;
   --space-6: 24px;
   --space-8: 32px;
@@ -74,13 +75,17 @@
 
   /* Lapozó: a Kép infó panel szélessége széles képernyőn (a kép mellette marad). */
   --player-panel-w: 30rem;
+  /* Pedagógus oldal: a logó blokkja és az oldal fejléce ilyen magas, így a menü minden oldalon ugyanott kezdődik. */
+  --page-head-h: var(--space-24);
 
   /* Térköz-szerepek (2026-12-01): az oldalakon csak ezek szerepelnek (gap-related, mt-group, py-section, px-page).
      Minden szint legalább másfélszerese az előzőnek, így a közelség mutatja, mi tartozik össze.
-     tight: egy elemen belül · related: egy csoport tagjai · group: csoportok egy szakaszon belül, és a sáv széle, ahol a háttérszín vált ·
+     snug: kis cím és a saját szövege · tight: egy soron belül, nagy cím és a saját szövege (ikon és szöveg, egymás melletti címkék) · row: sorok között (cím és alcím, címke és mező, lista sorai) · related: egy csoport tagjai · group: csoportok egy szakaszon belül, és a sáv széle, ahol a háttérszín vált ·
      section: szakaszok között azonos háttéren · page: az oldal széle.
      Alapból tömör (pedagógus és admin munkafelület: nem nő a képernyővel); a [data-density='kid'] oldalak tágasak (lent). */
+  --space-snug: var(--space-1);
   --space-tight: var(--space-2);
+  --space-row: var(--space-3);
   --space-related: var(--space-4);
   --space-group: var(--space-8);
   --space-section: var(--space-12);

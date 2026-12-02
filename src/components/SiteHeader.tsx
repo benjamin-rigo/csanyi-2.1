@@ -29,7 +29,7 @@ export function SiteFooterBar({ config, showHelp = true }: { config: Config; sho
         <Logo />
         <PartnerLogo href={config.links.foundation} src={assetUrl('media/csanyi-alapitvany-logo.svg')} />
       </span>
-      <nav aria-label={t('footer.legalLabel')} className="flex flex-wrap gap-x-related gap-y-tight text-body">
+      <nav aria-label={t('footer.legalLabel')} className="flex flex-wrap gap-x-related gap-y-row text-body">
         {showHelp && <TextLink href={config.links.help}>{t('nav.help')}</TextLink>}
         <DocLink href={config.links.accessibility}>{t('footer.accessibility')}</DocLink>
         <DocLink href={config.links.privacy}>{t('footer.privacy')}</DocLink>

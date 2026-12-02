@@ -2,7 +2,8 @@ import { cn } from '@/lib/utils';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { textVariants } from '@/components/ui/typography';
 import { useEffect, useId, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react';
-import { ListBox, ListBoxItem } from 'react-aria-components';
+import { GridList, GridListItem } from 'react-aria-components';
+import { DropdownMenu, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Field, FieldDescription, FieldLabel, FieldTitle } from '@/components/ui/field';
@@ -24,8 +25,14 @@ import { VoiceRecorder } from './VoiceRecorder';
 const rowClass =
   'flex cursor-pointer items-center gap-related rounded-lg bg-raised p-related outline-none hover:bg-raised-hover data-focus-visible:ring-3 data-focus-visible:ring-ring';
 
-/** A Hangok fül listasora: a háttérhang és a hangmező ugyanígy épül fel. */
-function SoundRow({ id, textValue, className = rowClass, lead, title, sub, chips }: {
+/** Egy listasor „…” menüjének pontja (a hangkártyáéval azonos minta). */
+type RowMenuItem = { id: string; label: string; icon: string; destructive?: boolean; onAction: () => void };
+
+/**
+ * A Hangok fül listasora: a háttérhang és a hangmező ugyanígy épül fel. Az egész sor a részletekre visz;
+ * ha van menü, a „…” gomb a sorban (GridList: a sorban lehet gomb, a felolvasó és a billentyűzet is eléri).
+ */
+function SoundRow({ id, textValue, className = rowClass, lead, title, sub, chips, menu, menuLabel }: {
   id: string;
   textValue: string;
   className?: string;
@@ -33,17 +40,34 @@ function SoundRow({ id, textValue, className = rowClass, lead, title, sub, chips
   title: ReactNode;
   sub?: ReactNode;
   chips?: ReactNode;
+  menu?: RowMenuItem[];
+  menuLabel?: string;
 }) {
   return (
-    <ListBoxItem id={id} textValue={textValue} className={className}>
+    <GridListItem id={id} textValue={textValue} className={className}>
       {lead}
-      <span className="flex min-w-0 flex-1 flex-col gap-1">
+      <span className="flex min-w-0 flex-1 flex-col gap-snug">
         <span className="truncate font-semibold">{title}</span>
         {sub && <span className="text-sm text-muted-foreground">{sub}</span>}
         {chips && <span className="mt-1 flex flex-wrap gap-1">{chips}</span>}
       </span>
+      {menu && menu.length > 0 && (
+        <DropdownMenuTrigger>
+          <Button size="icon" variant="ghost" aria-label={menuLabel}>
+            <Icon name="more" />
+          </Button>
+          <DropdownMenu placement="bottom end">
+            {menu.map((m) => (
+              <DropdownMenuItem key={m.id} id={m.id} textValue={m.label} variant={m.destructive ? 'destructive' : 'default'} onAction={m.onAction}>
+                <Icon name={m.icon} />
+                {m.label}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenu>
+        </DropdownMenuTrigger>
+      )}
       <Icon name="chevron" />
-    </ListBoxItem>
+    </GridListItem>
   );
 }
 
@@ -64,7 +88,7 @@ function VolumeSlider({
 }) {
   const percent = Math.round(value * 100);
   return (
-    <div className="flex flex-col gap-tight">
+    <div className="flex flex-col gap-row">
       <div className="flex justify-between">
         <Label id={`${id}-label`}>{label}</Label>
         <span aria-hidden="true">{percent}%</span>
@@ -128,10 +152,10 @@ function LayerList({
   onRemove: (index: number) => void;
 }) {
   return (
-    <div className="flex flex-col gap-related">
+    <div className="flex flex-col gap-row">
       <FieldTitle>{t('teacher.editor.layers.title')}</FieldTitle>
       {layers.length > 0 && (
-        <ul className="flex flex-col gap-tight">
+        <ul className="flex flex-col gap-row">
           {layers.map((l, i) => (
             <li key={`${l.sound.id}-${i}`}>
               {/* A hang műveletei (csere, eltávolítás) a kártya „…” menüjében, a hangerő a kártyán belül */}
@@ -334,7 +358,7 @@ export function SoundsPanel({
         </fieldset>
         {/* Törlés mindig a panel végén (projekt, hangmező): cím és magyarázat együtt, alatta a gomb. */}
         <section className="flex flex-col items-start gap-related pt-group" aria-labelledby="field-delete">
-          <div className="flex flex-col gap-tight">
+          <div className="flex flex-col gap-row">
             <FieldTitle id="field-delete" role="heading" aria-level={3}>
               {t('teacher.editor.fields.deleteTitle')}
             </FieldTitle>
@@ -361,7 +385,7 @@ export function SoundsPanel({
           <h2 id="bg-title" className={textVariants({ role: 'subheading' })}>{t('teacher.editor.background.title')}</h2>
         </div>
         {bgs.length ? (
-          <ListBox aria-labelledby="bg-title" selectionMode="none" onAction={() => onSelect({ kind: 'background' })} className="panel-list flex flex-col gap-tight">
+          <GridList aria-labelledby="bg-title" selectionMode="none" onAction={() => onSelect({ kind: 'background' })} className="panel-list flex flex-col gap-row">
             <SoundRow
               id="background"
               textValue={t('teacher.editor.background.title')}
@@ -373,7 +397,7 @@ export function SoundsPanel({
               title={bgs.length > 1 ? t('teacher.editor.layers.count', { n: bgs.length }) : count(bgs)}
               sub={bgs.length === 1 && t('teacher.editor.background.volumeShort', { n: Math.round(bgs[0].volume * 100) })}
             />
-          </ListBox>
+          </GridList>
         ) : (
           <>
             <AddTile
@@ -398,11 +422,11 @@ export function SoundsPanel({
         {project.fields.length === 0 ? (
           <FieldDescription>{t('teacher.editor.fields.empty')}</FieldDescription>
         ) : (
-          <ListBox
+          <GridList
             aria-labelledby="fields-title"
             selectionMode="none"
             onAction={(key) => onSelect({ kind: 'field', id: String(key) })}
-            className="panel-list flex flex-col gap-tight"
+            className="panel-list flex flex-col gap-row"
           >
             {project.fields.map((f, i) => (
               <SoundRow
@@ -413,6 +437,14 @@ export function SoundsPanel({
                 // Színlapka a háttérhang ikonjával azonos méretben; alatta röviden, mi van már kész.
                 lead={<span className="size-8 shrink-0 rounded-sm bg-(--c)" style={{ '--c': fieldColorVar(i) } as CSSProperties} aria-hidden="true" />}
                 title={fieldName(f)}
+                menuLabel={t('teacher.editor.layers.actions', { title: fieldName(f) })}
+                menu={
+                  readOnly
+                    ? undefined
+                    : [
+                        { id: 'delete', label: t('teacher.editor.fields.deleteTitle'), icon: 'trash', destructive: true, onAction: () => onDeleteField(f) },
+                      ]
+                }
                 sub={[
                   f.sounds.length ? t('teacher.editor.layers.soundCount', { n: f.sounds.length }) : '',
                   f.descriptionSound ? t('teacher.editor.voice.label') : '',
@@ -429,7 +461,7 @@ export function SoundsPanel({
                 }
               />
             ))}
-          </ListBox>
+          </GridList>
         )}
       </section>
     </div>

@@ -617,7 +617,7 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
               </Button>
               <Popover placement="bottom" className="w-80">
                 <AriaDialog aria-label={t('teacher.editor.brushSettings')} className="brush-popover outline-none">
-                  <div className="flex flex-col gap-tight">
+                  <div className="flex flex-col gap-row">
                     <div className="flex justify-between">
                       <Label id="brush-size-label">{t('teacher.editor.sizeLabel')}</Label>
                       <span aria-hidden="true">{size}</span>
@@ -635,7 +635,7 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
                     </div>
                   </div>
                   {/* Él lágysága: a kijelölt hangmezőé; a rajzon a kitöltés a széltől befelé ennyi sávban erősödik. */}
-                  <div className="flex flex-col gap-tight">
+                  <div className="flex flex-col gap-row">
                     <div className="flex justify-between">
                       <Label id="softness-label">{t('teacher.editor.fields.softness')}</Label>
                       <span aria-hidden="true">{Math.round((selectedField?.softness ?? config.editor.softnessDefault) * 100)}%</span>

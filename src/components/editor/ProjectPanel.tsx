@@ -53,7 +53,7 @@ export function ProjectPanel({
     <fieldset disabled={readOnly} className="m-0 flex min-w-0 flex-col gap-group border-0 p-0 pt-related">
       <TextInputField id="project-title" label={t('teacher.editor.project.title')} value={project.title} onChange={(title) => onChange({ title })} />
 
-      <div className="flex flex-col gap-tight" role="group" aria-labelledby="project-image">
+      <div className="flex flex-col gap-row" role="group" aria-labelledby="project-image">
         <FieldTitle id="project-image">
           {t('teacher.editor.project.image')}
         </FieldTitle>
@@ -120,7 +120,7 @@ export function ProjectPanel({
 
       {/* Törlés mindig a panel végén (projekt, hangmező): cím és magyarázat együtt, alatta a gomb. */}
       <section className="flex flex-col items-start gap-related pt-group" aria-labelledby="project-delete">
-        <div className="flex flex-col gap-tight">
+        <div className="flex flex-col gap-row">
           <FieldTitle id="project-delete" role="heading" aria-level={2}>
             {t('teacher.editor.project.deleteTitle')}
           </FieldTitle>

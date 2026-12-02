@@ -5,11 +5,22 @@ import { ArrowRight, Plus } from 'lucide-react';
 import { Thumb } from '../../components/Thumb';
 import { NewProjectModal } from '../../components/NewProjectModal';
 import { Button, LinkButton } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { DropdownMenu, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Empty, EmptyContent, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
-import { loadProject } from '../../lib/editor';
+import { deleteProject, loadProject } from '../../lib/editor';
+import { Icon } from '../../components/Icon';
 import { practiceSteps, useOnboarding } from '../../lib/onboarding';
 import { TeacherLayout } from '../../components/TeacherLayout';
 import { assetUrl, type Config } from '../../lib/data';
@@ -31,28 +42,45 @@ function timeAgo(iso: string): string {
 /** Projektjeim (8). Az „Első lépések” kártya, amíg az onboarding nincs kész. */
 export function MyProjects({ config }: { config: Config }) {
   const session = useSession();
-  const [projects] = useMyProjects();
+  const [projects, reloadProjects] = useMyProjects();
   const [creating, setCreating] = useState(false);
+  const [deleting, setDeleting] = useState<ProjectSummary | null>(null);
   const [onboarding] = useOnboarding();
   const [practiceDone, setPracticeDone] = useState(0);
 
   // A kártya haladása a gyakorló projekt állapotából.
   const practiceId = onboarding?.practiceProjectId;
   const userId = session?.user.id;
+  // A kártya háttere a gyakorló projekt képe (amíg nincs, a mintáé).
+  const [practiceImage, setPracticeImage] = useState<string | null>(null);
+  const sampleId = config.onboarding.sampleProjectId;
   useEffect(() => {
-    if (!practiceId || !userId) return;
+    const id = practiceId ?? sampleId;
+    if (!id || !userId) return;
     let alive = true;
-    void loadProject(practiceId, userId).then((p) => alive && p && setPracticeDone(practiceSteps(p, false).filter(Boolean).length));
+    void loadProject(id, userId).then((p) => {
+      if (!alive || !p) return;
+      setPracticeImage(p.imagePath || null);
+      if (practiceId) setPracticeDone(practiceSteps(p, false).filter(Boolean).length);
+    });
     return () => {
       alive = false;
     };
-  }, [practiceId, userId]);
+  }, [practiceId, sampleId, userId]);
+
+  async function removeProject() {
+    if (!deleting) return;
+    const id = deleting.id;
+    setDeleting(null);
+    await deleteProject(id).catch(() => undefined);
+    reloadProjects();
+  }
 
   return (
     <TeacherLayout documentTitle={t('teacher.projects.documentTitle')}>
-      <div className="flex flex-col gap-8">
-        <header className="flex flex-wrap items-end justify-between gap-6">
-          <div className="flex max-w-2xl flex-col gap-4">
+      <div className="flex flex-col gap-group">
+        <header data-page-header className="md:min-h-(--page-head-h) flex flex-wrap items-center justify-between gap-related">
+          <div className="flex max-w-2xl flex-col gap-tight">
             <h1 className={textVariants({ role: 'title' })}>
               {t('teacher.projects.title')}
             </h1>
@@ -66,12 +94,20 @@ export function MyProjects({ config }: { config: Config }) {
         </header>
 
         {onboarding && !onboarding.done && (
-          <Card>
+          <Card cover={Boolean(practiceImage)}>
+            {/* Kép, fátyol, tartalom egy rácscellában; a fátyol a kép legvilágosabb pontján is 4,5:1-et ad a halvány szövegnek. */}
+            {practiceImage && (
+              <>
+                <img src={assetUrl(practiceImage)} alt="" className="h-0 min-h-full w-full object-cover contrast-125" />
+                <span aria-hidden="true" className="relative bg-background/80" />
+              </>
+            )}
+            <div className="relative flex flex-col gap-(--card-spacing) py-(--card-spacing)">
             <CardHeader>
               {/* A címke és a lépésszám egy sorban, a címtől egy fokkal távolabb; cím és leírás szorosan együtt. */}
-              <div className="mb-tight flex flex-wrap items-center gap-related">
+              <div className="mb-tight flex flex-wrap items-center justify-between gap-related">
                 <Badge variant="secondary">{t('teacher.onboarding.cardBadge')}</Badge>
-                <span className="text-sm text-muted-foreground">
+                <span className="text-sm text-muted-foreground group-data-cover/card:text-foreground">
                   {practiceDone
                     ? t('teacher.onboarding.cardProgress', { done: practiceDone, total: config.onboarding.steps })
                     : t('teacher.onboarding.stepsCount', { total: config.onboarding.steps })}
@@ -95,6 +131,7 @@ export function MyProjects({ config }: { config: Config }) {
                 <ArrowRight data-icon="inline-end" aria-hidden="true" />
               </LinkButton>
             </CardContent>
+            </div>
           </Card>
         )}
 
@@ -116,11 +153,26 @@ export function MyProjects({ config }: { config: Config }) {
           ) : (
             <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3" aria-label={t('teacher.projects.listLabel')}>
               {projects.data.map((p) => (
-                <ProjectTile key={p.id} project={p} />
+                <ProjectTile key={p.id} project={p} onDelete={() => setDeleting(p)} />
               ))}
             </ul>
           ))}
       </div>
+
+      <AlertDialog isOpen={deleting !== null} onOpenChange={(open) => !open && setDeleting(null)} size="sm">
+        <AlertDialogHeader>
+          <AlertDialogTitle>{t('teacher.editor.project.deleteConfirmTitle')}</AlertDialogTitle>
+          <AlertDialogDescription>
+            {t('teacher.editor.project.deleteConfirmText', { title: deleting?.title || t('teacher.projects.untitled') })}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>{t('teacher.editor.project.cancel')}</AlertDialogCancel>
+          <AlertDialogAction variant="destructive" onPress={() => void removeProject()}>
+            {t('teacher.editor.project.deleteConfirm')}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialog>
 
       {session && (
         <NewProjectModal isOpen={creating} onOpenChange={setCreating} userId={session.user.id} maxMb={config.upload.imageMaxMb} />
@@ -129,14 +181,13 @@ export function MyProjects({ config }: { config: Config }) {
   );
 }
 
-function ProjectTile({ project }: { project: ProjectSummary }) {
+function ProjectTile({ project, onDelete }: { project: ProjectSummary; onDelete: () => void }) {
   const title = project.title || t('teacher.projects.untitled');
   return (
     <li>
+      {/* A kép a kártya első eleme, így a kártya széléig ér (gyári Card képes minta). */}
       <Card className="relative h-full">
-        <CardContent>
-          <Thumb src={project.imagePath ? assetUrl(project.imagePath) : null} />
-        </CardContent>
+        <Thumb src={project.imagePath ? assetUrl(project.imagePath) : null} />
         <CardHeader>
           <CardTitle>
             <h2>
@@ -150,16 +201,35 @@ function ProjectTile({ project }: { project: ProjectSummary }) {
               </AriaLink>
             </h2>
           </CardTitle>
-          <CardDescription>
-            {t('teacher.projects.fieldCount', { count: project.fieldCount })} · {timeAgo(project.updatedAt)}
+          {/* Címke balra, az információ jobbra. A címkesor külön sor, nem a cím saját szövege: row (snug + tight = 12). */}
+          <CardDescription className="col-span-2 mt-tight flex flex-wrap items-center justify-between gap-x-tight gap-y-row">
+            <span className="flex flex-wrap gap-tight">
+              <Badge variant={project.visibility === 'gallery' ? 'default' : 'secondary'}>
+                {t(`teacher.projects.visibility.${project.visibility}`)}
+              </Badge>
+              {project.isPractice && <Badge variant="outline">{t('teacher.projects.sample')}</Badge>}
+            </span>
+            <span>
+              {t('teacher.projects.fieldCount', { count: project.fieldCount })} · {timeAgo(project.updatedAt)}
+            </span>
           </CardDescription>
+          {/* A menü a kártya linkje fölött marad kattintható; csak a cím sorában áll, az info sora teljes széles.
+              A 48 px-es gomb 16 px-es ikonja körül (48 − 16) / 2 = 16 px van: ennyivel lóg ki, így nem növeli a sort,
+              és a pontok jobb széle az info jobb szélével egy vonalban áll. */}
+          <CardAction className="relative row-span-1 -my-related -mr-related self-center">
+            <DropdownMenuTrigger>
+              <Button size="icon" variant="ghost" aria-label={t('teacher.editor.layers.actions', { title })}>
+                <Icon name="more" />
+              </Button>
+              <DropdownMenu placement="bottom end">
+                <DropdownMenuItem id="delete" textValue={t('teacher.editor.project.deleteTitle')} variant="destructive" onAction={onDelete}>
+                  <Icon name="trash" />
+                  {t('teacher.editor.project.deleteTitle')}
+                </DropdownMenuItem>
+              </DropdownMenu>
+            </DropdownMenuTrigger>
+          </CardAction>
         </CardHeader>
-        <CardFooter className="mt-auto flex-wrap gap-2">
-          <Badge variant={project.visibility === 'gallery' ? 'default' : 'secondary'}>
-            {t(`teacher.projects.visibility.${project.visibility}`)}
-          </Badge>
-          {project.isPractice && <Badge variant="outline">{t('teacher.projects.sample')}</Badge>}
-        </CardFooter>
       </Card>
     </li>
   );

@@ -135,7 +135,7 @@ export async function expectSoundLayout(page: Page) {
 export async function expectSpacingSystem(page: Page) {
   const problems = await page.evaluate(() => {
     const out: string[] = [];
-    const scale = [0, 1, 2, 4, 8, 16, 24, 32, 48, 64, 96, 128];
+    const scale = [0, 1, 2, 4, 8, 12, 16, 24, 32, 48, 64, 96, 128];
     const rect = (e: Element) => e.getBoundingClientRect();
     for (const e of document.querySelectorAll('body *')) {
       if (!e.getClientRects().length || e.closest('[data-slot], svg, .sr-only')) continue;
