@@ -9,6 +9,8 @@ import { t } from '../../lib/i18n';
 import { formatDuration, PlayButton, stopPreview, usePreview } from './SoundCard';
 
 const SEARCH_DELAY_MS = 400;
+/** Ennyire a lista aljától kérjük a következő oldalt. */
+const LOAD_MORE_MARGIN_PX = 48;
 
 function ResultRow({ result, onSelect }: { result: LibraryResult; onSelect: () => void }) {
   const title = libraryTitle(result.name);
@@ -60,7 +62,6 @@ export function LibraryTab({
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
   const request = useRef(0);
-  const sentinel = useRef<HTMLDivElement>(null);
   const [announce, setAnnounce] = useState('');
   const [loadingMore, setLoadingMore] = useState(false);
 
@@ -118,19 +119,13 @@ export function LibraryTab({
     onPick(preview, importLibrarySound(userId, result));
   }
 
-  // A lista aljára érve (görgetéssel vagy Tabbal) magától jön a következő oldal.
-  const moreRef = useRef(more);
-  useEffect(() => {
-    moreRef.current = more;
-  });
+  // A lista aljára görgetve (egérrel vagy Tabbal) jön a következő oldal. Csak a lista saját görgetése számít:
+  // a lista alatti jelző az ablakban mindig látszott, ezért megállás nélkül lapozott, és elfogyott a Freesound kerete.
   const canLoadMore = next && status === 'idle' && !loadingMore && query.trim() !== '';
-  useEffect(() => {
-    const el = sentinel.current;
-    if (!el || !canLoadMore) return;
-    const io = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && void moreRef.current());
-    io.observe(el);
-    return () => io.disconnect();
-  }, [canLoadMore, results.length]);
+  function onListScroll(e: React.UIEvent<HTMLDivElement>) {
+    const el = e.currentTarget;
+    if (canLoadMore && el.scrollTop + el.clientHeight >= el.scrollHeight - LOAD_MORE_MARGIN_PX) void more();
+  }
 
   // Üres keresőmezőnél a korábbi találatok nem látszanak.
   const empty = !query.trim();
@@ -177,16 +172,18 @@ export function LibraryTab({
                   : ''}
       </p>
       {shown.length > 0 && (
-        <ItemGroup className="max-h-[50dvh] overflow-y-auto" aria-label={t('teacher.editor.picker.resultsLabel')}>
+        <ItemGroup
+          className="max-h-[50dvh] overflow-y-auto"
+          aria-label={t('teacher.editor.picker.resultsLabel')}
+          onScroll={onListScroll}
+        >
           {shown.map((r) => (
             <ResultRow key={r.id} result={r} onSelect={() => select(r)} />
           ))}
         </ItemGroup>
       )}
-      {!empty && next && (
-        <div ref={sentinel} className="min-h-8 text-center text-sm text-muted-foreground">
-          {loadingMore && t('teacher.editor.picker.loadingMore')}
-        </div>
+      {!empty && loadingMore && (
+        <p className="text-center text-sm text-muted-foreground">{t('teacher.editor.picker.loadingMore')}</p>
       )}
       <p className="sr-only" role="status">
         {announce}
