@@ -1,6 +1,6 @@
 import type React from 'react';
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { useLocation, useNavigate, useParams } from 'react-router';
 import { Button, LinkButton } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Field, FieldContent, FieldDescription, FieldLabel } from '@/components/ui/field';
@@ -30,10 +30,13 @@ export function Player({ gallery, config }: { gallery: Gallery; config: Config }
   // Ami nincs a galériában, az linkkel megosztott is lehet.
   const shared = useSharedProject(id, !id || Boolean(inGallery));
 
+  // A szerkesztő Előnézete visszavár: onnan nyitva a vissza gomb a szerkesztőbe visz, nem a témákhoz.
+  const returnTo = (useLocation().state as { returnTo?: string } | null)?.returnTo;
   const back = useCallback(() => {
+    if (returnTo) return void navigate(returnTo);
     if (topicId) sessionStorage.setItem(LAST_TOPIC_KEY, topicId);
     navigate('/');
-  }, [navigate, topicId]);
+  }, [navigate, returnTo, topicId]);
 
   if (id && !inGallery && shared.status === 'loading') {
     return (
@@ -70,6 +73,8 @@ export function Player({ gallery, config }: { gallery: Gallery; config: Config }
       onNext={list.length > 1 || topic ? () => (index < list.length - 1 ? go(index + 1) : 'end') : undefined}
       onRestart={() => go(0)}
       onBack={back}
+      backLabel={returnTo ? t('player.backToEditor') : t('player.back')}
+      backLongLabel={returnTo ? t('player.backToEditorLong') : t('player.backToTopics')}
     />
   );
 }
@@ -117,6 +122,8 @@ function PlayerScene({
   onNext,
   onRestart,
   onBack,
+  backLabel,
+  backLongLabel,
 }: {
   project: Project;
   config: Config;
@@ -127,6 +134,8 @@ function PlayerScene({
   onNext?: () => void | 'end';
   onRestart: () => void;
   onBack: () => void;
+  backLabel: string;
+  backLongLabel: string;
 }) {
   const v = config.viewer;
   const platform = detectPlatform();
@@ -435,7 +444,7 @@ function PlayerScene({
           {t('player.restart')}
         </Button>
         <Button variant="outline" onPress={onBack}>
-          {t('player.backToTopics')}
+          {backLongLabel}
         </Button>
       </div>
     ) : (
@@ -445,7 +454,7 @@ function PlayerScene({
         </Button>
         <div className="grid grid-cols-2 gap-related">
           <Button variant="outline" onPress={onBack}>
-            {t('player.backToTopics')}
+            {backLongLabel}
           </Button>
           <Button variant="outline" isDisabled={!onNext} onPress={next}>
             {t('player.nextImage')}
@@ -461,7 +470,7 @@ function PlayerScene({
       <header className="pointer-events-none z-10 col-start-1 row-start-1 mx-auto flex w-full max-w-3xl flex-wrap items-center gap-4 p-4 *:pointer-events-auto">
         <Button variant="outline" onPress={onBack}>
           <Icon name="back" data-icon="inline-start" />
-          {t('player.back')}
+          {backLabel}
         </Button>
         <p className="order-last w-full truncate text-lg font-semibold sm:order-none sm:w-auto sm:flex-1">
           {topicLabel} <span className="ms-2 font-normal text-muted-foreground">{position}</span>

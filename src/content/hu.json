@@ -76,6 +76,8 @@
     "descriptionsOff": "Leírások kikapcsolva.",
     "start": "Felfedezés indítása",
     "backToTopics": "Vissza a témákhoz",
+    "backToEditor": "Szerkesztő",
+    "backToEditorLong": "Vissza a szerkesztőbe",
     "stageLabel": "{title}. Mozogj a nyilakkal, és keresd a hangokat.",
     "hint": "Keresd a hangokat a képen.",
     "prev": "Előző",

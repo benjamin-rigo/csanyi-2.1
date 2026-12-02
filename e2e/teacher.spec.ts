@@ -122,6 +122,13 @@ test('onboarding-túra: a Súgóból újraindítva, a lépések a munkával telj
   await expect(addSound).toBeInViewport();
   await page.screenshot({ path: 'test-results/tura.png' });
 
+  // Az Előnézetből a vissza gomb a szerkesztőbe visz (nem a témákhoz).
+  const editorUrl = page.url();
+  await page.getByRole('button', { name: 'Előnézet' }).click();
+  await expect(page).toHaveURL(/\/kep\//);
+  await page.getByRole('button', { name: 'Vissza a szerkesztőbe' }).click();
+  await expect(page).toHaveURL(editorUrl);
+
   await tour.getByRole('button', { name: 'Túra elrejtése' }).click();
   await expect(tour).toBeHidden();
 });

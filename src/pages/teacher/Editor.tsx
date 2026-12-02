@@ -495,7 +495,7 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
   // Előnézet; a túrában ez a 7. lépés.
   function openPreview() {
     if (tourOn) markTour('previewed', project!.id);
-    navigate(`/kep/${project!.id}`);
+    navigate(`/kep/${project!.id}`, { state: { returnTo: `/szerkeszto/${project!.id}` } });
   }
 
   const title = sampleMode ? t('teacher.onboarding.sampleTitle', { title: project.title }) : project.title;
