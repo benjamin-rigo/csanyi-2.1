@@ -5,6 +5,9 @@
 // A Freesound címkéi szinte mind angolok, ezért a keresőszót előbb angolra fordítjuk: a gyakori szavakat a saját szótárból,
 // a többit a MyMemory-val (ingyenes, kulcs nélkül). Ha a fordítás nem sikerül, a beírt szóval keresünk (lehet, hogy eleve angol),
 // de a válasz jelzi (untranslated), és a hangválasztó angol szót javasol: nem csendben (döntés 2026-12-02).
+// Ha a fordító nem válaszol, a szótárban lévő szavakkal keresünk, az ismeretleneket kihagyjuk (döntés 2026-12-02).
+// A MyMemory kulcs nélkül a hívó IP-címe szerint számol, és a Supabase közös címének kerete hamar elfogy. Ha a
+// MYMEMORY_EMAIL titok be van állítva, a keret a címhez kötött és nagyobb (docs/atadas.md).
 
 import { DICTIONARY } from './dictionary.ts';
 
@@ -31,11 +34,11 @@ async function isSignedIn(req: Request): Promise<boolean> {
 // A függvény egy példánya több kérést is kiszolgál: ugyanazt a szót nem fordítjuk újra.
 const translations = new Map<string, string>();
 
-/** Szótárból: csak ha a keresés minden szava ismert. */
-function fromDictionary(text: string): string | null {
+/** Szótárból: a keresés ismert szavai angolul, és hogy mind ismert volt-e. */
+function fromDictionary(text: string): { english: string | null; complete: boolean } {
   const words = text.toLowerCase().split(/\s+/).filter(Boolean);
-  const english = words.map((w) => DICTIONARY[w]);
-  return english.every(Boolean) ? english.join(' ') : null;
+  const known = words.map((w) => DICTIONARY[w]).filter(Boolean);
+  return { english: known.length ? known.join(' ') : null, complete: known.length === words.length };
 }
 
 /** Fordítás a MyMemory-val; null, ha nem sikerült (hiba, elfogyott a keret). */
@@ -47,6 +50,8 @@ async function toEnglish(text: string): Promise<string | null> {
     const url = new URL('https://api.mymemory.translated.net/get');
     url.searchParams.set('q', text);
     url.searchParams.set('langpair', 'hu|en');
+    const email = Deno.env.get('MYMEMORY_EMAIL');
+    if (email) url.searchParams.set('de', email);
     const res = await fetch(url, { signal: AbortSignal.timeout(3000) });
     const data = await res.json();
     const translated = String(data?.responseData?.translatedText ?? '').trim();
@@ -87,7 +92,8 @@ Deno.serve(async (req) => {
   let data;
   let untranslated = false;
   try {
-    const english = fromDictionary(original) ?? (await toEnglish(original));
+    const dictionary = fromDictionary(original);
+    const english = (dictionary.complete ? dictionary.english : await toEnglish(original)) ?? dictionary.english;
     untranslated = english === null;
     if (english && english.toLowerCase() !== original.toLowerCase()) {
       data = await search(english, pageNo, key);
