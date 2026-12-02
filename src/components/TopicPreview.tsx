@@ -1,7 +1,6 @@
 import { Dialog, DialogClose, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { LinkButton } from '@/components/ui/button';
-import { assetUrl } from '@/lib/data';
 import { t } from '@/lib/i18n';
 import type { Topic } from '@/pages/Home';
 
@@ -32,7 +31,7 @@ export function TopicPreview({ topic, isOpen, onOpenChange }: { topic: Topic; is
         {topic.projects.map((project, i) => (
           <li key={project.id} className="flex">
             <Card raised className="flex-1">
-              {project.image.src && <img src={assetUrl(project.image.src)} alt="" loading="lazy" className="aspect-4/3 w-full object-cover" />}
+              {project.image.thumb && <img src={project.image.thumb} alt="" loading="lazy" className="aspect-4/3 w-full object-cover" />}
               <CardHeader>
                 <CardTitle>
                   <h3>{project.title}</h3>

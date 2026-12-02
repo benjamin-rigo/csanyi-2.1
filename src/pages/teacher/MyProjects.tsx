@@ -28,6 +28,12 @@ import { t } from '../../lib/i18n';
 import { useSession } from '../../lib/supabase';
 import { useMyProjects, type ProjectSummary } from '../../lib/teacher';
 
+/** A kártya képe: a kis kép, ha van, különben a teljes kép. */
+function cardImage(project: { thumbPath: string | null; imagePath: string | null }): string | null {
+  const path = project.thumbPath ?? project.imagePath;
+  return path ? assetUrl(path) : null;
+}
+
 function timeAgo(iso: string): string {
   const minutes = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
   if (minutes < 1) return t('teacher.time.now');
@@ -70,7 +76,7 @@ export function MyProjects({ config }: { config: Config }) {
     let alive = true;
     void loadProject(id, userId).then((p) => {
       if (!alive || !p) return;
-      setPracticeImage(p.imagePath || null);
+      setPracticeImage(p.thumbPath || p.imagePath || null);
       if (practiceId) setPracticeDone(tourSteps(p).filter(Boolean).length);
     });
     return () => {
@@ -212,7 +218,7 @@ function SampleTile({ project }: { project: EditorProject }) {
   return (
     <li>
       <Card className="relative h-full">
-        <Thumb src={project.imagePath ? assetUrl(project.imagePath) : null} />
+        <Thumb src={cardImage(project)} />
         <CardHeader>
           <CardTitle>
             <h2>
@@ -241,7 +247,7 @@ function ProjectTile({ project, isSample, onDelete }: { project: ProjectSummary;
     <li>
       {/* A kép a kártya első eleme, így a kártya széléig ér (gyári Card képes minta). */}
       <Card className="relative h-full">
-        <Thumb src={project.imagePath ? assetUrl(project.imagePath) : null} />
+        <Thumb src={cardImage(project)} />
         <CardHeader>
           <CardTitle>
             <h2>

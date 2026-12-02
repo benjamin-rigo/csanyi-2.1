@@ -7,6 +7,8 @@ export interface ProjectSummary {
   id: string;
   title: string;
   imagePath: string | null;
+  /** Kis kép a kártyához; ha nincs, a teljes kép látszik. */
+  thumbPath: string | null;
   visibility: Visibility;
   /** Az Első lépések gyakorló projektje. */
   isPractice: boolean;
@@ -65,7 +67,7 @@ export function useMyProjects(): [Load<ProjectSummary[]>, () => void] {
     let alive = true;
     void supabase
       .from('projects')
-      .select('id, title, image_path, visibility, is_practice, updated_at, fields(count)')
+      .select('id, title, image_path, thumb_path, visibility, is_practice, updated_at, fields(count)')
       .eq('owner_id', userId)
       .order('updated_at', { ascending: false })
       .then(({ data, error }) => {
@@ -77,6 +79,7 @@ export function useMyProjects(): [Load<ProjectSummary[]>, () => void] {
             id: p.id,
             title: p.title,
             imagePath: p.image_path,
+            thumbPath: p.thumb_path,
             visibility: p.visibility,
             isPractice: p.is_practice,
             fieldCount: (p.fields as unknown as { count: number }[])[0]?.count ?? 0,
@@ -101,16 +104,53 @@ export async function uploadFile(bucket: 'images' | 'sounds', userId: string, fi
   return supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
 }
 
-/** Új projekt képpel és címmel; privátként jön létre. Az új projekt azonosítóját adja vissza. */
-export async function createProject(userId: string, image: File, title: string): Promise<string> {
+/** A bélyegkép szélessége és minősége: a public/media kézi `-tile.webp` képeivel egyezik. */
+const THUMB_WIDTH = 800;
+const THUMB_QUALITY = 0.7;
+
+function encode(canvas: HTMLCanvasElement, type: string): Promise<Blob | null> {
+  return new Promise((resolve) => canvas.toBlob(resolve, type, THUMB_QUALITY));
+}
+
+/** Kicsinyített másolat a böngészőben (a Supabase képátalakítása fizetős). WebP, ahol a böngésző nem tud, JPG. */
+async function makeThumb(bitmap: ImageBitmap): Promise<Blob | null> {
+  const scale = Math.min(1, THUMB_WIDTH / bitmap.width);
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext('2d')?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  const webp = await encode(canvas, 'image/webp');
+  // A régebbi Safari WebP helyett PNG-t ad vissza; az nagyobb lenne a JPG-nél.
+  return webp?.type === 'image/webp' ? webp : encode(canvas, 'image/jpeg');
+}
+
+export interface UploadedImage {
+  imagePath: string;
+  /** Null, ha a kicsinyítés nem sikerült: ilyenkor a teljes kép a tartalék. */
+  thumbPath: string | null;
+  width: number;
+  height: number;
+}
+
+/** Projektkép feltöltése a bélyegképével együtt. */
+export async function uploadImage(userId: string, image: File): Promise<UploadedImage> {
   const bitmap = await createImageBitmap(image);
   const { width, height } = bitmap;
-  bitmap.close();
+  const thumb = await makeThumb(bitmap).finally(() => bitmap.close());
   const ext = image.type.split('/')[1].replace('jpeg', 'jpg');
-  const imagePath = await uploadFile('images', userId, image, ext);
+  const [imagePath, thumbPath] = await Promise.all([
+    uploadFile('images', userId, image, ext),
+    thumb ? uploadFile('images', userId, thumb, thumb.type.split('/')[1].replace('jpeg', 'jpg')) : null,
+  ]);
+  return { imagePath, thumbPath, width, height };
+}
+
+/** Új projekt képpel és címmel; privátként jön létre. Az új projekt azonosítóját adja vissza. */
+export async function createProject(userId: string, image: File, title: string): Promise<string> {
+  const { imagePath, thumbPath, width, height } = await uploadImage(userId, image);
   const { data, error } = await supabase
     .from('projects')
-    .insert({ owner_id: userId, title: title.trim(), image_path: imagePath, image_width: width, image_height: height })
+    .insert({ owner_id: userId, title: title.trim(), image_path: imagePath, thumb_path: thumbPath, image_width: width, image_height: height })
     .select('id')
     .single();
   if (error) throw error;

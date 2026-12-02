@@ -67,7 +67,7 @@ import {
   type ProjectValues,
 } from '../../lib/history';
 import { bindTourProject, completeOnboarding, guideTarget, markTour, tourSteps, useOnboarding } from '../../lib/onboarding';
-import { uploadFile } from '../../lib/teacher';
+import { uploadImage } from '../../lib/teacher';
 import { t } from '../../lib/i18n';
 import { useSession } from '../../lib/supabase';
 
@@ -358,21 +358,18 @@ export function Editor({ config, projectId }: { config: Config; projectId?: stri
   /** Képcsere: a hangmezők a kép saját pixeleiben vannak, ezért arányosan az új méretre kerülnek. */
   async function onReplaceImage(file: File) {
     if (!project || !userId) return;
-    const bitmap = await createImageBitmap(file);
-    const { width, height } = bitmap;
-    bitmap.close();
-    const imagePath = await track(uploadFile('images', userId, file, file.type.split('/')[1].replace('jpeg', 'jpg')));
+    const { imagePath, thumbPath, width, height } = await track(uploadImage(userId, file));
     const sx = width / project.imageWidth;
     const sy = height / project.imageHeight;
     const fields = project.fields.map((f) => ({
       ...f,
       polygons: f.polygons.map((pts) => pts.map(([x, y]) => [x * sx, y * sy] as Point)),
     }));
-    setProject({ ...project, imagePath, imageWidth: width, imageHeight: height, fields });
+    setProject({ ...project, imagePath, thumbPath, imageWidth: width, imageHeight: height, fields });
     setHistory(EMPTY_HISTORY);
     await track(
       Promise.all([
-        updateProject(project.id, { image_path: imagePath, image_width: width, image_height: height }),
+        updateProject(project.id, { image_path: imagePath, thumb_path: thumbPath, image_width: width, image_height: height }),
         ...fields.map((f) => updateField(f.id, { shape: shapeOf(f.polygons) })),
       ]),
     );

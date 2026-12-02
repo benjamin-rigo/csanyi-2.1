@@ -37,7 +37,7 @@ export function TopicOrder() {
     const ids = topic === ALL_CATEGORY ? gallery.projects.map((p) => p.id) : (gallery.order?.[topic] ?? []);
     const byId = new Map(gallery.projects.map((p) => [p.id, p]));
     const found = ids.filter((id) => byId.has(id));
-    setRows(found.map((id, i) => ({ id, n: i + 1, title: byId.get(id)!.title, image: byId.get(id)!.image.src })));
+    setRows(found.map((id, i) => ({ id, n: i + 1, title: byId.get(id)!.title, image: byId.get(id)!.image.thumb ?? byId.get(id)!.image.src })));
   }, [gallery, topic]);
 
   const topics = gallery

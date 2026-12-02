@@ -28,7 +28,8 @@ export interface Project {
   author: string;
   shortDescription: string;
   categories: string[];
-  image: { src: string | null; width: number | null; height: number | null };
+  /** thumb: kb. 800 px széles kis kép az előnézetekhez; ha nincs, a src a tartalék. */
+  image: { src: string | null; thumb?: string | null; width: number | null; height: number | null };
   /** A háttérhang rétegei: egyszerre szólnak, mindegyik saját hangerővel. */
   backgrounds: Sound[];
   fields: SoundField[];
@@ -126,7 +127,7 @@ function resolveProject(p: Project): Project {
   const legacyProject = p as Project & { background?: Sound | null };
   return {
     ...p,
-    image: { ...p.image, src: p.image.src && assetUrl(p.image.src) },
+    image: { ...p.image, src: p.image.src && assetUrl(p.image.src), thumb: p.image.thumb ? assetUrl(p.image.thumb) : p.image.src && assetUrl(p.image.src) },
     backgrounds: layers(p.backgrounds, legacyProject.background),
     fields: p.fields.map((f) => {
       // A régebbi adat még egyetlen sokszöget (points) és egyetlen hangot (sound) ad.

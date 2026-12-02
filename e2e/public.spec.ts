@@ -23,6 +23,12 @@ test('téma előnézete: ablakban a képek listája, a Felfedezés az adott kép
   const dialog = page.getByRole('dialog', { name: 'Minden kép' });
   await expect(dialog).toBeVisible();
   await expectNoAxeViolations(page, '[role="dialog"]');
+  // A kártyák a kis képet töltik (kb. 800 px széles), nem a teljes képet.
+  for (const img of await dialog.locator('img').all()) {
+    await img.scrollIntoViewIfNeeded();
+    await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
+    expect(await img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeLessThanOrEqual(800);
+  }
   const explore = dialog.getByRole('link', { name: /^Felfedezés: / });
   await expect(explore.first()).toBeVisible();
   const n = await explore.count();

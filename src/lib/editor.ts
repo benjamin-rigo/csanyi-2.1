@@ -46,6 +46,8 @@ export interface EditorProject {
   /** Az Első lépések gyakorló projektje. */
   isPractice: boolean;
   imagePath: string;
+  /** Kis kép (Projektjeim gyakorló kártya); null: a teljes kép a tartalék. */
+  thumbPath: string | null;
   imageWidth: number;
   imageHeight: number;
   backgrounds: EditorLayer[];
@@ -84,7 +86,7 @@ export async function loadProject(id: string, userId: string): Promise<EditorPro
   const { data, error } = await supabase
     .from('projects')
     .select(
-      `id, title, short_description, author, visibility, moderation_note, image_path, image_width, image_height, background_layers, owner_id, is_practice,
+      `id, title, short_description, author, visibility, moderation_note, image_path, thumb_path, image_width, image_height, background_layers, owner_id, is_practice,
        project_categories(category_id),
        fields(id, sort, name, description, shape, sound_layers, edge_softness,
          description_sound:sounds!fields_description_sound_id_fkey(${SOUND}))`,
@@ -104,6 +106,7 @@ export async function loadProject(id: string, userId: string): Promise<EditorPro
     is_practice: boolean;
     project_categories: { category_id: string }[];
     image_path: string;
+    thumb_path: string | null;
     image_width: number;
     image_height: number;
     background_layers: LayerRow[];
@@ -138,6 +141,7 @@ export async function loadProject(id: string, userId: string): Promise<EditorPro
     readOnly: row.owner_id !== userId,
     isPractice: row.is_practice,
     imagePath: row.image_path,
+    thumbPath: row.thumb_path,
     imageWidth: row.image_width,
     imageHeight: row.image_height,
     backgrounds: toLayers(row.background_layers),
@@ -163,6 +167,7 @@ export type ProjectPatch = Partial<{
   author: string;
   visibility: Visibility;
   image_path: string;
+  thumb_path: string | null;
   image_width: number;
   image_height: number;
 }>;

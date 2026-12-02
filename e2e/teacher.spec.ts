@@ -56,7 +56,10 @@ test('új projekt: létrehozás, hangmező rajzolása, elnevezés, mentés', asy
   await dialog.getByRole('button', { name: 'Tallózás' }).click();
   await (await chooser).setFiles('e2e/fixtures/kep.png');
   await dialog.getByLabel('Cím').fill(`${PREFIX}próba`);
+  const insert = page.waitForRequest((r) => r.method() === 'POST' && r.url().includes('/rest/v1/projects'));
   await dialog.getByRole('button', { name: 'Létrehozás' }).click();
+  // A teljes kép mellé bélyegkép is kerül a tárhelyre.
+  expect((await insert).postDataJSON().thumb_path).toMatch(/\/images\/.+\.(webp|jpg)$/);
   await expect(page).toHaveURL(/szerkeszto\//);
   await expect(page.locator('.draw-frame img, .draw-frame image').first()).toBeVisible();
   await expectNoAxeViolations(page);
