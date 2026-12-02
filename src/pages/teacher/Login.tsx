@@ -56,7 +56,7 @@ export function Login({ config }: { config: Config }) {
             <Input
               id="login-email"
               type="email"
-              autoComplete="email"
+              autoComplete="username"
               placeholder={t('auth.emailPlaceholder')}
               value={email}
               onChange={(e) => setEmail(e.target.value)}

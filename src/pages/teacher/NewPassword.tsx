@@ -43,6 +43,8 @@ export function NewPassword({ config }: { config: Config }) {
     >
       {session ? (
         <form className="flex flex-col gap-6" onSubmit={submit} noValidate>
+          {/* Rejtett felhasználónév: a jelszókezelő ebből tudja, melyik fiókhoz mentse az új jelszót. */}
+          <input type="email" autoComplete="username" value={session.user.email ?? ''} readOnly hidden />
           <FieldGroup className="gap-6">
           <PasswordField
             label={t('auth.newPassword.password')}

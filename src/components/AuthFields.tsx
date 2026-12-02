@@ -133,7 +133,8 @@ export function EmailField({ value, onChange, error, description, autoFocus, isR
     <TextInputField
       label={t('auth.email')}
       type="email"
-      autoComplete="email"
+      // A fiók azonosítója: a jelszókezelő ehhez az e-mail címhez menti a jelszót.
+      autoComplete="username"
       placeholder={t('auth.emailPlaceholder')}
       value={value}
       onChange={onChange}
